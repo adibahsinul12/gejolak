@@ -18,6 +18,10 @@
             <a href="{{ route('admin.reason-templates.index') }}">Template Alasan</a>
             <a href="{{ route('admin.users.index') }}">Pengguna</a>
         @endif
+        
+        @if(in_array(auth()->user()->role, ['admin','enumerator']))
+            <a href="{{ route('import.create') }}">Impor Data</a>
+        @endif
     </nav>
     
     <div class="userbox">

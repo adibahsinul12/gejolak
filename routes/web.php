@@ -4,6 +4,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CommodityController;
 use App\Http\Controllers\Admin\MarketController;
 use App\Http\Controllers\Admin\ReasonTemplateController;
+use App\Http\Controllers\ImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisController;
@@ -18,6 +19,11 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/jenis', [JenisController::class, 'set'])->name('jenis.set');
+        Route::middleware('role:admin,enumerator')->prefix('import')->name('import.')->group(function () {
+        Route::get('/', [ImportController::class, 'create'])->name('create');
+        Route::post('/preview', [ImportController::class, 'preview'])->name('preview');
+        Route::post('/batal', [ImportController::class, 'batal'])->name('batal');
+    });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {
     Route::resource('markets', MarketController::class)->except('show');
