@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ChartController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CommodityController;
 use App\Http\Controllers\Admin\MarketController;
@@ -19,10 +20,16 @@ Route::middleware('auth')->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/jenis', [JenisController::class, 'set'])->name('jenis.set');
-        Route::middleware('role:admin,enumerator')->prefix('import')->name('import.')->group(function () {
+    Route::get('/grafik', [ChartController::class, 'index'])->name('grafik.index');
+    Route::get('/import/riwayat', [ImportController::class, 'index'])
+        ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
+
+    Route::middleware('role:admin,enumerator')->prefix('import')->name('import.')->group(function () {
         Route::get('/', [ImportController::class, 'create'])->name('create');
         Route::post('/preview', [ImportController::class, 'preview'])->name('preview');
+        Route::post('/simpan', [ImportController::class, 'store'])->name('store');
         Route::post('/batal', [ImportController::class, 'batal'])->name('batal');
+        Route::post('/{import}/batalkan', [ImportController::class, 'undo'])->name('undo');
     });
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function () {

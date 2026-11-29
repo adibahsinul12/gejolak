@@ -52,7 +52,10 @@
     </table>
 
     <div class="aksi">
-        {{-- Tombol Simpan ditambahkan di Bagian 2.5 --}}
+        <form method="POST" action="{{ route('import.store') }}">
+            @csrf
+            <button type="submit">Simpan ke Database</button>
+        </form>
         <form method="POST" action="{{ route('import.batal') }}">
             @csrf
             <button type="submit" class="secondary">Batal</button>

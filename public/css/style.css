@@ -102,3 +102,7 @@ button:hover, .btn:hover { background: var(--warna-utama-gelap); }
 .filter input, .filter select { width: auto; margin: 0; }
 .badge.info { background: #d6e4f5; margin-right: 4px; }
 textarea { font-family: inherit; }
+button.secondary { background: #6c757d; }
+.chart-box { position: relative; height: 380px; margin-bottom: 16px; }
+.tanda-naik { color: #c0392b; font-weight: bold; }
+.tanda-turun { color: #e67e22; font-weight: bold; }
