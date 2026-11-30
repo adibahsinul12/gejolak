@@ -6,6 +6,7 @@ use App\Models\Commodity;
 use App\Models\Import;
 use App\Models\Market;
 use App\Models\Price;
+use App\Models\User;
 use App\Services\GejolakService;
 use App\Services\PriceSheetReader;
 use Illuminate\Http\Request;
@@ -136,14 +137,45 @@ class ImportController extends Controller
             'market_id' => (int) $data['market_id'],
         ]]);
 
+        // Validasi pasar (#19): beri peringatan bila nama enumerator di header Excel tidak cocok dengan pemegang pasar
+        $peringatanPasar = null;
+        $lembarUtama = collect($hasil['lembar'])->firstWhere('terpilih_default', true);
+        $metaUtama   = $lembarUtama ? ($hasil['meta'][$lembarUtama['nama_lembar']] ?? null) : null;
+        $namaHeader  = trim((string) ($metaUtama['enumerator'] ?? $metaUtama['nama'] ?? ''));
+
+        if ($namaHeader !== '') {
+            $pemegangPasar = User::where('role', 'enumerator')
+                ->where('market_id', $pasar->id)
+                ->pluck('name')
+                ->all();
+
+            if (! empty($pemegangPasar)) {
+                $cocok = false;
+                $normHeader = mb_strtolower($namaHeader);
+                foreach ($pemegangPasar as $namaPemegang) {
+                    $normPemegang = mb_strtolower(trim($namaPemegang));
+                    if ($normPemegang !== '' && (str_contains($normHeader, $normPemegang) || str_contains($normPemegang, $normHeader))) {
+                        $cocok = true;
+                        break;
+                    }
+                }
+
+                if (! $cocok) {
+                    $peringatanPasar = "Nama enumerator pada header berkas (\"{$namaHeader}\") tidak cocok dengan enumerator pemegang pasar \"{$pasar->nama}\" ("
+                        .implode(', ', $pemegangPasar).'). Pastikan pasar yang dipilih sudah benar sebelum menyimpan.';
+                }
+            }
+        }
+
         return view('import.preview', [
-            'hasil'     => $hasil,
-            'pasar'     => $pasar,
-            'jenis'     => $data['jenis'],
-            'namaFile'  => $berkas->getClientOriginalName(),
-            'sudahAda'  => $sudahAda,
-            'contoh'    => array_slice($hasil['rows'], 0, 10),
-            'komoditas' => Commodity::pluck('nama', 'id'),
+            'hasil'           => $hasil,
+            'pasar'           => $pasar,
+            'jenis'           => $data['jenis'],
+            'namaFile'        => $berkas->getClientOriginalName(),
+            'sudahAda'        => $sudahAda,
+            'peringatanPasar' => $peringatanPasar,
+            'contoh'          => array_slice($hasil['rows'], 0, 10),
+            'komoditas'       => Commodity::pluck('nama', 'id'),
         ]);
     }
 

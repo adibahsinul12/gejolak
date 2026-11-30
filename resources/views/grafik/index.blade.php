@@ -17,8 +17,11 @@
 @else
     <form method="GET" class="filter">
         <select name="market_id">
+            @if(!empty($bisaBanding))
+                <option value="semua" @selected(!empty($bandingPasar))>Bandingkan Semua Pasar ({{ $markets->count() }} Pasar)</option>
+            @endif
             @foreach($markets as $m)
-                <option value="{{ $m->id }}" @selected($m->id == $marketId)>{{ $m->nama }}</option>
+                <option value="{{ $m->id }}" @selected(!($bandingPasar ?? false) && $m->id == $marketId)>{{ $m->nama }}</option>
             @endforeach
         </select>
         <select name="commodity_id">
@@ -36,7 +39,77 @@
         <button type="submit">Tampilkan</button>
     </form>
 
-    @if(count($baris))
+    @if(!empty($bandingPasar))
+        @if(count($labels))
+            <div class="card chart-box">
+                <canvas id="grafik"></canvas>
+            </div>
+
+            <p class="hint">
+                Menampilkan <strong>{{ $komoditas?->nama }}</strong> pada {{ $markets->count() }} pasar dalam satu grafik (deteksi gejolak tetap dihitung terpisah per pasar).
+                Titik <span class="tanda-naik">merah</span> = kenaikan, titik <span class="tanda-turun">oranye</span> = penurunan di atas ambang.
+            </p>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Periode</th>
+                        <th>{{ $markets->values()->get(0)?->nama ?? 'Pasar 1' }} (Rp)</th>
+                        <th>{{ $markets->values()->get(1)?->nama ?? 'Pasar 2' }} (Rp)</th>
+                        <th>Selisih Antar Pasar</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach($barisBanding as $b)
+                    <tr>
+                        <td>{{ $b['label'] }}</td>
+                        <td>{{ $b['harga_1'] !== null ? 'Rp'.number_format($b['harga_1'], 0, ',', '.') : '-' }}</td>
+                        <td>{{ $b['harga_2'] !== null ? 'Rp'.number_format($b['harga_2'], 0, ',', '.') : '-' }}</td>
+                        <td>
+                            @if($b['selisih_rp'] !== null)
+                                {{ ($b['selisih_rp'] > 0 ? '+' : ($b['selisih_rp'] < 0 ? '-' : '')) }}Rp{{ number_format(abs($b['selisih_rp']), 0, ',', '.') }}
+                                @if($b['selisih_pct'] !== null)
+                                    ({{ ($b['selisih_pct'] > 0 ? '+' : '').number_format($b['selisih_pct'], 1, ',', '.') }}%)
+                                @endif
+                            @else
+                                -
+                            @endif
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+
+            <script src="{{ asset('js/chart.umd.js') }}"></script>
+            <script>
+                const labels = @json($labels);
+                const rawSets = @json($datasetsBanding);
+                const datasets = rawSets.map(s => ({
+                    label: s.label,
+                    data: s.data,
+                    borderColor: s.borderColor,
+                    backgroundColor: s.borderColor,
+                    pointBackgroundColor: s.pointColors,
+                    pointBorderColor: s.pointColors,
+                    pointRadius: s.pointRadius,
+                    spanGaps: true,
+                    tension: 0.2
+                }));
+
+                new Chart(document.getElementById('grafik'), {
+                    type: 'line',
+                    data: { labels: labels, datasets: datasets },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: false } }
+                    }
+                });
+            </script>
+        @else
+            <div class="alert err">Belum ada data harga untuk pilihan ini.</div>
+        @endif
+    @elseif(count($baris))
         <div class="card chart-box">
             <canvas id="grafik"></canvas>
         </div>

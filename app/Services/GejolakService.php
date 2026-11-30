@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\AppSetting;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
@@ -29,7 +30,7 @@ class GejolakService
         };
 
         $jedaMaks  = (int) config('harpa.jeda_maks_hari', 3);
-        $jendela   = (int) config('harpa.zscore_jendela', 7);
+        $jendela   = (int) AppSetting::getValue('zscore_jendela', config('harpa.zscore_jendela', 7));
         $minTitik  = (int) config('harpa.zscore_min_titik', 5);
 
         $komoditasMap = Commodity::aktif()

@@ -19,23 +19,27 @@ class ChartController extends Controller
 
         if ($tanpaPasar) {
             return view('grafik.index', [
-                'jenis'       => session('jenis', 'konsumen'),
-                'tanpaPasar'  => true,
-                'markets'     => collect(),
-                'commodities' => collect(),
-                'marketId'    => 0,
-                'commodityId' => 0,
-                'komoditas'   => null,
-                'skala'       => 'harian',
-                'dari'        => null,
-                'sampai'      => null,
-                'ambang'      => null,
-                'jedaMaks'    => $jedaMaks,
-                'baris'       => [],
-                'labels'      => [],
-                'nilai'       => [],
-                'tanda'       => [],
-                'jumlahTanda' => 0,
+                'jenis'           => session('jenis', 'konsumen'),
+                'tanpaPasar'      => true,
+                'markets'         => collect(),
+                'commodities'     => collect(),
+                'marketId'        => 0,
+                'bandingPasar'    => false,
+                'datasetsBanding' => [],
+                'barisBanding'    => [],
+                'commodityId'     => 0,
+                'komoditas'       => null,
+                'skala'           => 'harian',
+                'dari'            => null,
+                'sampai'          => null,
+                'ambang'          => null,
+                'jedaMaks'        => $jedaMaks,
+                'acuanPerwali'    => null,
+                'baris'           => [],
+                'labels'          => [],
+                'nilai'           => [],
+                'tanda'           => [],
+                'jumlahTanda'     => 0,
             ]);
         }
 
@@ -50,9 +54,13 @@ class ChartController extends Controller
 
         $commodities = Commodity::aktif()->untukJenis($jenis)->orderBy('nama')->get();
 
+        // Mode perbandingan 2 pasar dalam satu grafik (#34 & #39) khusus konsumen untuk admin/pimpinan
+        $bisaBanding = $jenis === 'konsumen' && $user->role !== 'enumerator' && $markets->count() >= 2;
+        $bandingPasar = $bisaBanding && $request->input('market_id') === 'semua';
+
         // Fallback otomatis bila parameter query string berada di luar daftar yang diizinkan
-        $marketId = (int) $request->input('market_id');
-        if (! $markets->contains('id', $marketId)) {
+        $marketId = $bandingPasar ? 'semua' : (int) $request->input('market_id');
+        if (! $bandingPasar && ! $markets->contains('id', $marketId)) {
             $marketId = (int) $markets->first()?->id;
         }
 
@@ -67,11 +75,92 @@ class ChartController extends Controller
         $komoditas = $commodities->firstWhere('id', $commodityId);
         $ambang    = $series->ambangKomoditas($komoditas);
 
-        $baris  = [];
-        $dari   = $request->input('dari');
-        $sampai = $request->input('sampai');
+        $baris           = [];
+        $datasetsBanding = [];
+        $barisBanding    = [];
+        $labelsBanding   = [];
+        $dari            = $request->input('dari');
+        $sampai          = $request->input('sampai');
 
-        if ($marketId && $commodityId) {
+        if ($bandingPasar && $commodityId) {
+            // Hitung seri & gejolak terpisah untuk setiap pasar (tidak menggabungkan seri harga untuk deteksi)
+            $queryAll = Price::where('jenis', $jenis)
+                ->whereIn('market_id', $markets->pluck('id')->all())
+                ->where('commodity_id', $commodityId);
+
+            $batas  = (clone $queryAll)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
+            $dari   = $dari ?: ($batas?->awal ? substr((string) $batas->awal, 0, 10) : null);
+            $sampai = $sampai ?: ($batas?->akhir ? substr((string) $batas->akhir, 0, 10) : null);
+
+            $semuaData = $queryAll
+                ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
+                ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
+                ->orderBy('tanggal')
+                ->get(['market_id', 'tanggal', 'harga'])
+                ->groupBy('market_id');
+
+            $seriPerPasar = [];
+            $sumbuMap = []; // sort_key => label
+
+            foreach ($markets as $m) {
+                $agregat = $series->agregasi($semuaData->get($m->id, collect()), $skala, $ambang, $jedaMaks);
+                $byLabel = [];
+                foreach ($agregat as $b) {
+                    $byLabel[$b['label']] = $b;
+                    if (! isset($sumbuMap[$b['label']])) {
+                        $sumbuMap[$b['label']] = $b['tanggal'];
+                    }
+                }
+                $seriPerPasar[$m->id] = $byLabel;
+            }
+
+            // Urutkan sumbu X secara kronologis berdasarkan tanggal pertama tiap periode
+            asort($sumbuMap);
+            $labelsBanding = array_keys($sumbuMap);
+
+            $palet = ['#1e3a5f', '#0f766e', '#7c3aed', '#0369a1'];
+            foreach ($markets->values() as $idx => $m) {
+                $warnaGaris = $palet[$idx % count($palet)];
+                $nilaiArr = [];
+                $warnaTitik = [];
+                $radiusTitik = [];
+
+                foreach ($labelsBanding as $lbl) {
+                    $item = $seriPerPasar[$m->id][$lbl] ?? null;
+                    $nilaiArr[] = $item ? $item['rata'] : null;
+                    $tandaTitik = $item['tanda'] ?? null;
+                    $warnaTitik[] = $tandaTitik === 'naik' ? '#dc2626' : ($tandaTitik === 'turun' ? '#ea580c' : $warnaGaris);
+                    $radiusTitik[] = $tandaTitik ? 6 : 3;
+                }
+
+                $datasetsBanding[] = [
+                    'market_id'   => $m->id,
+                    'label'       => $m->nama.' (Rp)',
+                    'borderColor' => $warnaGaris,
+                    'data'        => $nilaiArr,
+                    'pointColors' => $warnaTitik,
+                    'pointRadius' => $radiusTitik,
+                ];
+            }
+
+            // Tabel perbandingan harga antar pasar (2 pasar pertama)
+            $p1 = $markets->values()->get(0);
+            $p2 = $markets->values()->get(1);
+            foreach ($labelsBanding as $lbl) {
+                $v1 = $p1 ? ($seriPerPasar[$p1->id][$lbl]['rata'] ?? null) : null;
+                $v2 = $p2 ? ($seriPerPasar[$p2->id][$lbl]['rata'] ?? null) : null;
+                $selisihRp = ($v1 !== null && $v2 !== null) ? ($v1 - $v2) : null;
+                $selisihPct = ($selisihRp !== null && $v2 > 0) ? round(($selisihRp / $v2) * 100, 1) : null;
+
+                $barisBanding[] = [
+                    'label'       => $lbl,
+                    'harga_1'     => $v1,
+                    'harga_2'     => $v2,
+                    'selisih_rp'  => $selisihRp,
+                    'selisih_pct' => $selisihPct,
+                ];
+            }
+        } elseif ($marketId && $commodityId) {
             $query = Price::where('jenis', $jenis)
                 ->where('market_id', $marketId)
                 ->where('commodity_id', $commodityId);
@@ -90,29 +179,33 @@ class ChartController extends Controller
         }
 
         // Garis bantu acuan +25% Perwali Singkawang 36/2024 khusus mode konsumen (bukan pengganti ambang komoditas)
-        $acuanPerwali = ($jenis === 'konsumen' && count($baris) > 0)
+        $acuanPerwali = (! $bandingPasar && $jenis === 'konsumen' && count($baris) > 0)
             ? round(collect($baris)->avg('rata') * 1.25)
             : null;
 
         return view('grafik.index', [
-            'jenis'        => $jenis,
-            'tanpaPasar'   => false,
-            'markets'      => $markets,
-            'commodities'  => $commodities,
-            'marketId'     => $marketId,
-            'commodityId'  => $commodityId,
-            'komoditas'    => $komoditas,
-            'skala'        => $skala,
-            'dari'         => $dari,
-            'sampai'       => $sampai,
-            'ambang'       => $ambang,
-            'jedaMaks'     => $jedaMaks,
-            'acuanPerwali' => $acuanPerwali,
-            'baris'        => $baris,
-            'labels'       => array_column($baris, 'label'),
-            'nilai'        => array_column($baris, 'rata'),
-            'tanda'        => array_column($baris, 'tanda'),
-            'jumlahTanda'  => collect($baris)->whereNotNull('tanda')->count(),
+            'jenis'           => $jenis,
+            'tanpaPasar'      => false,
+            'markets'         => $markets,
+            'commodities'     => $commodities,
+            'marketId'        => $marketId,
+            'bandingPasar'    => $bandingPasar,
+            'bisaBanding'     => $bisaBanding,
+            'datasetsBanding' => $datasetsBanding,
+            'barisBanding'    => $barisBanding,
+            'commodityId'     => $commodityId,
+            'komoditas'       => $komoditas,
+            'skala'           => $skala,
+            'dari'            => $dari,
+            'sampai'          => $sampai,
+            'ambang'          => $ambang,
+            'jedaMaks'        => $jedaMaks,
+            'acuanPerwali'    => $acuanPerwali,
+            'baris'           => $baris,
+            'labels'          => $bandingPasar ? $labelsBanding : array_column($baris, 'label'),
+            'nilai'           => array_column($baris, 'rata'),
+            'tanda'           => array_column($baris, 'tanda'),
+            'jumlahTanda'     => collect($baris)->whereNotNull('tanda')->count(),
         ]);
     }
 

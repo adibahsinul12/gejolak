@@ -6,6 +6,12 @@
 <div class="card">
     <h2>Pratinjau Impor</h2>
 
+    @if(!empty($peringatanPasar))
+        <div class="alert err">
+            <strong>Peringatan Validasi Pasar:</strong> {{ $peringatanPasar }}
+        </div>
+    @endif
+
     <table>
         <tr><th>Berkas</th><td>{{ $namaFile }}</td></tr>
         <tr><th>Jenis</th><td>{{ ucfirst($jenis) }}</td></tr>

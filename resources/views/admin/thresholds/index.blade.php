@@ -1,20 +1,22 @@
 @extends('layouts.app')
 
-@section('title', 'Pengaturan Ambang Gejolak')
+@section('title', 'Pengaturan Ambang & Parameter Deteksi')
 
 @section('content')
 <div class="page-head">
-    <h2>Pengaturan Ambang Gejolak</h2>
+    <h2>Pengaturan Ambang Gejolak &amp; Parameter Deteksi</h2>
 </div>
 
 <div class="card">
     <p class="hint">
-        Atur persentase perubahan harga minimal (0,5% s.d. 100%) yang ditandai sebagai gejolak pada Grafik, Dashboard, Banding Bulanan, dan Deteksi Peringatan.
-        Hanya komoditas berstatus <strong>Dipantau</strong> yang tampil di sini.
+        Atur persentase perubahan harga minimal (0,5% s.d. 100%) per komoditas dipantau, jendela Z-Score bergulir (7 atau 14 hari),
+        serta parameter model Isolation Forest.
     </p>
 
     <form method="POST" action="{{ route('admin.ambang.update') }}">
         @csrf
+
+        <h3>1. Ambang Persentase Perubahan per Komoditas</h3>
         <table>
             <thead>
                 <tr>
@@ -59,9 +61,42 @@
             </tbody>
         </table>
 
+        <h3 style="margin-top: 22px;">2. Parameter Z-Score Bergulir &amp; Isolation Forest</h3>
+        <table>
+            <tr>
+                <th style="width: 320px;">Jendela Z-Score Bergulir</th>
+                <td>
+                    <select name="zscore_jendela" style="max-width: 220px; margin: 0;">
+                        <option value="7" @selected(old('zscore_jendela', $zscoreJendela) == 7)>7 hari terakhir (bawaan)</option>
+                        <option value="14" @selected(old('zscore_jendela', $zscoreJendela) == 14)>14 hari terakhir</option>
+                    </select>
+                </td>
+            </tr>
+            <tr>
+                <th>Contamination Isolation Forest (0,01 – 0,20)</th>
+                <td>
+                    <input type="number" step="0.01" min="0.01" max="0.20"
+                           name="iforest_contamination"
+                           value="{{ old('iforest_contamination', $iforestContamination) }}"
+                           style="max-width: 220px; margin: 0;">
+                    <span class="hint">Proporsi perkiraan anomali (bawaan 0,05 = 5%).</span>
+                </td>
+            </tr>
+            <tr>
+                <th>Minimal Baris Latih Isolation Forest (10 – 100)</th>
+                <td>
+                    <input type="number" step="1" min="10" max="100"
+                           name="iforest_min_rows"
+                           value="{{ old('iforest_min_rows', $iforestMinRows) }}"
+                           style="max-width: 220px; margin: 0;">
+                    <span class="hint">Kelompok dengan baris fitur kurang dari nilai ini dilewati (bawaan 30).</span>
+                </td>
+            </tr>
+        </table>
+
         @if($commodities->count())
-            <div class="aksi" style="margin-top: 14px;">
-                <button type="submit">Simpan Pengaturan Ambang</button>
+            <div class="aksi" style="margin-top: 16px;">
+                <button type="submit">Simpan Pengaturan</button>
             </div>
         @endif
     </form>

@@ -2,12 +2,13 @@
 
 namespace App\Console\Commands;
 
+use App\Models\AppSetting;
 use Illuminate\Console\Command;
 use Symfony\Component\Process\Process;
 
 class JalankanIforest extends Command
 {
-    protected $signature = 'harpa:iforest {--contamination=0.05 : Proporsi anomali Isolation Forest}';
+    protected $signature = 'harpa:iforest {--contamination= : Proporsi anomali Isolation Forest (kosong = baca pengaturan DB)} {--min-rows= : Minimal baris latih per kelompok (kosong = baca pengaturan DB)}';
 
     protected $description = 'Menjalankan pipeline penuh Isolation Forest (ekspor fitur -> Python iforest.py -> impor hasil)';
 
@@ -32,13 +33,22 @@ class JalankanIforest extends Command
             return self::FAILURE;
         }
 
-        $this->info("Tahap 2/3: Menjalankan Isolation Forest menggunakan {$pythonBin}...");
+        $contamination = $this->option('contamination') !== null && $this->option('contamination') !== ''
+            ? (string) $this->option('contamination')
+            : (string) AppSetting::getValue('iforest_contamination', '0.05');
+
+        $minRows = $this->option('min-rows') !== null && $this->option('min-rows') !== ''
+            ? (string) $this->option('min-rows')
+            : (string) AppSetting::getValue('iforest_min_rows', '30');
+
+        $this->info("Tahap 2/3: Menjalankan Isolation Forest menggunakan {$pythonBin} (contamination={$contamination}, min-rows={$minRows})...");
         $proses = new Process([
             $pythonBin,
             $script,
             '--input', $fiturPath,
             '--output', $hasilPath,
-            '--contamination', (string) $this->option('contamination'),
+            '--contamination', $contamination,
+            '--min-rows', $minRows,
         ]);
         $proses->setTimeout(180);
         $proses->run();
