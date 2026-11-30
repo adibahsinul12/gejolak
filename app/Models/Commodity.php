@@ -20,6 +20,11 @@ class Commodity extends Model
         return $this->hasMany(CommodityAlias::class);
     }
 
+    public function threshold()
+    {
+        return $this->hasOne(Threshold::class);
+    }
+
     public function scopeAktif($query)
     {
         return $query->where('aktif', true);

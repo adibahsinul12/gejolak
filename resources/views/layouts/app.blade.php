@@ -16,6 +16,7 @@
             <a href="{{ route('admin.markets.index') }}">Pasar</a>
             <a href="{{ route('admin.commodities.index') }}">Komoditas</a>
             <a href="{{ route('admin.reason-templates.index') }}">Template Alasan</a>
+            <a href="{{ route('admin.ambang.index') }}">Pengaturan Ambang</a>
             <a href="{{ route('admin.users.index') }}">Pengguna</a>
         @endif
         

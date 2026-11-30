@@ -89,24 +89,30 @@ class ChartController extends Controller
             $baris = $series->agregasi($data, $skala, $ambang, $jedaMaks);
         }
 
+        // Garis bantu acuan +25% Perwali Singkawang 36/2024 khusus mode konsumen (bukan pengganti ambang komoditas)
+        $acuanPerwali = ($jenis === 'konsumen' && count($baris) > 0)
+            ? round(collect($baris)->avg('rata') * 1.25)
+            : null;
+
         return view('grafik.index', [
-            'jenis'       => $jenis,
-            'tanpaPasar'  => false,
-            'markets'     => $markets,
-            'commodities' => $commodities,
-            'marketId'    => $marketId,
-            'commodityId' => $commodityId,
-            'komoditas'   => $komoditas,
-            'skala'       => $skala,
-            'dari'        => $dari,
-            'sampai'      => $sampai,
-            'ambang'      => $ambang,
-            'jedaMaks'    => $jedaMaks,
-            'baris'       => $baris,
-            'labels'      => array_column($baris, 'label'),
-            'nilai'       => array_column($baris, 'rata'),
-            'tanda'       => array_column($baris, 'tanda'),
-            'jumlahTanda' => collect($baris)->whereNotNull('tanda')->count(),
+            'jenis'        => $jenis,
+            'tanpaPasar'   => false,
+            'markets'      => $markets,
+            'commodities'  => $commodities,
+            'marketId'     => $marketId,
+            'commodityId'  => $commodityId,
+            'komoditas'    => $komoditas,
+            'skala'        => $skala,
+            'dari'         => $dari,
+            'sampai'       => $sampai,
+            'ambang'       => $ambang,
+            'jedaMaks'     => $jedaMaks,
+            'acuanPerwali' => $acuanPerwali,
+            'baris'        => $baris,
+            'labels'       => array_column($baris, 'label'),
+            'nilai'        => array_column($baris, 'rata'),
+            'tanda'        => array_column($baris, 'tanda'),
+            'jumlahTanda'  => collect($baris)->whereNotNull('tanda')->count(),
         ]);
     }
 

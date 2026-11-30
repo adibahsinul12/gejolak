@@ -56,6 +56,13 @@
             Periode bergejolak: <strong>{{ $jumlahTanda }}</strong> dari {{ count($baris) }}.
         </p>
 
+        @if(!empty($acuanPerwali))
+            <p class="hint">
+                Garis putus-putus ungu: <strong>Acuan +25% dari rata-rata periode tampil (Rp{{ number_format($acuanPerwali, 0, ',', '.') }})</strong>
+                sebagai garis bantu acuan Perwali Singkawang 36/2024 (bukan pengganti ambang komoditas).
+            </p>
+        @endif
+
         <table>
             <thead>
                 <tr>
@@ -93,22 +100,34 @@
             const nilai  = @json($nilai);
             const tanda  = @json($tanda);
             const warna  = tanda.map(t => t === 'naik' ? '#dc2626' : (t === 'turun' ? '#ea580c' : '#1e3a5f'));
+            const acuanPerwali = @json($acuanPerwali ?? null);
+
+            const datasets = [{
+                label: @json(($komoditas?->nama ?? 'Harga') . ' (Rp)'),
+                data: nilai,
+                borderColor: '#1e3a5f',
+                backgroundColor: '#1e3a5f',
+                pointBackgroundColor: warna,
+                pointBorderColor: warna,
+                pointRadius: tanda.map(t => t ? 6 : 3),
+                tension: 0.2
+            }];
+
+            if (acuanPerwali !== null) {
+                datasets.push({
+                    label: 'Acuan +25% Perwali 36/2024 (Rp)',
+                    data: labels.map(() => acuanPerwali),
+                    borderColor: '#7c3aed',
+                    borderDash: [6, 6],
+                    pointRadius: 0,
+                    fill: false,
+                    tension: 0
+                });
+            }
 
             new Chart(document.getElementById('grafik'), {
                 type: 'line',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        label: @json(($komoditas?->nama ?? 'Harga') . ' (Rp)'),
-                        data: nilai,
-                        borderColor: '#1e3a5f',
-                        backgroundColor: '#1e3a5f',
-                        pointBackgroundColor: warna,
-                        pointBorderColor: warna,
-                        pointRadius: tanda.map(t => t ? 6 : 3),
-                        tension: 0.2
-                    }]
-                },
+                data: { labels: labels, datasets: datasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,

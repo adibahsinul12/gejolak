@@ -5,6 +5,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CommodityController;
 use App\Http\Controllers\Admin\MarketController;
 use App\Http\Controllers\Admin\ReasonTemplateController;
+use App\Http\Controllers\Admin\ThresholdController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
@@ -38,6 +39,8 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::resource('commodities', CommodityController::class)->except('show');
     Route::resource('reason-templates', ReasonTemplateController::class)->except('show');
     Route::resource('users', UserController::class)->except('show');
+    Route::get('ambang', [ThresholdController::class, 'index'])->name('ambang.index');
+    Route::post('ambang', [ThresholdController::class, 'update'])->name('ambang.update');
     });
     
     });

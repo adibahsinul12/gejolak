@@ -26,9 +26,11 @@ class PriceSeriesService
         }
 
         if (Schema::hasTable('thresholds')) {
-            $baris = DB::table('thresholds')
-                ->where('commodity_id', $komoditas->id)
-                ->first(['persen', 'aktif']);
+            $baris = $komoditas->relationLoaded('threshold')
+                ? $komoditas->threshold
+                : DB::table('thresholds')
+                    ->where('commodity_id', $komoditas->id)
+                    ->first(['persen', 'aktif']);
 
             if ($baris !== null) {
                 return $baris->aktif ? (float) $baris->persen : null;

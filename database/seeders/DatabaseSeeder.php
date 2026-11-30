@@ -20,6 +20,7 @@ public function run(): void
         UserSeeder::class,
         CommoditySeeder::class,
         ReasonTemplateSeeder::class,
+        ThresholdSeeder::class,
     ]);
 }
 }
