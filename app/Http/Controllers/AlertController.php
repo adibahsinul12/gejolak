@@ -2,10 +2,13 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\AlertReason;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\PriceAlert;
+use App\Models\ReasonTemplate;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 class AlertController extends Controller
 {
@@ -16,17 +19,18 @@ class AlertController extends Controller
 
         if ($tanpaPasar) {
             return view('peringatan.index', [
-                'jenis'       => session('jenis', 'konsumen'),
-                'tanpaPasar'  => true,
-                'markets'     => collect(),
-                'commodities' => collect(),
-                'marketId'    => null,
-                'commodityId' => null,
-                'metode'      => 'semua',
-                'tingkat'     => 'semua',
-                'dari'        => null,
-                'sampai'      => null,
-                'alerts'      => null,
+                'jenis'           => session('jenis', 'konsumen'),
+                'tanpaPasar'      => true,
+                'markets'         => collect(),
+                'commodities'     => collect(),
+                'reasonTemplates' => collect(),
+                'marketId'        => null,
+                'commodityId'     => null,
+                'metode'          => 'semua',
+                'tingkat'         => 'semua',
+                'dari'            => null,
+                'sampai'          => null,
+                'alerts'          => null,
             ]);
         }
 
@@ -62,7 +66,8 @@ class AlertController extends Controller
         $dari   = $request->input('dari');
         $sampai = $request->input('sampai');
 
-        $alerts = PriceAlert::with(['commodity', 'market'])
+        // Eager load relasi alasan agar tidak terjadi N+1 query
+        $alerts = PriceAlert::with(['commodity', 'market', 'reasons.reasonTemplate', 'reasons.user'])
             ->where('jenis', $jenis)
             ->when($marketId, fn ($q) => $q->where('market_id', $marketId))
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
@@ -75,18 +80,54 @@ class AlertController extends Controller
             ->paginate(20)
             ->withQueryString();
 
+        $reasonTemplates = ReasonTemplate::where('aktif', true)->orderBy('id')->get();
+
         return view('peringatan.index', [
-            'jenis'       => $jenis,
-            'tanpaPasar'  => false,
-            'markets'     => $markets,
-            'commodities' => $commodities,
-            'marketId'    => $marketId,
-            'commodityId' => $commodityId,
-            'metode'      => $metode,
-            'tingkat'     => $tingkat,
-            'dari'        => $dari,
-            'sampai'      => $sampai,
-            'alerts'      => $alerts,
+            'jenis'           => $jenis,
+            'tanpaPasar'      => false,
+            'markets'         => $markets,
+            'commodities'     => $commodities,
+            'reasonTemplates' => $reasonTemplates,
+            'marketId'        => $marketId,
+            'commodityId'     => $commodityId,
+            'metode'          => $metode,
+            'tingkat'         => $tingkat,
+            'dari'            => $dari,
+            'sampai'          => $sampai,
+            'alerts'          => $alerts,
         ]);
+    }
+
+    public function storeReason(Request $request, PriceAlert $priceAlert)
+    {
+        $user = $request->user();
+
+        // Enumerator hanya boleh mengisi alasan untuk peringatan di pasarnya sendiri
+        if ($user->role === 'enumerator' && (int) $priceAlert->market_id !== (int) $user->market_id) {
+            abort(403, 'Anda tidak diizinkan mengisi alasan untuk peringatan pasar lain.');
+        }
+
+        $data = $request->validate([
+            'reason_template_id' => ['nullable', Rule::exists('reason_templates', 'id')->where('aktif', true)],
+            'catatan'            => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $catatan = isset($data['catatan']) ? trim($data['catatan']) : '';
+        $templateId = $data['reason_template_id'] ?? null;
+
+        if (! $templateId && $catatan === '') {
+            return back()
+                ->withErrors(['alasan' => 'Pilih template alasan atau tulis catatan manual.'])
+                ->withInput();
+        }
+
+        AlertReason::create([
+            'price_alert_id'     => $priceAlert->id,
+            'reason_template_id' => $templateId ?: null,
+            'catatan'            => $catatan !== '' ? $catatan : null,
+            'user_id'            => $user->id,
+        ]);
+
+        return back()->with('ok', 'Alasan perubahan harga berhasil dicatat.');
     }
 }

@@ -25,6 +25,9 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/grafik', [ChartController::class, 'index'])->name('grafik.index');
     Route::get('/grafik/bulanan-banding', [ChartController::class, 'bulananBanding'])->name('grafik.bulanan-banding');
     Route::get('/peringatan', [AlertController::class, 'index'])->name('peringatan.index');
+    Route::post('/peringatan/{priceAlert}/alasan', [AlertController::class, 'storeReason'])
+        ->middleware('role:admin,enumerator')
+        ->name('peringatan.alasan.store');
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
 

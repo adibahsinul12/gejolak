@@ -22,4 +22,9 @@ class PriceAlert extends Model
     {
         return $this->belongsTo(Market::class);
     }
+
+    public function reasons()
+    {
+        return $this->hasMany(AlertReason::class)->latest();
+    }
 }

@@ -54,11 +54,16 @@
                 <th>Metode</th>
                 <th>Nilai</th>
                 <th>Tingkat</th>
+                <th>Alasan Perubahan</th>
                 <th>Aksi</th>
             </tr>
         </thead>
         <tbody>
         @forelse($alerts as $a)
+            @php
+                $bolehIsi = auth()->user()->role === 'admin'
+                    || (auth()->user()->role === 'enumerator' && (int) auth()->user()->market_id === (int) $a->market_id);
+            @endphp
             <tr>
                 <td>{{ $a->tanggal->format('d-m-Y') }}</td>
                 <td>{{ $a->commodity?->nama ?? '-' }}</td>
@@ -83,6 +88,40 @@
                     </span>
                 </td>
                 <td>
+                    @forelse($a->reasons as $r)
+                        <div class="alasan-item">
+                            @if($r->reasonTemplate)
+                                <strong>{{ $r->reasonTemplate->teks }}</strong>
+                            @endif
+                            @if($r->catatan)
+                                <div>{{ $r->catatan }}</div>
+                            @endif
+                            <div class="hint" style="margin: 2px 0 0;">
+                                {{ $r->user?->name ?? '-' }} &middot; {{ $r->created_at->timezone('Asia/Pontianak')->format('d-m-Y H:i') }} WIB
+                            </div>
+                        </div>
+                    @empty
+                        <span class="hint">Belum ada alasan</span>
+                    @endforelse
+
+                    @if($bolehIsi)
+                        <details class="alasan-details">
+                            <summary class="btn secondary">Isi Alasan</summary>
+                            <form method="POST" action="{{ route('peringatan.alasan.store', $a) }}" class="alasan-form">
+                                @csrf
+                                <select name="reason_template_id">
+                                    <option value="">- pilih template alasan (opsional) -</option>
+                                    @foreach($reasonTemplates as $t)
+                                        <option value="{{ $t->id }}">{{ $t->teks }}</option>
+                                    @endforeach
+                                </select>
+                                <textarea name="catatan" rows="2" maxlength="1000" placeholder="Catatan manual (opsional jika memilih template)"></textarea>
+                                <button type="submit">Simpan</button>
+                            </form>
+                        </details>
+                    @endif
+                </td>
+                <td>
                     <a href="{{ route('grafik.index', [
                         'market_id'    => $a->market_id,
                         'commodity_id' => $a->commodity_id,
@@ -93,7 +132,7 @@
                 </td>
             </tr>
         @empty
-            <tr><td colspan="7">Belum ada peringatan gejolak untuk filter ini.</td></tr>
+            <tr><td colspan="8">Belum ada peringatan gejolak untuk filter ini.</td></tr>
         @endforelse
         </tbody>
     </table>

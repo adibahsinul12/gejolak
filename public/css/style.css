@@ -132,3 +132,10 @@ button.secondary { background: #6c757d; }
 .badge.metode { background: #e0e7ff; color: #1e3a8a; }
 .pager { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
 .btn.disabled { opacity: 0.5; pointer-events: none; }
+
+/* ===== Riwayat & form alasan perubahan harga ===== */
+.alasan-item { background: #f8fafc; border-left: 3px solid var(--warna-utama); padding: 6px 8px; margin-bottom: 6px; font-size: 13px; border-radius: 3px; }
+.alasan-details { margin-top: 6px; }
+.alasan-details summary { list-style: none; padding: 4px 10px; font-size: 12px; }
+.alasan-form { margin-top: 8px; padding: 8px; background: #f4f6f8; border-radius: 4px; min-width: 220px; }
+.alasan-form select, .alasan-form textarea { margin: 0 0 8px; font-size: 13px; }
