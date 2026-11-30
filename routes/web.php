@@ -21,6 +21,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/jenis', [JenisController::class, 'set'])->name('jenis.set');
     Route::get('/grafik', [ChartController::class, 'index'])->name('grafik.index');
+    Route::get('/grafik/bulanan-banding', [ChartController::class, 'bulananBanding'])->name('grafik.bulanan-banding');
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
 

@@ -7,6 +7,11 @@
     <h2>Grafik Harga ({{ ucfirst($jenis) }})</h2>
 </div>
 
+<div class="tabs">
+    <a href="{{ route('grafik.index') }}" class="tab aktif">Grafik Harga</a>
+    <a href="{{ route('grafik.bulanan-banding') }}" class="tab">Banding Bulanan</a>
+</div>
+
 @if(!empty($tanpaPasar))
     <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
 @else

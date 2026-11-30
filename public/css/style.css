@@ -120,3 +120,8 @@ button.secondary { background: #6c757d; }
 .stat-label { font-size: 13px; color: #555; margin-bottom: 6px; }
 .stat-value { font-size: 24px; font-weight: bold; color: var(--warna-utama); }
 .stat-value-sm { font-size: 16px; line-height: 1.4; }
+
+/* ===== Tab navigasi sub-halaman ===== */
+.tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 2px solid var(--warna-garis); padding-bottom: 8px; }
+.tab { padding: 6px 14px; border-radius: 4px; text-decoration: none; color: var(--warna-utama); background: #e8eef5; font-size: 14px; }
+.tab.aktif { background: var(--warna-utama); color: #fff; font-weight: bold; }
