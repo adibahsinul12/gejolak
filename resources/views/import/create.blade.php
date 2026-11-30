@@ -5,24 +5,31 @@
 @section('content')
 <div class="card">
     <h2>Impor Data Harga ({{ ucfirst($jenis) }})</h2>
-    <p>Unggah berkas rekap harga (.xls atau .xlsx). Setelah itu Anda dapat memeriksa pratinjau sebelum data disimpan.</p>
 
-    <form method="POST" action="{{ route('import.preview') }}" enctype="multipart/form-data">
-        @csrf
-        <input type="hidden" name="jenis" value="{{ $jenis }}">
+    @if(!empty($tanpaPasar))
+        <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
+    @else
+        <p>Unggah berkas rekap harga (.xls atau .xlsx, maks 10 MB). Setelah itu Anda dapat memilih lembar dan memeriksa pratinjau sebelum data disimpan.</p>
 
-        <label>Pasar</label>
-        <select name="market_id" required>
-            <option value="">- pilih pasar -</option>
-            @foreach($markets as $m)
-                <option value="{{ $m->id }}" @selected(old('market_id') == $m->id)>{{ $m->nama }}</option>
-            @endforeach
-        </select>
+        <form method="POST" action="{{ route('import.preview') }}" enctype="multipart/form-data">
+            @csrf
+            <input type="hidden" name="jenis" value="{{ $jenis }}">
 
-        <label>Berkas rekap (.xls / .xlsx)</label>
-        <input type="file" name="berkas" accept=".xls,.xlsx" required>
+            <label>Pasar</label>
+            <select name="market_id" required>
+                @if(count($markets) > 1)
+                    <option value="">- pilih pasar -</option>
+                @endif
+                @foreach($markets as $m)
+                    <option value="{{ $m->id }}" @selected(old('market_id') == $m->id || count($markets) === 1)>{{ $m->nama }}</option>
+                @endforeach
+            </select>
 
-        <button type="submit">Lihat Pratinjau</button>
-    </form>
+            <label>Berkas rekap (.xls / .xlsx)</label>
+            <input type="file" name="berkas" accept=".xls,.xlsx" required>
+
+            <button type="submit">Lihat Pratinjau</button>
+        </form>
+    @endif
 </div>
 @endsection

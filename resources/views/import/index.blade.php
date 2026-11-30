@@ -10,6 +10,11 @@
     @endif
 </div>
 
+<p class="hint">
+    Catatan: Harga yang diperbarui oleh impor lebih baru berpindah kepemilikan ke impor terakhir.
+    Membatalkan impor hanya menghapus data pada kolom <strong>Harga dimiliki</strong>.
+</p>
+
 <table>
     <thead>
         <tr>
@@ -18,7 +23,8 @@
             <th>Jenis</th>
             <th>Pasar</th>
             <th>Periode</th>
-            <th>Harga</th>
+            <th>Harga Diimpor</th>
+            <th>Harga Dimiliki</th>
             <th>Oleh</th>
             <th>Status</th>
             <th>Aksi</th>
@@ -33,6 +39,7 @@
             <td>{{ $i->market->nama }}</td>
             <td>{{ $i->periode_mulai?->format('d-m-Y') }} s.d. {{ $i->periode_akhir?->format('d-m-Y') }}</td>
             <td>{{ $i->jumlah_baris }}</td>
+            <td>{{ $i->prices_count }}</td>
             <td>{{ $i->user->name }}</td>
             <td>
                 @if($i->status === 'selesai')
@@ -44,7 +51,7 @@
             <td class="aksi">
                 @if($i->status === 'selesai' && in_array(auth()->user()->role, ['admin','enumerator']))
                     <form method="POST" action="{{ route('import.undo', $i) }}"
-                          onsubmit="return confirm('Batalkan impor ini? Harga yang dibuat oleh impor ini akan dihapus.')">
+                          onsubmit="if(!confirm('Batalkan impor ini? {{ $i->prices_count }} harga yang masih dimiliki impor ini akan dihapus.')) return false; this.querySelector('button[type=submit]').disabled = true;">
                         @csrf
                         <button type="submit">Batalkan</button>
                     </form>
@@ -52,7 +59,7 @@
             </td>
         </tr>
     @empty
-        <tr><td colspan="9">Belum ada riwayat impor.</td></tr>
+        <tr><td colspan="10">Belum ada riwayat impor.</td></tr>
     @endforelse
     </tbody>
 </table>

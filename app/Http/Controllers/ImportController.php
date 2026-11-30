@@ -18,6 +18,7 @@ class ImportController extends Controller
         $user = auth()->user();
 
         $imports = Import::with(['market', 'user'])
+            ->withCount('prices') // hitung harga yang masih dimiliki tanpa N+1 query
             ->when($user->role === 'enumerator', fn ($q) => $q->where('user_id', $user->id))
             ->latest()
             ->get();
@@ -27,18 +28,60 @@ class ImportController extends Controller
 
     public function create()
     {
-        $jenis = session('jenis', 'konsumen');
-        $user  = auth()->user();
+        $user = auth()->user();
+        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
 
-        $markets = Market::aktif()->where('jenis', $jenis)
-            ->when($user->role === 'enumerator' && $user->market_id, fn ($q) => $q->where('id', $user->market_id))
-            ->orderBy('nama')->get();
+        if ($tanpaPasar) {
+            return view('import.create', [
+                'jenis'      => session('jenis', 'konsumen'),
+                'markets'    => collect(),
+                'tanpaPasar' => true,
+            ]);
+        }
 
-        return view('import.create', compact('jenis', 'markets'));
+        // Enumerator dikunci pada pasar dan jenis pasarnya
+        if ($user->role === 'enumerator') {
+            $pasarUser = Market::find($user->market_id);
+            $jenis = $pasarUser ? $pasarUser->jenis : session('jenis', 'konsumen');
+            $markets = $pasarUser && $pasarUser->aktif ? collect([$pasarUser]) : collect();
+        } else {
+            $jenis = session('jenis', 'konsumen');
+            $markets = Market::aktif()->where('jenis', $jenis)->orderBy('nama')->get();
+        }
+
+        return view('import.create', [
+            'jenis'      => $jenis,
+            'markets'    => $markets,
+            'tanpaPasar' => false,
+        ]);
     }
 
     public function preview(Request $request, PriceSheetReader $reader)
     {
+        $user = auth()->user();
+
+        // Validasi hak akses enumerator di sisi server sebelum memproses berkas
+        if ($user->role === 'enumerator') {
+            if (! $user->market_id) {
+                return back()->withErrors(['market_id' => 'Akun belum memiliki pasar. Hubungi admin.']);
+            }
+
+            $pasarUser = Market::findOrFail($user->market_id);
+
+            if ($request->filled('market_id') && (int) $request->input('market_id') !== (int) $pasarUser->id) {
+                abort(403, 'Anda tidak diizinkan mengimpor data untuk pasar lain.');
+            }
+            if ($request->filled('jenis') && $request->input('jenis') !== $pasarUser->jenis) {
+                abort(403, 'Anda tidak diizinkan mengimpor data untuk jenis harga lain.');
+            }
+
+            // Paksa market_id dan jenis mengikuti pasar milik enumerator
+            $request->merge([
+                'market_id' => $pasarUser->id,
+                'jenis'     => $pasarUser->jenis,
+            ]);
+        }
+
         $data = $request->validate([
             'jenis'     => ['required', 'in:produsen,konsumen'],
             'market_id' => ['required', 'exists:markets,id'],
@@ -50,31 +93,45 @@ class ImportController extends Controller
             return back()->withErrors(['market_id' => 'Pasar yang dipilih tidak sesuai dengan jenis harga.'])->withInput();
         }
 
+        // Hapus berkas draft lama dari sesi sebelumnya agar folder sementara tidak menumpuk
+        $draftLama = session('import_draft');
+        if ($draftLama && ! empty($draftLama['path']) && Storage::exists($draftLama['path'])) {
+            Storage::delete($draftLama['path']);
+        }
+        session()->forget('import_draft');
+
         $berkas = $request->file('berkas');
-        $path   = $berkas->storeAs('imports_tmp', now()->format('YmdHis').'_'.auth()->id().'.'.$berkas->getClientOriginalExtension());
+        $ekstensi = strtolower($berkas->getClientOriginalExtension());
+        $path = $berkas->storeAs('imports_tmp', now()->format('YmdHis').'_'.auth()->id().'_'.uniqid().'.'.$ekstensi);
 
         try {
             $hasil = $reader->read(Storage::path($path), $data['jenis']);
         } catch (\Throwable $e) {
             Storage::delete($path);
+
             return back()->withErrors(['berkas' => 'Berkas tidak dapat dibaca: '.$e->getMessage()])->withInput();
         }
 
-        if (empty($hasil['rows'])) {
+        $adaLembarValid = collect($hasil['lembar'])->contains(fn ($l) => $l['valid'] && $l['jumlah_harga'] > 0);
+        if (! $adaLembarValid) {
             Storage::delete($path);
-            return back()->withErrors(['berkas' => 'Tidak ada harga yang dapat dibaca dari berkas ini. Periksa nama kolom komoditas.'])->withInput();
+
+            return back()->withErrors(['berkas' => 'Tidak ada harga yang dapat dibaca dari berkas ini. Periksa format header (No, Tanggal) dan nama kolom komoditas.'])->withInput();
         }
 
-        $sudahAda = Price::where('jenis', $data['jenis'])
-            ->where('market_id', $data['market_id'])
-            ->whereBetween('tanggal', [$hasil['ringkasan']['tanggal_awal'], $hasil['ringkasan']['tanggal_akhir']])
-            ->count();
+        $sudahAda = 0;
+        if ($hasil['ringkasan']['tanggal_awal'] && $hasil['ringkasan']['tanggal_akhir']) {
+            $sudahAda = Price::where('jenis', $data['jenis'])
+                ->where('market_id', $data['market_id'])
+                ->whereBetween('tanggal', [$hasil['ringkasan']['tanggal_awal'], $hasil['ringkasan']['tanggal_akhir']])
+                ->count();
+        }
 
         session(['import_draft' => [
             'path'      => $path,
             'nama_file' => $berkas->getClientOriginalName(),
             'jenis'     => $data['jenis'],
-            'market_id' => $data['market_id'],
+            'market_id' => (int) $data['market_id'],
         ]]);
 
         return view('import.preview', [
@@ -88,27 +145,56 @@ class ImportController extends Controller
         ]);
     }
 
-    public function store(PriceSheetReader $reader)
+    public function store(Request $request, PriceSheetReader $reader)
     {
-        $draft = session('import_draft');
+        $user = auth()->user();
 
-        if (! $draft || ! Storage::exists($draft['path'])) {
+        if ($user->role === 'enumerator' && ! $user->market_id) {
             return redirect()->route('import.create')
-                ->withErrors(['berkas' => 'Sesi impor berakhir. Silakan unggah berkas kembali.']);
+                ->withErrors(['market_id' => 'Akun belum memiliki pasar. Hubungi admin.']);
         }
 
-        $hasil = $reader->read(Storage::path($draft['path']), $draft['jenis']);
+        $draft = session('import_draft');
+
+        if (! $draft || empty($draft['path']) || ! Storage::exists($draft['path'])) {
+            return redirect()->route('import.create')
+                ->withErrors(['berkas' => 'Sesi impor berakhir atau sudah diproses. Silakan unggah berkas kembali.']);
+        }
+
+        // Validasi ulang hak akses enumerator terhadap draft yang tersimpan di sesi
+        if ($user->role === 'enumerator') {
+            $pasarUser = Market::findOrFail($user->market_id);
+            if ((int) $draft['market_id'] !== (int) $pasarUser->id || $draft['jenis'] !== $pasarUser->jenis) {
+                abort(403, 'Anda tidak diizinkan menyimpan impor untuk pasar atau jenis harga lain.');
+            }
+        }
+
+        $lembarDipilih = $request->input('lembar');
+        if (! is_array($lembarDipilih) || count($lembarDipilih) === 0) {
+            return redirect()->route('import.create')
+                ->withErrors(['lembar' => 'Pilih minimal satu lembar yang valid untuk diimpor.']);
+        }
+
+        try {
+            $hasil = $reader->read(Storage::path($draft['path']), $draft['jenis'], $lembarDipilih);
+        } catch (\Throwable $e) {
+            Storage::delete($draft['path']);
+            session()->forget('import_draft');
+
+            return redirect()->route('import.create')
+                ->withErrors(['berkas' => 'Berkas tidak dapat dibaca saat menyimpan: '.$e->getMessage()]);
+        }
 
         if (empty($hasil['rows'])) {
             return redirect()->route('import.create')
-                ->withErrors(['berkas' => 'Tidak ada harga yang dapat disimpan.']);
+                ->withErrors(['berkas' => 'Tidak ada harga yang dapat disimpan dari lembar yang dipilih.']);
         }
 
         $rows  = collect($hasil['rows']);
         $awal  = $hasil['ringkasan']['tanggal_awal'];
         $akhir = $hasil['ringkasan']['tanggal_akhir'];
 
-        // Cari harga yang sudah ada pada periode ini, supaya tahu mana yang baru dan mana yang diperbarui
+        // Cari harga yang sudah ada pada periode ini agar tahu mana yang baru dan mana yang diperbarui
         $ada = Price::where('jenis', $draft['jenis'])
             ->where('market_id', $draft['market_id'])
             ->whereBetween('tanggal', [$awal, $akhir])
@@ -118,18 +204,20 @@ class ImportController extends Controller
 
         $diperbarui = $rows->filter(fn ($r) => isset($ada[$r['tanggal'].'|'.$r['commodity_id']]))->count();
         $baru       = $rows->count() - $diperbarui;
+        $dilewati   = ($hasil['duplikat_sama'] ?? 0) + ($hasil['duplikat_konflik'] ?? 0);
 
-        $import = DB::transaction(function () use ($draft, $hasil, $rows, $awal, $akhir, $baru, $diperbarui) {
+        DB::transaction(function () use ($draft, $hasil, $rows, $awal, $akhir, $baru, $diperbarui, $dilewati) {
             $import = Import::create([
-                'nama_file'     => $draft['nama_file'],
-                'jenis'         => $draft['jenis'],
-                'market_id'     => $draft['market_id'],
-                'user_id'       => auth()->id(),
-                'periode_mulai' => $awal,
-                'periode_akhir' => $akhir,
-                'jumlah_baris'  => $rows->count(),
-                'status'        => 'selesai',
-                'catatan'       => "Baru: {$baru}, diperbarui: {$diperbarui}. ".implode(' ', $hasil['peringatan']),
+                'nama_file'       => $draft['nama_file'],
+                'jenis'           => $draft['jenis'],
+                'market_id'       => $draft['market_id'],
+                'user_id'         => auth()->id(),
+                'periode_mulai'   => $awal,
+                'periode_akhir'   => $akhir,
+                'jumlah_baris'    => $rows->count(),
+                'jumlah_dilewati' => $dilewati,
+                'status'          => 'selesai',
+                'catatan'         => "Baru: {$baru}, diperbarui: {$diperbarui}. ".implode(' ', $hasil['peringatan']),
             ]);
 
             $now  = now();
@@ -152,10 +240,9 @@ class ImportController extends Controller
                     ['harga', 'sumber', 'import_id', 'updated_at']
                 );
             }
-
-            return $import;
         });
 
+        // Hapus berkas sementara & kunci sesi segera setelah transaksi berhasil (cegah double-submit)
         Storage::delete($draft['path']);
         session()->forget('import_draft');
 
@@ -166,31 +253,43 @@ class ImportController extends Controller
     public function batal()
     {
         $draft = session('import_draft');
-        if ($draft) {
+        if ($draft && ! empty($draft['path'])) {
             Storage::delete($draft['path']);
-            session()->forget('import_draft');
         }
+        session()->forget('import_draft');
 
         return redirect()->route('import.create')->with('ok', 'Impor dibatalkan.');
     }
 
-    // Membatalkan impor yang sudah tersimpan: menghapus harga yang dibuat oleh impor itu.
+    // Membatalkan impor yang sudah tersimpan: menghapus harga yang masih dimiliki oleh impor itu.
     public function undo(Import $import)
     {
         $user = auth()->user();
-        abort_if($user->role === 'enumerator' && $import->user_id !== $user->id, 403);
 
-        if ($import->status === 'dibatalkan') {
-            return back()->withErrors(['impor' => 'Impor ini sudah dibatalkan.']);
-        }
+        $hasil = DB::transaction(function () use ($import, $user) {
+            // Kunci baris impor agar klik ganda tidak memicu kondisi balapan
+            $locked = Import::whereKey($import->id)->lockForUpdate()->firstOrFail();
 
-        $dihapus = DB::transaction(function () use ($import) {
-            $jumlah = Price::where('import_id', $import->id)->delete();
-            $import->update(['status' => 'dibatalkan']);
+            abort_if($user->role === 'enumerator' && $locked->user_id !== $user->id, 403);
 
-            return $jumlah;
+            if ($locked->status === 'dibatalkan') {
+                return ['sudah_batal' => true, 'dihapus' => 0];
+            }
+
+            $jumlah = Price::where('import_id', $locked->id)->delete();
+            $locked->update(['status' => 'dibatalkan']);
+
+            return ['sudah_batal' => false, 'dihapus' => $jumlah];
         });
 
-        return back()->with('ok', "Impor dibatalkan. {$dihapus} harga dihapus.");
+        if ($hasil['sudah_batal']) {
+            return back()->with('ok', 'Impor ini sudah dibatalkan sebelumnya.');
+        }
+
+        if ($hasil['dihapus'] === 0) {
+            return back()->with('ok', 'Impor dibatalkan. Impor ini tidak memiliki harga (sudah diperbarui oleh impor lain).');
+        }
+
+        return back()->with('ok', "Impor dibatalkan. {$hasil['dihapus']} harga dihapus.");
     }
 }
