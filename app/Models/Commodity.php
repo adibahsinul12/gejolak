@@ -12,6 +12,7 @@ class Commodity extends Model
         'untuk_produsen' => 'boolean',
         'untuk_konsumen' => 'boolean',
         'dipantau'       => 'boolean',
+        'untuk_stok'     => 'boolean',
         'aktif'          => 'boolean',
     ];
 

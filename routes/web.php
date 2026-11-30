@@ -13,6 +13,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\ManualPriceController;
+use App\Http\Controllers\StockRecordController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -31,6 +32,11 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         ->middleware('role:admin,enumerator')
         ->name('peringatan.alasan.store');
     Route::get('/perbandingan-metode', [ComparisonController::class, 'index'])->name('perbandingan.index');
+    Route::get('/stok', [StockRecordController::class, 'index'])->name('stok.index');
+    Route::post('/stok', [StockRecordController::class, 'store'])
+        ->middleware('role:admin,enumerator')->name('stok.store');
+    Route::post('/stok/komoditas', [StockRecordController::class, 'updateCommodities'])
+        ->middleware('role:admin')->name('stok.komoditas');
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
 

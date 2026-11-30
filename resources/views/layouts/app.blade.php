@@ -26,6 +26,7 @@
         <a href="{{ route('grafik.index') }}">Grafik Harga</a>
         <a href="{{ route('peringatan.index') }}">Peringatan</a>
         <a href="{{ route('perbandingan.index') }}">Perbandingan Metode</a>
+        <a href="{{ route('stok.index') }}">Stok</a>
         <a href="{{ route('import.index') }}">Riwayat Impor</a>
     </nav>
     
