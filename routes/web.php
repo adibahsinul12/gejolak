@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\AlertController;
+use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\ChartController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\AuthController;
@@ -39,6 +40,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         ->middleware('role:admin')->name('stok.komoditas');
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
+    Route::get('/arsip', [ArchiveController::class, 'index'])->name('arsip.index');
 
     Route::middleware('role:admin,enumerator')->group(function () {
         Route::get('/harga-manual', [ManualPriceController::class, 'create'])->name('harga-manual.create');

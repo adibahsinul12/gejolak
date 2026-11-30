@@ -10,6 +10,11 @@
     @endif
 </div>
 
+<div class="tabs">
+    <a href="{{ route('import.index') }}" class="tab aktif">Riwayat Impor</a>
+    <a href="{{ route('arsip.index') }}" class="tab">Arsip Data Harga</a>
+</div>
+
 <p class="hint">
     Catatan: Harga yang diperbarui oleh impor lebih baru berpindah kepemilikan ke impor terakhir.
     Membatalkan impor hanya menghapus data pada kolom <strong>Harga dimiliki</strong>.

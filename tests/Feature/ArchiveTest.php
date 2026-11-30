@@ -1,0 +1,53 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Commodity;
+use App\Models\Market;
+use App\Models\Price;
+use App\Models\User;
+use Database\Seeders\CommoditySeeder;
+use Database\Seeders\MarketSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class ArchiveTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->seed([MarketSeeder::class, UserSeeder::class, CommoditySeeder::class]);
+    }
+
+    public function test_arsip_menampilkan_data_terfilter_dan_enumerator_dibatasi_pasarnya(): void
+    {
+        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $enumK1  = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
+        $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
+        $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
+        $beras   = Commodity::where('nama', 'Beras Premium')->firstOrFail();
+
+        Price::create(['tanggal' => '2025-06-01', 'commodity_id' => $telur->id, 'jenis' => 'konsumen', 'market_id' => $pasarK1->id, 'harga' => 28000, 'sumber' => 'manual']);
+        Price::create(['tanggal' => '2025-06-02', 'commodity_id' => $beras->id, 'jenis' => 'konsumen', 'market_id' => $pasarK2->id, 'harga' => 15500, 'sumber' => 'impor']);
+
+        $resp = $this->actingAs($admin)->withSession(['jenis' => 'konsumen'])
+            ->get(route('arsip.index', ['cari' => 'Telur']));
+
+        $resp->assertOk()
+            ->assertSee('Rp28.000')
+            ->assertDontSee('Rp15.500');
+        $this->assertSame(1, $resp->viewData('prices')->total());
+
+        $respEnum = $this->actingAs($enumK1)
+            ->get(route('arsip.index', ['market_id' => $pasarK2->id]));
+
+        $respEnum->assertOk()
+            ->assertSee('Pasar Konsumen 1')
+            ->assertDontSee('Pasar Konsumen 2');
+        $this->assertSame(1, $respEnum->viewData('prices')->total());
+    }
+}
