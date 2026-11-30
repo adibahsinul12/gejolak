@@ -1,0 +1,117 @@
+@extends('layouts.app')
+
+@section('title', 'Peringatan Gejolak')
+
+@section('content')
+<div class="page-head">
+    <h2>Peringatan Gejolak Harga ({{ ucfirst($jenis) }})</h2>
+</div>
+
+@if(!empty($tanpaPasar))
+    <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
+@else
+    <form method="GET" class="filter">
+        <select name="market_id">
+            @if(auth()->user()->role !== 'enumerator')
+                <option value="">Semua Pasar</option>
+            @endif
+            @foreach($markets as $m)
+                <option value="{{ $m->id }}" @selected($m->id == $marketId)>{{ $m->nama }}</option>
+            @endforeach
+        </select>
+
+        <select name="commodity_id">
+            <option value="">Semua Komoditas</option>
+            @foreach($commodities as $c)
+                <option value="{{ $c->id }}" @selected($c->id == $commodityId)>{{ $c->nama }}</option>
+            @endforeach
+        </select>
+
+        <select name="metode">
+            <option value="semua" @selected($metode === 'semua')>Semua Metode</option>
+            <option value="persen" @selected($metode === 'persen')>Persen Perubahan</option>
+            <option value="zscore" @selected($metode === 'zscore')>Z-Score Bergulir</option>
+            <option value="isolation_forest" @selected($metode === 'isolation_forest')>Isolation Forest</option>
+        </select>
+
+        <select name="tingkat">
+            <option value="semua" @selected($tingkat === 'semua')>Semua Tingkat</option>
+            <option value="sedang" @selected($tingkat === 'sedang')>Sedang</option>
+            <option value="tinggi" @selected($tingkat === 'tinggi')>Tinggi</option>
+        </select>
+
+        <input type="date" name="dari" value="{{ $dari }}">
+        <input type="date" name="sampai" value="{{ $sampai }}">
+        <button type="submit">Filter</button>
+    </form>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Tanggal</th>
+                <th>Komoditas</th>
+                <th>Pasar</th>
+                <th>Metode</th>
+                <th>Nilai</th>
+                <th>Tingkat</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+        @forelse($alerts as $a)
+            <tr>
+                <td>{{ $a->tanggal->format('d-m-Y') }}</td>
+                <td>{{ $a->commodity?->nama ?? '-' }}</td>
+                <td>{{ $a->market?->nama ?? '-' }}</td>
+                <td>
+                    <span class="badge metode">
+                        {{ $a->metode === 'persen' ? 'Persen' : ($a->metode === 'zscore' ? 'Z-Score' : 'Isolation Forest') }}
+                    </span>
+                </td>
+                <td>
+                    @if($a->metode === 'persen')
+                        {{ ($a->nilai > 0 ? '+' : '').number_format($a->nilai, 1, ',', '.') }}%
+                    @elseif($a->metode === 'zscore')
+                        Z = {{ ($a->nilai > 0 ? '+' : '').number_format($a->nilai, 2, ',', '.') }}
+                    @else
+                        {{ number_format($a->nilai, 4, ',', '.') }}
+                    @endif
+                </td>
+                <td>
+                    <span class="badge {{ $a->tingkat === 'tinggi' ? 'tinggi' : 'sedang' }}">
+                        {{ ucfirst($a->tingkat) }}
+                    </span>
+                </td>
+                <td>
+                    <a href="{{ route('grafik.index', [
+                        'market_id'    => $a->market_id,
+                        'commodity_id' => $a->commodity_id,
+                        'skala'        => 'harian',
+                        'dari'         => $a->tanggal->copy()->subDays(7)->format('Y-m-d'),
+                        'sampai'       => $a->tanggal->copy()->addDays(7)->format('Y-m-d'),
+                    ]) }}" class="btn">Lihat Grafik</a>
+                </td>
+            </tr>
+        @empty
+            <tr><td colspan="7">Belum ada peringatan gejolak untuk filter ini.</td></tr>
+        @endforelse
+        </tbody>
+    </table>
+
+    @if($alerts && $alerts->hasPages())
+        <div class="pager">
+            @if($alerts->onFirstPage())
+                <span class="btn secondary disabled">Sebelumnya</span>
+            @else
+                <a href="{{ $alerts->previousPageUrl() }}" class="btn secondary">Sebelumnya</a>
+            @endif
+            <span class="hint">Halaman {{ $alerts->currentPage() }} dari {{ $alerts->lastPage() }} ({{ $alerts->total() }} peringatan)</span>
+            @if($alerts->hasMorePages())
+                <a href="{{ $alerts->nextPageUrl() }}" class="btn secondary">Berikutnya</a>
+            @else
+                <span class="btn secondary disabled">Berikutnya</span>
+            @endif
+        </div>
+    @endif
+@endif
+@endsection

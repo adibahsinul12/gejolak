@@ -125,3 +125,10 @@ button.secondary { background: #6c757d; }
 .tabs { display: flex; gap: 8px; margin-bottom: 14px; border-bottom: 2px solid var(--warna-garis); padding-bottom: 8px; }
 .tab { padding: 6px 14px; border-radius: 4px; text-decoration: none; color: var(--warna-utama); background: #e8eef5; font-size: 14px; }
 .tab.aktif { background: var(--warna-utama); color: #fff; font-weight: bold; }
+
+/* ===== Badge peringatan & paginasi ===== */
+.badge.tinggi { background: #fee2e2; color: #b91c1c; font-weight: bold; }
+.badge.sedang { background: #ffedd5; color: #c2410c; font-weight: bold; }
+.badge.metode { background: #e0e7ff; color: #1e3a8a; }
+.pager { display: flex; align-items: center; gap: 12px; margin-top: 14px; }
+.btn.disabled { opacity: 0.5; pointer-events: none; }

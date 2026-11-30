@@ -1,14 +1,17 @@
 <?php
 
 return [
-    // Ambang gejolak awal (persen perubahan antarperiode).
-    // Dipindah ke tabel pengaturan pada Tahap 5 supaya bisa diubah admin.
+    // Ambang gejolak fallback (persen perubahan antarperiode) bila tabel thresholds belum terisi.
     'ambang_default' => 10,
     'ambang' => [
         'Telur Ayam Ras'            => 5,
         'Ayam Ras Pedaging (Hidup)' => 10,
     ],
 
-    // Jeda hari maksimal untuk penandaan gejolak harian (mencegah perbandingan lintas hari kosong panjang)
+    // Jeda hari maksimal untuk penandaan gejolak harian
     'jeda_maks_hari' => 3,
+
+    // Parameter Z-Score bergulir (jendela N titik sebelum tanggal hari ini)
+    'zscore_jendela'   => 7,
+    'zscore_min_titik' => 5,
 ];

@@ -4,25 +4,26 @@ namespace App\Http\Controllers;
 
 use App\Models\Import;
 use App\Models\Price;
+use App\Models\PriceAlert;
 use App\Services\PriceSeriesService;
 use Carbon\Carbon;
 
 class DashboardController extends Controller
 {
-    public function index(PriceSeriesService $series)
+    public function index()
     {
         $user = auth()->user();
         $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
 
         if ($tanpaPasar) {
             return view('dashboard', [
-                'tanpaPasar'       => true,
-                'jenis'            => session('jenis', 'konsumen'),
-                'jumlahHarga'      => 0,
-                'rentangTanggal'   => 'Belum ada data',
-                'jumlahKomoditas'  => 0,
-                'jumlahImpor'      => 0,
-                'gejolakTerbaru'   => [],
+                'tanpaPasar'      => true,
+                'jenis'           => session('jenis', 'konsumen'),
+                'jumlahHarga'     => 0,
+                'rentangTanggal'  => 'Belum ada data',
+                'jumlahKomoditas' => 0,
+                'jumlahImpor'     => 0,
+                'gejolakTerbaru'  => [],
             ]);
         }
 
@@ -51,8 +52,31 @@ class DashboardController extends Controller
             ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
             ->count();
 
-        // Hitung 10 gejolak harian terbaru dari komoditas yang dipantau (jeda maks 3 hari)
-        $gejolakTerbaru = $this->hitungGejolakTerbaru($jenis, $marketFilterId, $series);
+        // Baca 10 peringatan terbaru dari tabel price_alerts (Task 6)
+        $alerts = PriceAlert::with(['commodity', 'market'])
+            ->where('jenis', $jenis)
+            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('id', 'desc')
+            ->limit(10)
+            ->get();
+
+        $gejolakTerbaru = $alerts->map(function (PriceAlert $a) {
+            $tgl = $a->tanggal;
+
+            return [
+                'tanggal_label'  => $this->formatTanggalId($tgl->format('Y-m-d')),
+                'commodity_id'   => $a->commodity_id,
+                'commodity_nama' => $a->commodity?->nama ?? '-',
+                'market_id'      => $a->market_id,
+                'market_nama'    => $a->market?->nama ?? '-',
+                'metode'         => $a->metode,
+                'nilai'          => $a->nilai,
+                'tingkat'        => $a->tingkat,
+                'dari'           => $tgl->copy()->subDays(7)->format('Y-m-d'),
+                'sampai'         => $tgl->copy()->addDays(7)->format('Y-m-d'),
+            ];
+        })->all();
 
         return view('dashboard', [
             'tanpaPasar'      => false,
@@ -63,56 +87,6 @@ class DashboardController extends Controller
             'jumlahImpor'     => $jumlahImpor,
             'gejolakTerbaru'  => $gejolakTerbaru,
         ]);
-    }
-
-    private function hitungGejolakTerbaru(string $jenis, ?int $marketFilterId, PriceSeriesService $series): array
-    {
-        $jedaMaks = (int) config('harpa.jeda_maks_hari', 3);
-
-        $prices = Price::with(['commodity', 'market'])
-            ->where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
-            ->whereHas('commodity', fn ($q) => $q->where('aktif', true)->where('dipantau', true))
-            ->orderBy('tanggal')
-            ->get();
-
-        $kejadian = [];
-
-        foreach ($prices->groupBy(fn ($p) => $p->market_id.'|'.$p->commodity_id) as $items) {
-            $contoh = $items->first();
-            $ambang = $series->ambangKomoditas($contoh->commodity);
-            if ($ambang === null || $ambang <= 0) {
-                continue;
-            }
-
-            $baris = $series->agregasi($items, 'harian', $ambang, $jedaMaks);
-
-            foreach ($baris as $b) {
-                if ($b['tanda'] === null) {
-                    continue;
-                }
-
-                $tgl = Carbon::parse($b['tanggal']);
-                $kejadian[] = [
-                    'tanggal'        => $b['tanggal'],
-                    'tanggal_label'  => $this->formatTanggalId($b['tanggal']),
-                    'commodity_id'   => $contoh->commodity_id,
-                    'commodity_nama' => $contoh->commodity->nama,
-                    'market_id'      => $contoh->market_id,
-                    'market_nama'    => $contoh->market->nama,
-                    'harga'          => $b['rata'],
-                    'ubah'           => $b['ubah'],
-                    'tanda'          => $b['tanda'],
-                    'dari'           => $tgl->copy()->subDays(7)->format('Y-m-d'),
-                    'sampai'         => $tgl->copy()->addDays(7)->format('Y-m-d'),
-                ];
-            }
-        }
-
-        // Urutkan terbaru terlebih dahulu dan ambil maksimal 10 kejadian
-        usort($kejadian, fn ($a, $b) => strcmp($b['tanggal'], $a['tanggal']));
-
-        return array_slice($kejadian, 0, 10);
     }
 
     private function formatTanggalId(string $ymd): string

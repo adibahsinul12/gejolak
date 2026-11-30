@@ -24,6 +24,7 @@
             <a href="{{ route('import.create') }}">Impor Data</a>
         @endif
         <a href="{{ route('grafik.index') }}">Grafik Harga</a>
+        <a href="{{ route('peringatan.index') }}">Peringatan</a>
         <a href="{{ route('import.index') }}">Riwayat Impor</a>
     </nav>
     

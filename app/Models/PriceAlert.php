@@ -1,0 +1,25 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Model;
+
+class PriceAlert extends Model
+{
+    protected $guarded = [];
+
+    protected $casts = [
+        'tanggal' => 'date',
+        'nilai'   => 'float',
+    ];
+
+    public function commodity()
+    {
+        return $this->belongsTo(Commodity::class);
+    }
+
+    public function market()
+    {
+        return $this->belongsTo(Market::class);
+    }
+}

@@ -96,6 +96,9 @@ class DashboardTest extends TestCase
             'status'        => 'dibatalkan',
         ]);
 
+        // Jalankan deteksi gejolak agar price_alerts terisi
+        $this->artisan('harpa:deteksi')->assertSuccessful();
+
         $resp = $this->actingAs($admin)
             ->withSession(['jenis' => 'produsen'])
             ->get(route('dashboard'));

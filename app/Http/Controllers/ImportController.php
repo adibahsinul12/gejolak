@@ -6,9 +6,11 @@ use App\Models\Commodity;
 use App\Models\Import;
 use App\Models\Market;
 use App\Models\Price;
+use App\Services\GejolakService;
 use App\Services\PriceSheetReader;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
 class ImportController extends Controller
@@ -246,6 +248,13 @@ class ImportController extends Controller
         Storage::delete($draft['path']);
         session()->forget('import_draft');
 
+        // Jalankan deteksi gejolak otomatis tanpa menggagalkan transaksi impor bila terjadi kendala
+        try {
+            app(GejolakService::class)->deteksi('semua', $draft['jenis'], (int) $draft['market_id']);
+        } catch (\Throwable $e) {
+            Log::warning('Deteksi gejolak otomatis gagal setelah impor: '.$e->getMessage());
+        }
+
         return redirect()->route('import.index')
             ->with('ok', "Impor selesai: {$baru} harga baru dan {$diperbarui} harga diperbarui.");
     }
@@ -284,6 +293,13 @@ class ImportController extends Controller
 
         if ($hasil['sudah_batal']) {
             return back()->with('ok', 'Impor ini sudah dibatalkan sebelumnya.');
+        }
+
+        // Sinkronkan ulang peringatan gejolak setelah pembatalan impor
+        try {
+            app(GejolakService::class)->deteksi('semua', $import->jenis, (int) $import->market_id);
+        } catch (\Throwable $e) {
+            Log::warning('Deteksi gejolak otomatis gagal setelah pembatalan impor: '.$e->getMessage());
         }
 
         if ($hasil['dihapus'] === 0) {

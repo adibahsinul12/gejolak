@@ -10,6 +10,7 @@
             <a href="{{ route('import.create') }}" class="btn">Impor Data Excel</a>
         @endif
         <a href="{{ route('grafik.index') }}" class="btn secondary">Grafik Harga</a>
+        <a href="{{ route('peringatan.index') }}" class="btn secondary">Peringatan</a>
         <a href="{{ route('import.index') }}" class="btn secondary">Riwayat Impor</a>
     </div>
 </div>
@@ -37,7 +38,10 @@
     </div>
 
     <div class="card">
-        <h3>Gejolak Terbaru (Maks. 10 Kejadian)</h3>
+        <div class="page-head">
+            <h3>Gejolak Terbaru (Maks. 10 Peringatan)</h3>
+            <a href="{{ route('peringatan.index') }}" class="btn secondary">Lihat Semua Peringatan</a>
+        </div>
 
         @if(count($gejolakTerbaru))
             <table>
@@ -46,9 +50,9 @@
                         <th>Tanggal</th>
                         <th>Komoditas</th>
                         <th>Pasar</th>
-                        <th>Harga (Rp)</th>
-                        <th>Perubahan (%)</th>
-                        <th>Tingkat/Arah</th>
+                        <th>Metode</th>
+                        <th>Nilai</th>
+                        <th>Tingkat</th>
                         <th>Aksi</th>
                     </tr>
                 </thead>
@@ -58,14 +62,24 @@
                         <td>{{ $g['tanggal_label'] }}</td>
                         <td>{{ $g['commodity_nama'] }}</td>
                         <td>{{ $g['market_nama'] }}</td>
-                        <td>Rp{{ number_format($g['harga'], 0, ',', '.') }}</td>
-                        <td>{{ ($g['ubah'] > 0 ? '+' : '').number_format($g['ubah'], 1, ',', '.') }}%</td>
                         <td>
-                            @if($g['tanda'] === 'naik')
-                                <span class="tanda-naik">Naik</span>
+                            <span class="badge metode">
+                                {{ $g['metode'] === 'persen' ? 'Persen' : ($g['metode'] === 'zscore' ? 'Z-Score' : 'Isolation Forest') }}
+                            </span>
+                        </td>
+                        <td>
+                            @if($g['metode'] === 'persen')
+                                {{ ($g['nilai'] > 0 ? '+' : '').number_format($g['nilai'], 1, ',', '.') }}%
+                            @elseif($g['metode'] === 'zscore')
+                                Z = {{ ($g['nilai'] > 0 ? '+' : '').number_format($g['nilai'], 2, ',', '.') }}
                             @else
-                                <span class="tanda-turun">Turun</span>
+                                {{ number_format($g['nilai'], 4, ',', '.') }}
                             @endif
+                        </td>
+                        <td>
+                            <span class="badge {{ $g['tingkat'] === 'tinggi' ? 'tinggi' : 'sedang' }}">
+                                {{ ucfirst($g['tingkat']) }}
+                            </span>
                         </td>
                         <td>
                             <a href="{{ route('grafik.index', [
