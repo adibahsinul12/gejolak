@@ -113,3 +113,10 @@ button.secondary { background: #6c757d; }
 .chk-inline { width: auto; margin: 0; }
 .peringatan-list { margin: 0; padding-left: 16px; font-size: 13px; }
 .mode-terkunci { background: rgba(255, 255, 255, .18); padding: 4px 10px; border-radius: 4px; font-size: 13px; }
+
+/* ===== Kartu ringkasan dashboard ===== */
+.stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 18px; }
+.stat-card { padding: 16px; }
+.stat-label { font-size: 13px; color: #555; margin-bottom: 6px; }
+.stat-value { font-size: 24px; font-weight: bold; color: var(--warna-utama); }
+.stat-value-sm { font-size: 16px; line-height: 1.4; }

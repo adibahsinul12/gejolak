@@ -3,14 +3,86 @@
 @section('title', 'Dashboard')
 
 @section('content')
+<div class="page-head">
+    <h2>Dashboard Ringkasan ({{ ucfirst($jenis) }})</h2>
+    <div class="aksi">
+        @if(in_array(auth()->user()->role, ['admin', 'enumerator']) && empty($tanpaPasar))
+            <a href="{{ route('import.create') }}" class="btn">Impor Data Excel</a>
+        @endif
+        <a href="{{ route('grafik.index') }}" class="btn secondary">Grafik Harga</a>
+        <a href="{{ route('import.index') }}" class="btn secondary">Riwayat Impor</a>
+    </div>
+</div>
+
 @if(!empty($tanpaPasar))
     <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
-@endif
+@else
+    <div class="stat-grid">
+        <div class="card stat-card">
+            <div class="stat-label">Data Harga Tersimpan</div>
+            <div class="stat-value">{{ number_format($jumlahHarga, 0, ',', '.') }}</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-label">Rentang Tanggal Data</div>
+            <div class="stat-value stat-value-sm">{{ $rentangTanggal }}</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-label">Komoditas Terisi</div>
+            <div class="stat-value">{{ $jumlahKomoditas }}</div>
+        </div>
+        <div class="card stat-card">
+            <div class="stat-label">Impor Selesai</div>
+            <div class="stat-value">{{ $jumlahImpor }}</div>
+        </div>
+    </div>
 
-<div class="card">
-    <h2>Dashboard</h2>
-    <p>Peran: <strong>{{ auth()->user()->role }}</strong></p>
-    <p>Mode: <strong>{{ ucfirst(session('jenis', 'konsumen')) }}</strong></p>
-    <p>Ringkasan harga dan gejolak akan tampil di sini pada tahap berikutnya.</p>
-</div>
+    <div class="card">
+        <h3>Gejolak Terbaru (Maks. 10 Kejadian)</h3>
+
+        @if(count($gejolakTerbaru))
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Komoditas</th>
+                        <th>Pasar</th>
+                        <th>Harga (Rp)</th>
+                        <th>Perubahan (%)</th>
+                        <th>Tingkat/Arah</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach($gejolakTerbaru as $g)
+                    <tr>
+                        <td>{{ $g['tanggal_label'] }}</td>
+                        <td>{{ $g['commodity_nama'] }}</td>
+                        <td>{{ $g['market_nama'] }}</td>
+                        <td>Rp{{ number_format($g['harga'], 0, ',', '.') }}</td>
+                        <td>{{ ($g['ubah'] > 0 ? '+' : '').number_format($g['ubah'], 1, ',', '.') }}%</td>
+                        <td>
+                            @if($g['tanda'] === 'naik')
+                                <span class="tanda-naik">Naik</span>
+                            @else
+                                <span class="tanda-turun">Turun</span>
+                            @endif
+                        </td>
+                        <td>
+                            <a href="{{ route('grafik.index', [
+                                'market_id'    => $g['market_id'],
+                                'commodity_id' => $g['commodity_id'],
+                                'skala'        => 'harian',
+                                'dari'         => $g['dari'],
+                                'sampai'       => $g['sampai'],
+                            ]) }}" class="btn">Lihat Grafik</a>
+                        </td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        @else
+            <p class="hint">Belum ada gejolak harga terdeteksi pada mode ini.</p>
+        @endif
+    </div>
+@endif
 @endsection
