@@ -104,8 +104,9 @@ button:hover, .btn:hover { background: var(--warna-utama-gelap); }
 textarea { font-family: inherit; }
 button.secondary { background: #6c757d; }
 .chart-box { position: relative; height: 380px; margin-bottom: 16px; }
-.tanda-naik { color: #c0392b; font-weight: bold; }
-.tanda-turun { color: #e67e22; font-weight: bold; }
+.tanda-naik { color: #dc2626; font-weight: bold; }
+.tanda-turun { color: #ea580c; font-weight: bold; }
+.tanda-normal { color: #666; }
 
 .hint { color: #555; font-size: 13px; margin: 6px 0 12px; }
 .alert.info { background: #e8f1fb; border: 1px solid #b8d4f2; }

@@ -37,11 +37,15 @@
         </div>
 
         <p>
-            Ambang gejolak: <strong>{{ $ambang }}%</strong> perubahan dibanding periode sebelumnya
-            @if($skala === 'harian')
-                (maksimal jeda <strong>{{ $jedaMaks }} hari</strong>).
+            @if($ambang !== null)
+                Ambang gejolak aktif: <strong>{{ number_format($ambang, 1, ',', '.') }}%</strong> perubahan dibanding periode sebelumnya
+                @if($skala === 'harian')
+                    (aturan jeda maksimal <strong>{{ $jedaMaks }} hari</strong> — lonjakan lintas jeda lebih panjang tidak ditandai).
+                @else
+                    .
+                @endif
             @else
-                .
+                Ambang gejolak untuk komoditas ini sedang <strong>nonaktif</strong>.
             @endif
             Titik <span class="tanda-naik">merah</span> = kenaikan, titik <span class="tanda-turun">oranye</span> = penurunan di atas ambang.
             Periode bergejolak: <strong>{{ $jumlahTanda }}</strong> dari {{ count($baris) }}.
@@ -51,10 +55,10 @@
             <thead>
                 <tr>
                     <th>Periode</th>
-                    <th>Harga Rata-Rata</th>
-                    <th>Perubahan</th>
+                    <th>Harga Rata-Rata (Rp)</th>
+                    <th>Perubahan (%)</th>
                     <th>Selisih Hari</th>
-                    <th>Tanda</th>
+                    <th>Status/Tanda</th>
                 </tr>
             </thead>
             <tbody>
@@ -65,8 +69,13 @@
                     <td>{{ $b['ubah'] === null ? '-' : ($b['ubah'] > 0 ? '+' : '').number_format($b['ubah'], 1, ',', '.').'%' }}</td>
                     <td>{{ $b['selisih_hari'] !== null ? $b['selisih_hari'].' hari' : '-' }}</td>
                     <td>
-                        @if($b['tanda'] === 'naik')<span class="tanda-naik">Naik</span>@endif
-                        @if($b['tanda'] === 'turun')<span class="tanda-turun">Turun</span>@endif
+                        @if($b['tanda'] === 'naik')
+                            <span class="tanda-naik">Naik</span>
+                        @elseif($b['tanda'] === 'turun')
+                            <span class="tanda-turun">Turun</span>
+                        @else
+                            <span class="tanda-normal">Normal</span>
+                        @endif
                     </td>
                 </tr>
             @endforeach
@@ -78,7 +87,7 @@
             const labels = @json($labels);
             const nilai  = @json($nilai);
             const tanda  = @json($tanda);
-            const warna  = tanda.map(t => t === 'naik' ? '#c0392b' : (t === 'turun' ? '#e67e22' : '#1e3a5f'));
+            const warna  = tanda.map(t => t === 'naik' ? '#dc2626' : (t === 'turun' ? '#ea580c' : '#1e3a5f'));
 
             new Chart(document.getElementById('grafik'), {
                 type: 'line',
@@ -103,7 +112,7 @@
             });
         </script>
     @else
-        <div class="alert err">Belum ada data harga untuk pilihan ini. Impor data terlebih dahulu atau ubah filter.</div>
+        <div class="alert err">Belum ada data harga untuk pilihan ini.</div>
     @endif
 @endif
 @endsection

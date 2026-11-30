@@ -5,18 +5,17 @@ namespace App\Http\Controllers;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
+use App\Services\PriceSeriesService;
 use Illuminate\Http\Request;
 
 class ChartController extends Controller
 {
-    private const BULAN = [1 => 'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
-
-    public function index(Request $request)
+    public function index(Request $request, PriceSeriesService $series)
     {
         $user = auth()->user();
         $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $jedaMaks = (int) config('harpa.jeda_maks_hari', 3);
 
-        // Jika enumerator belum punya pasar, tampilkan peringatan tanpa error
         if ($tanpaPasar) {
             return view('grafik.index', [
                 'jenis'       => session('jenis', 'konsumen'),
@@ -29,8 +28,8 @@ class ChartController extends Controller
                 'skala'       => 'harian',
                 'dari'        => null,
                 'sampai'      => null,
-                'ambang'      => 0,
-                'jedaMaks'    => (int) config('harpa.jeda_maks_hari', 3),
+                'ambang'      => null,
+                'jedaMaks'    => $jedaMaks,
                 'baris'       => [],
                 'labels'      => [],
                 'nilai'       => [],
@@ -39,7 +38,7 @@ class ChartController extends Controller
             ]);
         }
 
-        // Enumerator terkunci pada jenis pasarnya
+        // Enumerator selalu terkunci pada jenis pasarnya
         $jenis = ($user->role === 'enumerator' && $user->market)
             ? $user->market->jenis
             : session('jenis', 'konsumen');
@@ -50,7 +49,7 @@ class ChartController extends Controller
 
         $commodities = Commodity::aktif()->untukJenis($jenis)->orderBy('nama')->get();
 
-        // Fallback otomatis jika query string market_id/commodity_id tidak cocok dengan mode aktif
+        // Fallback otomatis bila parameter query string berada di luar daftar yang diizinkan
         $marketId = (int) $request->input('market_id');
         if (! $markets->contains('id', $marketId)) {
             $marketId = (int) $markets->first()?->id;
@@ -65,13 +64,10 @@ class ChartController extends Controller
             ? $request->input('skala') : 'harian';
 
         $komoditas = $commodities->firstWhere('id', $commodityId);
-        $ambang    = $komoditas
-            ? (float) config('harpa.ambang.'.$komoditas->nama, config('harpa.ambang_default'))
-            : 0;
-        $jedaMaks  = (int) config('harpa.jeda_maks_hari', 3);
+        $ambang    = $series->ambangKomoditas($komoditas);
 
-        $baris = [];
-        $dari = $request->input('dari');
+        $baris  = [];
+        $dari   = $request->input('dari');
         $sampai = $request->input('sampai');
 
         if ($marketId && $commodityId) {
@@ -80,8 +76,8 @@ class ChartController extends Controller
                 ->where('commodity_id', $commodityId);
 
             $batas  = (clone $query)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
-            $dari   = $dari ?: $batas?->awal;
-            $sampai = $sampai ?: $batas?->akhir;
+            $dari   = $dari ?: ($batas?->awal ? substr((string) $batas->awal, 0, 10) : null);
+            $sampai = $sampai ?: ($batas?->akhir ? substr((string) $batas->akhir, 0, 10) : null);
 
             $data = $query
                 ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
@@ -89,56 +85,7 @@ class ChartController extends Controller
                 ->orderBy('tanggal')
                 ->get(['tanggal', 'harga']);
 
-            // Kelompokkan per hari, per minggu dalam bulan (tgl 1-7 = Mgg 1, dst), atau per bulan
-            $kelompok = $data->groupBy(function ($p) use ($skala) {
-                $t = $p->tanggal;
-
-                return match ($skala) {
-                    'harian'   => $t->format('Y-m-d'),
-                    'mingguan' => $t->format('Y-m').'-'.(int) ceil($t->day / 7),
-                    'bulanan'  => $t->format('Y-m'),
-                };
-            });
-
-            $prev = null;
-            $prevTanggal = null;
-
-            foreach ($kelompok as $items) {
-                $t    = $items->first()->tanggal;
-                $rata = round($items->avg('harga'));
-
-                $label = match ($skala) {
-                    'harian'   => $t->format('d-m-Y'),
-                    'mingguan' => 'Mgg '.(int) ceil($t->day / 7).' '.self::BULAN[$t->month].' '.$t->year,
-                    'bulanan'  => self::BULAN[$t->month].' '.$t->year,
-                };
-
-                $selisihHari = ($skala === 'harian' && $prevTanggal !== null)
-                    ? (int) $prevTanggal->diffInDays($t)
-                    : null;
-
-                // Cegah DivisionByZeroError bila harga periode sebelumnya <= 0
-                $ubah = ($prev !== null && $prev > 0)
-                    ? round(($rata - $prev) / $prev * 100, 1)
-                    : null;
-
-                // Pada skala harian, jangan tandai gejolak bila jeda hari > jeda_maks_hari
-                $bolehTanda = $skala !== 'harian' || ($selisihHari !== null && $selisihHari <= $jedaMaks);
-                $tanda = ($bolehTanda && $ubah !== null && $ambang > 0 && abs($ubah) >= $ambang)
-                    ? ($ubah > 0 ? 'naik' : 'turun')
-                    : null;
-
-                $baris[] = [
-                    'label'        => $label,
-                    'rata'         => $rata,
-                    'ubah'         => $ubah,
-                    'selisih_hari' => $selisihHari,
-                    'tanda'        => $tanda,
-                ];
-
-                $prev = $rata;
-                $prevTanggal = $t;
-            }
+            $baris = $series->agregasi($data, $skala, $ambang, $jedaMaks);
         }
 
         return view('grafik.index', [
