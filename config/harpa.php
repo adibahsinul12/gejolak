@@ -14,4 +14,7 @@ return [
     // Parameter Z-Score bergulir (jendela N titik sebelum tanggal hari ini)
     'zscore_jendela'   => 7,
     'zscore_min_titik' => 5,
+
+    // Lokasi executable Python opsional untuk Isolation Forest (set HARPA_PYTHON_BIN di .env)
+    'python_bin' => env('HARPA_PYTHON_BIN'),
 ];

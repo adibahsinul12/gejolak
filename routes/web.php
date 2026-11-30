@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\ChartController;
+use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CommodityController;
 use App\Http\Controllers\Admin\MarketController;
@@ -28,6 +29,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/peringatan/{priceAlert}/alasan', [AlertController::class, 'storeReason'])
         ->middleware('role:admin,enumerator')
         ->name('peringatan.alasan.store');
+    Route::get('/perbandingan-metode', [ComparisonController::class, 'index'])->name('perbandingan.index');
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
 
