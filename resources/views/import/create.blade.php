@@ -6,6 +6,11 @@
 <div class="card">
     <h2>Impor Data Harga ({{ ucfirst($jenis) }})</h2>
 
+    <div class="tabs">
+        <a href="{{ route('import.create') }}" class="tab aktif">Impor Excel</a>
+        <a href="{{ route('harga-manual.create') }}" class="tab">Input Harga Manual</a>
+    </div>
+
     @if(!empty($tanpaPasar))
         <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
     @else

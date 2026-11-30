@@ -12,6 +12,7 @@ use App\Http\Controllers\ImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisController;
+use App\Http\Controllers\ManualPriceController;
 use Illuminate\Support\Facades\Route;
 
 Route::middleware('guest')->group(function () {
@@ -32,6 +33,11 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/perbandingan-metode', [ComparisonController::class, 'index'])->name('perbandingan.index');
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
+
+    Route::middleware('role:admin,enumerator')->group(function () {
+        Route::get('/harga-manual', [ManualPriceController::class, 'create'])->name('harga-manual.create');
+        Route::post('/harga-manual', [ManualPriceController::class, 'store'])->name('harga-manual.store');
+    });
 
     Route::middleware('role:admin,enumerator')->prefix('import')->name('import.')->group(function () {
         Route::get('/', [ImportController::class, 'create'])->name('create');
