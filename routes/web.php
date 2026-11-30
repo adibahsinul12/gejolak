@@ -8,6 +8,7 @@ use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\CommodityController;
 use App\Http\Controllers\Admin\MarketController;
 use App\Http\Controllers\Admin\ReasonTemplateController;
+use App\Http\Controllers\Admin\ReferencePriceController;
 use App\Http\Controllers\Admin\ThresholdController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\Admin\UserController;
@@ -65,6 +66,9 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::resource('users', UserController::class)->except('show');
     Route::get('ambang', [ThresholdController::class, 'index'])->name('ambang.index');
     Route::post('ambang', [ThresholdController::class, 'update'])->name('ambang.update');
+    Route::get('acuan', [ReferencePriceController::class, 'index'])->name('acuan.index');
+    Route::post('acuan', [ReferencePriceController::class, 'store'])->name('acuan.store');
+    Route::delete('acuan/{referencePrice}', [ReferencePriceController::class, 'destroy'])->name('acuan.destroy');
     });
     
     });
