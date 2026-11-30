@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
@@ -19,16 +20,29 @@ class AuthController extends Controller
             'password' => ['required'],
         ]);
 
-        // 'aktif' => true: akun yang dinonaktifkan tidak bisa masuk
+        // Cek status aktif terlebih dahulu agar pesan error jelas berbahasa Indonesia
+        $calon = User::where('email', $cred['email'])->first();
+        if ($calon && ! $calon->aktif) {
+            return back()
+                ->withErrors(['email' => 'Akun Anda tidak aktif. Hubungi admin.'])
+                ->onlyInput('email');
+        }
+
         if (Auth::attempt($cred + ['aktif' => true], $request->boolean('remember'))) {
             $request->session()->regenerate();
-            session(['jenis' => Auth::user()->jenis_default ?? 'konsumen']);
+
+            $user = Auth::user();
+            // Jika enumerator memiliki pasar, paksa mode awal sesuai jenis pasarnya
+            $jenisAwal = ($user->role === 'enumerator' && $user->market)
+                ? $user->market->jenis
+                : ($user->jenis_default ?? 'konsumen');
+            session(['jenis' => $jenisAwal]);
 
             return redirect()->intended(route('dashboard'));
         }
 
         return back()
-            ->withErrors(['email' => 'Email atau password salah, atau akun tidak aktif.'])
+            ->withErrors(['email' => 'Email atau password salah.'])
             ->onlyInput('email');
     }
 

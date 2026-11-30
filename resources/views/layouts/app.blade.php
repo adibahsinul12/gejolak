@@ -27,13 +27,19 @@
     </nav>
     
     <div class="userbox">
-        <form method="POST" action="{{ route('jenis.set') }}">
-            @csrf
-            <select name="jenis" onchange="this.form.submit()">
-                <option value="produsen" @selected(session('jenis') === 'produsen')>Produsen</option>
-                <option value="konsumen" @selected(session('jenis', 'konsumen') === 'konsumen')>Konsumen</option>
-            </select>
-        </form>
+        @if(auth()->user()->role === 'enumerator')
+            <span class="mode-terkunci" title="Mode dikunci sesuai jenis pasar enumerator">
+                Mode: {{ ucfirst(auth()->user()->market?->jenis ?? session('jenis', 'konsumen')) }}
+            </span>
+        @else
+            <form method="POST" action="{{ route('jenis.set') }}">
+                @csrf
+                <select name="jenis" onchange="this.form.submit()">
+                    <option value="produsen" @selected(session('jenis') === 'produsen')>Produsen</option>
+                    <option value="konsumen" @selected(session('jenis', 'konsumen') === 'konsumen')>Konsumen</option>
+                </select>
+            </form>
+        @endif
         <span>{{ auth()->user()->name }}</span>
         <form method="POST" action="{{ route('logout') }}">
             @csrf

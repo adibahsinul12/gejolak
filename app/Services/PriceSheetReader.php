@@ -243,8 +243,9 @@ class PriceSheetReader
         }
 
         try {
+            // Hanya izinkan format Xls/Xlsx agar file teks/korup tidak jatuh ke reader CSV
             // setReadDataOnly(true) melewati grafik/gaya tertanam agar file besar cepat dibuka
-            $reader = IOFactory::createReaderForFile($path);
+            $reader = IOFactory::createReaderForFile($path, [IOFactory::READER_XLSX, IOFactory::READER_XLS]);
             $reader->setReadDataOnly(true);
 
             return $reader->load($path);

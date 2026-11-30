@@ -111,3 +111,4 @@ button.secondary { background: #6c757d; }
 .alert.info { background: #e8f1fb; border: 1px solid #b8d4f2; }
 .chk-inline { width: auto; margin: 0; }
 .peringatan-list { margin: 0; padding-left: 16px; font-size: 13px; }
+.mode-terkunci { background: rgba(255, 255, 255, .18); padding: 4px 10px; border-radius: 4px; font-size: 13px; }

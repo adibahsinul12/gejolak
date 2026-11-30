@@ -6,6 +6,9 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        return view('dashboard');
+        $user = auth()->user();
+        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+
+        return view('dashboard', compact('tanpaPasar'));
     }
 }

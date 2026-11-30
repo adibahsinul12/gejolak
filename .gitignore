@@ -19,6 +19,10 @@
 /storage/*.key
 /storage/pail
 /storage/app/data_uji
+/storage/app/private
+/storage/app/imports_tmp
+/storage/app/ml
+/python/venv
 /vendor
 Homestead.json
 Homestead.yaml

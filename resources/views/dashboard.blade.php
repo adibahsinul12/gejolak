@@ -3,6 +3,10 @@
 @section('title', 'Dashboard')
 
 @section('content')
+@if(!empty($tanpaPasar))
+    <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
+@endif
+
 <div class="card">
     <h2>Dashboard</h2>
     <p>Peran: <strong>{{ auth()->user()->role }}</strong></p>
