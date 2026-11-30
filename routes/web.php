@@ -14,6 +14,7 @@ use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\ManualPriceController;
+use App\Http\Controllers\MonthlyReportController;
 use App\Http\Controllers\StockRecordController;
 use Illuminate\Support\Facades\Route;
 
@@ -41,6 +42,8 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
     Route::get('/arsip', [ArchiveController::class, 'index'])->name('arsip.index');
+    Route::get('/laporan-bulanan', [MonthlyReportController::class, 'index'])->name('laporan.bulanan');
+    Route::get('/laporan-bulanan/ekspor', [MonthlyReportController::class, 'exportExcel'])->name('laporan.bulanan.ekspor');
 
     Route::middleware('role:admin,enumerator')->group(function () {
         Route::get('/harga-manual', [ManualPriceController::class, 'create'])->name('harga-manual.create');

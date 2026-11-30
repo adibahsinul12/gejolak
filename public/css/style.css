@@ -141,3 +141,13 @@ button.secondary { background: #6c757d; }
 .alasan-form select, .alasan-form textarea { margin: 0 0 8px; font-size: 13px; }
 
 .stok-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+
+/* ===== Responsif navbar & gaya cetak PDF ===== */
+.topbar { flex-wrap: wrap; }
+.menu { flex-wrap: wrap; }
+@media print {
+    .topbar, .no-print, .tabs { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: 100%; margin: 0; padding: 0; }
+    .card { box-shadow: none; padding: 0; }
+}
