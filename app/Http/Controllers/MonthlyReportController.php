@@ -9,6 +9,7 @@ use App\Models\PriceAlert;
 use App\Services\PriceSeriesService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
 use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
@@ -138,15 +139,20 @@ class MonthlyReportController extends Controller
             $akhir = $tgl->copy()->endOfMonth()->format('Y-m-d');
             $bulanLabel = PriceSeriesService::BULAN[$tgl->month].' '.$tgl->year;
 
-            // Agregasi harga per komoditas (aman ONLY_FULL_GROUP_BY dan SQLite)
-            $rekapHarga = Price::where('jenis', $jenis)
-                ->where('market_id', $marketId)
-                ->whereDate('tanggal', '>=', $awal)
-                ->whereDate('tanggal', '<=', $akhir)
-                ->groupBy('commodity_id')
-                ->selectRaw('commodity_id, AVG(harga) as rata, MAX(harga) as maks, MIN(harga) as min, COUNT(DISTINCT tanggal) as hari')
-                ->get()
-                ->keyBy('commodity_id');
+            // Agregasi harga per komoditas: Stored Procedure di MySQL, fallback Eloquent di SQLite
+            if (DB::getDriverName() === 'mysql') {
+                $rekapHarga = collect(DB::select('CALL sp_rekap_bulanan_pasar(?, ?, ?, ?)', [$jenis, $marketId, $awal, $akhir]))
+                    ->keyBy('commodity_id');
+            } else {
+                $rekapHarga = Price::where('jenis', $jenis)
+                    ->where('market_id', $marketId)
+                    ->whereDate('tanggal', '>=', $awal)
+                    ->whereDate('tanggal', '<=', $akhir)
+                    ->groupBy('commodity_id')
+                    ->selectRaw('commodity_id, AVG(harga) as rata, MAX(harga) as maks, MIN(harga) as min, COUNT(DISTINCT tanggal) as hari')
+                    ->get()
+                    ->keyBy('commodity_id');
+            }
 
             // Ambil peringatan & alasan pada bulan dan pasar yang sama
             $alerts = PriceAlert::with(['reasons.reasonTemplate'])

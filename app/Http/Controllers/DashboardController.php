@@ -7,6 +7,7 @@ use App\Models\Price;
 use App\Models\PriceAlert;
 use App\Services\PriceSeriesService;
 use Carbon\Carbon;
+use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
@@ -33,12 +34,26 @@ class DashboardController extends Controller
             ? $user->market->jenis
             : session('jenis', 'konsumen');
 
-        $priceBase = Price::where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId));
+        // Pada MySQL gunakan Stored Procedure sp_ringkasan_dashboard; fallback Eloquent untuk SQLite (PHPUnit)
+        if (DB::getDriverName() === 'mysql') {
+            $ringkas         = DB::selectOne('CALL sp_ringkasan_dashboard(?, ?)', [$jenis, $marketFilterId ?? 0]);
+            $jumlahHarga     = (int) ($ringkas->jumlah_harga ?? 0);
+            $jumlahKomoditas = (int) ($ringkas->jumlah_komoditas ?? 0);
+            $jumlahImpor     = (int) ($ringkas->jumlah_impor ?? 0);
+            $batas           = $ringkas;
+        } else {
+            $priceBase = Price::where('jenis', $jenis)
+                ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId));
 
-        $jumlahHarga     = (clone $priceBase)->count();
-        $jumlahKomoditas = (clone $priceBase)->distinct('commodity_id')->count('commodity_id');
-        $batas           = (clone $priceBase)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
+            $jumlahHarga     = (clone $priceBase)->count();
+            $jumlahKomoditas = (clone $priceBase)->distinct('commodity_id')->count('commodity_id');
+            $batas           = (clone $priceBase)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
+
+            $jumlahImpor = Import::where('jenis', $jenis)
+                ->where('status', 'selesai')
+                ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+                ->count();
+        }
 
         $rentangTanggal = 'Belum ada data';
         if ($batas && $batas->awal && $batas->akhir) {
@@ -46,11 +61,6 @@ class DashboardController extends Controller
             $akhir = $this->formatTanggalId(substr((string) $batas->akhir, 0, 10));
             $rentangTanggal = $awal === $akhir ? $awal : "{$awal} s.d. {$akhir}";
         }
-
-        $jumlahImpor = Import::where('jenis', $jenis)
-            ->where('status', 'selesai')
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
-            ->count();
 
         // Baca 10 peringatan terbaru dari tabel price_alerts (Task 6)
         $alerts = PriceAlert::with(['commodity', 'market'])

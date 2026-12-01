@@ -8,6 +8,7 @@ use App\Models\Price;
 use App\Services\PriceSeriesService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 
 class ChartController extends Controller
 {
@@ -507,7 +508,12 @@ class ChartController extends Controller
         $awal  = $awalBulan->copy()->startOfMonth()->format('Y-m-d');
         $akhir = $awalBulan->copy()->endOfMonth()->format('Y-m-d');
 
-        // Aman untuk MySQL ONLY_FULL_GROUP_BY dan SQLite
+        // Pada MySQL gunakan Stored Procedure sp_rekap_bulanan_pasar; fallback Eloquent untuk SQLite
+        if (DB::getDriverName() === 'mysql') {
+            return collect(DB::select('CALL sp_rekap_bulanan_pasar(?, ?, ?, ?)', [$jenis, $marketId, $awal, $akhir]))
+                ->keyBy('commodity_id');
+        }
+
         return Price::where('jenis', $jenis)
             ->where('market_id', $marketId)
             ->whereDate('tanggal', '>=', $awal)
