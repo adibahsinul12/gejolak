@@ -16,7 +16,7 @@
 
 <header class="topbar">
     <div class="topbar-inner">
-        <a href="{{ route('dashboard') }}" class="brand">
+        <button type="button" class="brand" data-harpa-about title="Klik untuk mengenal HARPA" aria-haspopup="dialog" aria-controls="harpa-about-modal">
             <span class="brand-mark" aria-hidden="true">
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                     <path d="M3 17l6-6 4 4 8-8"/>
@@ -27,7 +27,7 @@
                 <strong>HARPA</strong>
                 <small>Harga Pangan</small>
             </span>
-        </a>
+        </button>
 
         <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-panel">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -139,6 +139,8 @@
 </main>
 
 <div class="watermark-bg" aria-hidden="true">HARPA</div>
+
+@include('partials.about-harpa-modal')
 
 <script>
 (function () {

@@ -10,12 +10,12 @@
     <form method="POST" action="{{ route('login') }}" class="card login">
         @csrf
         <div class="login-head">
-            <div class="brand-mark" aria-hidden="true">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <button type="button" class="brand-mark login-brand-trigger" data-harpa-about title="Klik untuk mengenal HARPA" aria-label="Kenali aplikasi HARPA" aria-haspopup="dialog" aria-controls="harpa-about-modal">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                     <path d="M3 17l6-6 4 4 8-8"/>
                     <path d="M17 7h4v4"/>
                 </svg>
-            </div>
+            </button>
             <h1>HARPA</h1>
             <p>Sistem Deteksi Gejolak Harga Pangan</p>
             <span class="login-sub">Bidang Ketahanan Pangan &middot; Kota Singkawang</span>
@@ -34,5 +34,6 @@
         <button type="submit">Masuk ke HARPA</button>
     </form>
     <div class="watermark-bg" aria-hidden="true">HARPA</div>
+    @include('partials.about-harpa-modal')
 </body>
 </html>

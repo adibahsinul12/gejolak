@@ -1283,6 +1283,419 @@ button.secondary:hover,
 }
 
 /* ==========================================================================
+   Modal 3D "Tentang HARPA" (Three.js Interaktif + Clean Light Glassmorphism)
+   ========================================================================== */
+
+body.has-harpa-modal {
+    overflow: hidden;
+}
+
+button.brand {
+    background: transparent;
+    border: 0;
+    padding: 4px 8px 4px 2px;
+    border-radius: 12px;
+    color: var(--warna-teks);
+    text-align: left;
+    gap: 10px;
+}
+
+button.brand:hover {
+    background: var(--warna-utama-lembut);
+    transform: none;
+    opacity: 1;
+}
+
+button.brand .brand-mark,
+button.login-brand-trigger {
+    transition: transform 220ms var(--kurva), box-shadow 220ms var(--kurva);
+}
+
+button.brand:hover .brand-mark,
+button.login-brand-trigger:hover {
+    transform: translateY(-2px) scale(1.06);
+    box-shadow: 0 8px 18px rgba(37, 88, 200, 0.34);
+}
+
+button.brand:focus-visible,
+button.login-brand-trigger:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--warna-ring);
+}
+
+button.login-brand-trigger {
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    color: var(--warna-teks-terang);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+button.login-brand-trigger:hover {
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+}
+
+.harpa-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 200;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 240ms var(--kurva);
+}
+
+.harpa-modal[hidden] {
+    display: none;
+}
+
+.harpa-modal.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.harpa-modal-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.44);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+.harpa-modal-dialog {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 940px;
+    max-height: calc(100vh - 40px);
+    overflow: hidden;
+    display: grid;
+    grid-template-columns: minmax(280px, 355px) minmax(0, 1fr);
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    border-radius: 20px;
+    box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.28), 0 4px 16px rgba(37, 88, 200, 0.09);
+    transform: translateY(18px) scale(0.95);
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.harpa-modal.is-open .harpa-modal-dialog {
+    transform: translateY(0) scale(1);
+}
+
+.harpa-modal.is-closing .harpa-modal-dialog {
+    transform: translateY(14px) scale(0.96);
+}
+
+button.harpa-modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    min-height: 36px;
+    padding: 0;
+    border-radius: 999px;
+    background: var(--warna-permukaan);
+    color: var(--warna-teks-sekunder);
+    border: 1px solid var(--warna-garis);
+}
+
+button.harpa-modal-close:hover {
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    transform: scale(1.06);
+}
+
+/* Sisi kiri: Panggung 3D Three.js */
+.harpa-3d-stage {
+    position: relative;
+    min-height: 410px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background:
+        radial-gradient(circle at 50% 42%, rgba(37, 88, 200, 0.14), rgba(238, 243, 252, 0.72) 55%, #f1f5fb 100%);
+    border-right: 1px solid var(--warna-garis);
+    overflow: hidden;
+    cursor: grab;
+    user-select: none;
+    touch-action: none;
+}
+
+.harpa-3d-stage.is-grabbing {
+    cursor: grabbing;
+}
+
+.harpa-3d-aura {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background-image: radial-gradient(rgba(37, 88, 200, 0.085) 1px, transparent 1px);
+    background-size: 18px 18px;
+}
+
+.harpa-3d-canvas-wrap {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.harpa-3d-canvas-wrap canvas {
+    display: block;
+    width: 100% !important;
+    height: 100% !important;
+}
+
+.harpa-3d-fallback {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.harpa-fallback-badge {
+    width: 112px;
+    height: 112px;
+    border-radius: 26px;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    color: var(--warna-teks-terang);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 18px 34px -8px rgba(37, 88, 200, 0.45);
+    transform: scale(0.6);
+    transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.harpa-modal.is-open .harpa-fallback-badge {
+    transform: scale(1);
+}
+
+.harpa-3d-caption {
+    position: absolute;
+    bottom: 14px;
+    left: 12px;
+    right: 12px;
+    z-index: 3;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.harpa-3d-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 5px 12px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 500;
+    color: var(--warna-teks-sekunder);
+    background: rgba(253, 253, 254, 0.86);
+    border: 1px solid var(--warna-garis);
+    backdrop-filter: blur(6px);
+}
+
+/* Sisi kanan: Deskripsi & Fungsi HARPA (terbuka halus setelah ikon 3D melaju maju) */
+.harpa-about-content {
+    padding: 28px 30px 24px;
+    overflow-y: auto;
+    max-height: calc(100vh - 40px);
+    opacity: 0;
+    transform: translateX(18px);
+    transition: opacity 320ms var(--kurva) 150ms, transform 380ms cubic-bezier(0.22, 1, 0.36, 1) 150ms;
+}
+
+.harpa-modal.is-open .harpa-about-content {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.harpa-about-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+}
+
+.harpa-about-title {
+    margin: 0;
+    font-size: 1.65rem;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    color: var(--warna-teks);
+    line-height: 1.15;
+}
+
+.harpa-about-subtitle {
+    margin: 4px 0 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--warna-utama);
+}
+
+.harpa-about-desc {
+    margin: 0 0 18px;
+    font-size: 13.4px;
+    line-height: 1.65;
+    color: var(--warna-teks-sekunder);
+}
+
+.harpa-feature-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin-bottom: 18px;
+}
+
+.harpa-feature-card {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 12px;
+    border-radius: var(--radius);
+    background: var(--warna-permukaan);
+    border: 1px solid var(--warna-garis);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 280ms var(--kurva), transform 300ms var(--kurva), border-color 180ms var(--kurva);
+    transition-delay: calc(220ms + var(--feat-i, 0) * 60ms);
+}
+
+.harpa-modal.is-open .harpa-feature-card {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+.harpa-feature-card:hover {
+    border-color: var(--warna-info-garis);
+}
+
+.harpa-feature-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+}
+
+.harpa-feature-card h3 {
+    margin: 0 0 2px;
+    font-size: 12.8px;
+    font-weight: 600;
+    color: var(--warna-teks);
+}
+
+.harpa-feature-card p {
+    margin: 0;
+    font-size: 11.9px;
+    line-height: 1.48;
+    color: var(--warna-teks-sekunder);
+}
+
+.harpa-about-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding-top: 14px;
+    border-top: 1px solid var(--warna-garis);
+}
+
+.harpa-tech-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.harpa-tech-chips span {
+    font-size: 11.2px;
+    font-weight: 500;
+    padding: 4px 9px;
+    border-radius: 999px;
+    background: var(--warna-permukaan);
+    border: 1px solid var(--warna-garis);
+    color: var(--warna-teks-sekunder);
+}
+
+@media (max-width: 860px) {
+    .harpa-modal {
+        padding: 12px;
+    }
+
+    .harpa-modal-dialog {
+        grid-template-columns: 1fr;
+        max-height: calc(100vh - 24px);
+        overflow-y: auto;
+    }
+
+    .harpa-3d-stage {
+        min-height: 245px;
+        border-right: 0;
+        border-bottom: 1px solid var(--warna-garis);
+    }
+
+    .harpa-3d-canvas-wrap {
+        min-height: 235px;
+    }
+
+    .harpa-about-content {
+        max-height: none;
+        overflow: visible;
+        padding: 20px 18px 18px;
+        transform: translateY(14px);
+    }
+
+    .harpa-modal.is-open .harpa-about-content {
+        transform: translateY(0);
+    }
+}
+
+@media (max-width: 640px) {
+    .harpa-feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .harpa-about-foot {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .harpa-btn-close {
+        width: 100%;
+    }
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 
