@@ -251,7 +251,7 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     font-weight: 500;
 }
 
-.nav-toggle {
+button.nav-toggle {
     display: none;
     margin-left: auto;
     background: var(--warna-kartu);
@@ -261,6 +261,20 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     padding: 8px 10px;
     line-height: 0;
     cursor: pointer;
+}
+
+button.nav-toggle:hover,
+button.nav-toggle:focus-visible {
+    background: var(--warna-permukaan);
+    color: var(--warna-utama);
+    border-color: var(--warna-garis-kuat);
+    transform: none;
+}
+
+button.nav-toggle[aria-expanded="true"] {
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    border-color: #c7d7f4;
 }
 
 .nav-panel {
@@ -295,14 +309,15 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 }
 
 .nav-link:hover,
-.nav-trigger:hover,
-.nav-group.is-open > .nav-trigger {
+button.nav-trigger:hover,
+.nav-group.is-open > button.nav-trigger {
     background: var(--warna-permukaan);
     color: var(--warna-teks);
+    transform: none;
 }
 
 .nav-link.is-active,
-.nav-group.is-active > .nav-trigger {
+.nav-group.is-active > button.nav-trigger {
     background: var(--warna-utama-lembut);
     color: var(--warna-utama);
     font-weight: 600;
@@ -1139,11 +1154,12 @@ button.secondary:hover,
 @media (max-width: 960px) {
     .topbar-inner {
         flex-wrap: wrap;
+        justify-content: space-between;
         padding: 10px 16px;
         gap: 10px;
     }
 
-    .nav-toggle {
+    button.nav-toggle {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -1151,6 +1167,7 @@ button.secondary:hover,
 
     .nav-panel {
         display: none;
+        flex: 0 0 100%;
         width: 100%;
         flex-direction: column;
         align-items: stretch;
@@ -1171,7 +1188,7 @@ button.secondary:hover,
     }
 
     .nav-link,
-    .nav-trigger {
+    button.nav-trigger {
         width: 100%;
         justify-content: space-between;
         padding: 10px 12px;
@@ -1191,14 +1208,16 @@ button.secondary:hover,
 
     .userbox {
         margin-left: 0;
+        width: 100%;
         padding-top: 10px;
         border-top: 1px solid var(--warna-garis);
         flex-wrap: wrap;
         justify-content: space-between;
+        gap: 10px;
     }
 
     .mode-form {
-        flex: 1;
+        flex: 1 1 100%;
     }
 
     .mode-form select {
