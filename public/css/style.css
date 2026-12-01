@@ -2784,6 +2784,251 @@ button.drawer-close-btn:hover {
 }
 
 /* ==========================================================================
+   Asisten Data Lokal HARPA (Widget Chat Pojok Kanan Bawah)
+   ========================================================================== */
+
+.harpa-chat-wrap {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 135;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 10px;
+}
+
+button.harpa-chat-fab {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    min-height: 44px;
+    border-radius: 999px;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    color: var(--warna-teks-terang);
+    border: 2px solid rgba(253, 254, 253, 0.94);
+    font-size: 13px;
+    font-weight: 600;
+    box-shadow: 0 12px 28px -8px rgba(21, 128, 61, 0.48), 0 2px 8px rgba(15, 23, 42, 0.14);
+}
+
+button.harpa-chat-fab:hover {
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    transform: translateY(-2px);
+}
+
+.harpa-chat-box {
+    width: 360px;
+    max-width: calc(100vw - 24px);
+    height: 470px;
+    max-height: calc(100vh - 96px);
+    display: flex;
+    flex-direction: column;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    border-radius: 18px;
+    box-shadow: 0 24px 54px -16px rgba(15, 23, 42, 0.28);
+    overflow: hidden;
+    animation: slideFadeIn 200ms var(--kurva);
+}
+
+.harpa-chat-box[hidden] {
+    display: none;
+}
+
+.harpa-chat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    color: var(--warna-teks-terang);
+}
+
+.harpa-chat-head-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.harpa-chat-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: rgba(255, 255, 255, 0.16);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.harpa-chat-head-info strong {
+    display: block;
+    font-size: 13.5px;
+    line-height: 1.2;
+}
+
+.harpa-chat-head-info small {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 11px;
+    opacity: 0.9;
+}
+
+.harpa-chat-head .pulse-dot {
+    background: #86efac;
+}
+
+.harpa-chat-head .pulse-dot::after {
+    border-color: #86efac;
+}
+
+button.harpa-chat-close {
+    width: 30px;
+    height: 30px;
+    min-height: 30px;
+    padding: 0;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.16);
+    color: var(--warna-teks-terang);
+    border: 0;
+}
+
+button.harpa-chat-close:hover {
+    background: rgba(255, 255, 255, 0.28);
+    transform: none;
+}
+
+.harpa-chat-messages {
+    flex: 1 1 auto;
+    overflow-y: auto;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    background: var(--warna-latar);
+}
+
+.harpa-msg {
+    max-width: 88%;
+    padding: 9px 12px;
+    border-radius: 12px;
+    font-size: 12.6px;
+    line-height: 1.48;
+}
+
+.harpa-msg p {
+    margin: 0 0 3px;
+}
+
+.harpa-msg p:last-child {
+    margin-bottom: 0;
+}
+
+.harpa-msg.is-bot {
+    align-self: flex-start;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    color: var(--warna-teks);
+}
+
+.harpa-msg.is-user {
+    align-self: flex-end;
+    background: var(--warna-utama);
+    color: var(--warna-teks-terang);
+}
+
+.harpa-msg-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.harpa-msg-links a {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.4px;
+    font-weight: 600;
+    text-decoration: none;
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    border: 1px solid var(--warna-info-garis);
+}
+
+.harpa-msg-links a:hover {
+    background: var(--warna-utama);
+    color: var(--warna-teks-terang);
+}
+
+.harpa-chat-chips {
+    display: flex;
+    gap: 6px;
+    padding: 8px 10px;
+    overflow-x: auto;
+    border-top: 1px solid var(--warna-garis);
+    background: var(--warna-kartu);
+    flex-shrink: 0;
+}
+
+button.harpa-chip {
+    padding: 4px 10px;
+    min-height: 28px;
+    border-radius: 999px;
+    background: var(--warna-permukaan);
+    color: var(--warna-teks-sekunder);
+    border: 1px solid var(--warna-garis);
+    font-size: 11.5px;
+    font-weight: 500;
+    flex-shrink: 0;
+}
+
+button.harpa-chip:hover {
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    border-color: var(--warna-info-garis);
+    transform: none;
+}
+
+.harpa-chat-form {
+    display: flex;
+    gap: 8px;
+    padding: 10px;
+    border-top: 1px solid var(--warna-garis);
+    background: var(--warna-kartu);
+    flex-shrink: 0;
+}
+
+.harpa-chat-form input {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 8px 11px;
+    font-size: 13px;
+}
+
+.harpa-chat-form button {
+    flex-shrink: 0;
+}
+
+@media (max-width: 560px) {
+    .harpa-chat-wrap {
+        right: 12px;
+        bottom: 12px;
+        left: 12px;
+    }
+
+    .harpa-chat-box {
+        width: 100%;
+        max-width: 100%;
+    }
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 

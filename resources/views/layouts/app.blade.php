@@ -265,6 +265,7 @@
 
 @include('partials.about-harpa-modal')
 @include('partials.harpa-dialog')
+@include('partials.harpa-chatbot')
 
 <script>
 (function () {
@@ -572,6 +573,128 @@
                 if (submitBtn) submitBtn.disabled = true;
                 form.submit();
             });
+        });
+    }
+
+    // 5. Asisten Data Lokal HARPA (Chatbot berbasis database & BMKG)
+    var chatWrap = document.getElementById('harpa-chat-wrap');
+    if (chatWrap) {
+        var chatFab = document.getElementById('harpa-chat-fab');
+        var chatBox = document.getElementById('harpa-chat-box');
+        var chatClose = document.getElementById('harpa-chat-close');
+        var chatMsgs = document.getElementById('harpa-chat-messages');
+        var chatChips = document.getElementById('harpa-chat-chips');
+        var chatForm = document.getElementById('harpa-chat-form');
+        var chatInput = document.getElementById('harpa-chat-input');
+        var chatSend = document.getElementById('harpa-chat-send');
+        var sedangKirim = false;
+
+        function aturChatTerbuka(buka) {
+            chatBox.hidden = !buka;
+            chatFab.setAttribute('aria-expanded', buka ? 'true' : 'false');
+            if (buka) {
+                setTimeout(function () { chatInput.focus(); }, 40);
+            }
+        }
+
+        function tambahPesan(pengirim, teks, links) {
+            var bubble = document.createElement('div');
+            bubble.className = 'harpa-msg ' + (pengirim === 'user' ? 'is-user' : 'is-bot');
+
+            String(teks || '').split('\n').forEach(function (baris) {
+                var p = document.createElement('p');
+                p.textContent = baris;
+                bubble.appendChild(p);
+            });
+
+            if (Array.isArray(links) && links.length > 0) {
+                var linkWrap = document.createElement('div');
+                linkWrap.className = 'harpa-msg-links';
+                links.forEach(function (item) {
+                    if (!item || !item.url || !item.label) return;
+                    var a = document.createElement('a');
+                    a.href = item.url;
+                    a.textContent = item.label;
+                    linkWrap.appendChild(a);
+                });
+                bubble.appendChild(linkWrap);
+            }
+
+            chatMsgs.appendChild(bubble);
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+            return bubble;
+        }
+
+        function perbaruiChips(daftar) {
+            if (!Array.isArray(daftar) || daftar.length === 0) return;
+            chatChips.innerHTML = '';
+            daftar.forEach(function (teks) {
+                var btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = 'harpa-chip';
+                btn.textContent = teks;
+                btn.addEventListener('click', function () { kirimPertanyaan(teks); });
+                chatChips.appendChild(btn);
+            });
+        }
+
+        function kirimPertanyaan(teks) {
+            var pesan = String(teks || '').trim();
+            if (!pesan || sedangKirim) return;
+
+            sedangKirim = true;
+            chatSend.disabled = true;
+            tambahPesan('user', pesan);
+            chatInput.value = '';
+            var loadingBubble = tambahPesan('bot', 'Memeriksa data HARPA...');
+
+            fetch(chatWrap.dataset.endpoint, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': chatWrap.dataset.csrf
+                },
+                body: JSON.stringify({ pesan: pesan })
+            })
+                .then(function (resp) {
+                    if (!resp.ok) throw new Error('HTTP ' + resp.status);
+                    return resp.json();
+                })
+                .then(function (data) {
+                    if (loadingBubble && loadingBubble.parentNode) {
+                        loadingBubble.parentNode.removeChild(loadingBubble);
+                    }
+                    tambahPesan('bot', data.reply || 'Maaf, tidak ada jawaban.', data.links || []);
+                    perbaruiChips(data.suggestions || []);
+                })
+                .catch(function () {
+                    if (loadingBubble && loadingBubble.parentNode) {
+                        loadingBubble.parentNode.removeChild(loadingBubble);
+                    }
+                    tambahPesan('bot', 'Maaf, gagal mengambil data saat ini. Silakan coba lagi.');
+                })
+                .finally(function () {
+                    sedangKirim = false;
+                    chatSend.disabled = false;
+                    chatInput.focus();
+                });
+        }
+
+        chatFab.addEventListener('click', function () {
+            aturChatTerbuka(chatBox.hidden);
+        });
+        chatClose.addEventListener('click', function () {
+            aturChatTerbuka(false);
+        });
+        chatChips.querySelectorAll('[data-chat-prompt]').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                kirimPertanyaan(btn.dataset.chatPrompt || btn.textContent);
+            });
+        });
+        chatForm.addEventListener('submit', function (e) {
+            e.preventDefault();
+            kirimPertanyaan(chatInput.value);
         });
     }
 })();

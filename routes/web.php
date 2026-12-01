@@ -3,6 +3,7 @@
 use App\Http\Controllers\AlertController;
 use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\ChartController;
+use App\Http\Controllers\ChatbotController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\Admin\ActivityLogController;
@@ -31,6 +32,9 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::post('/asisten/tanya', [ChatbotController::class, 'ask'])
+        ->middleware('throttle:30,1')
+        ->name('asisten.tanya');
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil.show');
     Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
