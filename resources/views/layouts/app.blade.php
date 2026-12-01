@@ -246,6 +246,26 @@
         renderPage();
     });
 
+    // 1b. Beri label prefix pada input tanggal di filter agar tidak terlihat kotak kosong di HP/Android
+    var labelTanggalMap = {
+        dari: 'Dari Tanggal',
+        sampai: 'Sampai Tanggal',
+        berlaku_mulai: 'Mulai Berlaku',
+        berlaku_sampai: 'Berlaku Sampai'
+    };
+    document.querySelectorAll('.filter input[type="date"]').forEach(function (inp) {
+        if (inp.closest('.date-pill')) return;
+        var teksLabel = labelTanggalMap[inp.name] || inp.getAttribute('title') || 'Tanggal';
+        var wrap = document.createElement('label');
+        wrap.className = 'date-pill';
+        var prefix = document.createElement('span');
+        prefix.className = 'date-pill-label';
+        prefix.textContent = teksLabel;
+        inp.parentNode.insertBefore(wrap, inp);
+        wrap.appendChild(prefix);
+        wrap.appendChild(inp);
+    });
+
     // 2. Tombol Kembali pintar (kembali ke halaman sebelumnya dalam HARPA, atau fallback ke Dashboard)
     var backBtn = document.getElementById('harpa-btn-back');
     if (backBtn) {
