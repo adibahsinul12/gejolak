@@ -37,24 +37,24 @@
 }
 
 :root {
-    /* 60% Dominan: Off-white & tinted surface (hindari #FFFFFF murni) */
-    --warna-latar: #fafafb;
-    --warna-kartu: #fdfdfe;
-    --warna-permukaan: #f3f5f8;
-    --warna-teks-terang: #f8fafc;
+    /* 60% Dominan: Putih bersih segar (Clean Light Ketahanan Pangan) */
+    --warna-latar: #fafcfb;
+    --warna-kartu: #fdfefd;
+    --warna-permukaan: #f2f7f4;
+    --warna-teks-terang: #f8faf9;
 
-    /* 30% Struktur: Tinted slate dark (hindari #000000 murni) & hairline 1px */
-    --warna-teks: #1f2937;
-    --warna-teks-sekunder: #475569;
-    --warna-teks-muted: #64748b;
-    --warna-garis: #e5e7eb;
-    --warna-garis-kuat: #cbd5e1;
+    /* 30% Struktur: Tinted dark slate-green & hairline 1px */
+    --warna-teks: #17231e;
+    --warna-teks-sekunder: #475852;
+    --warna-teks-muted: #64746e;
+    --warna-garis: #e2ebe6;
+    --warna-garis-kuat: #c6d7ce;
 
-    /* 10% Aksen: Royal Blue diredupkan (elegan, tidak neon) */
-    --warna-utama: #2558c8;
-    --warna-utama-gelap: #1d46a3;
-    --warna-utama-lembut: #eef3fc;
-    --warna-ring: rgba(37, 88, 200, 0.22);
+    /* 10% Aksen: Hijau Emerald Ketahanan Pangan (elegan, berwibawa, tidak neon) */
+    --warna-utama: #15803d;
+    --warna-utama-gelap: #166534;
+    --warna-utama-lembut: #ecfdf3;
+    --warna-ring: rgba(21, 128, 61, 0.22);
 
     /* Semantic Colors Muted / Pastel */
     --warna-sukses: #ecfdf3;
@@ -69,9 +69,9 @@
     --warna-peringatan-teks: #b54708;
     --warna-peringatan-garis: #fedf89;
 
-    --warna-info: #eff6ff;
-    --warna-info-teks: #1d4ed8;
-    --warna-info-garis: #bfdbfe;
+    --warna-info: #ecfdf5;
+    --warna-info-teks: #047857;
+    --warna-info-garis: #a7f3d0;
 
     /* Radius, Elevasi & Motion */
     --radius-sm: 7px;
@@ -101,14 +101,14 @@ body {
     line-height: 1.6;
     color: var(--warna-teks);
     background-color: var(--warna-latar);
-    /* Micro-pattern dot 3.5% */
-    background-image: radial-gradient(rgba(31, 41, 55, 0.045) 1px, transparent 1px);
-    background-size: 22px 22px;
+    /* Micro-pattern dot hijau halus di atas latar putih bersih */
+    background-image: radial-gradient(rgba(21, 128, 61, 0.055) 1px, transparent 1px);
+    background-size: 24px 24px;
     min-height: 100vh;
     overflow-x: hidden;
 }
 
-/* Soft Ambient Gradient di latar belakang (menghindari tampilan sepi) */
+/* Latar belakang putih bersih + animasi cahaya ambient hijau-mint lembut */
 body::before {
     content: '';
     position: fixed;
@@ -116,24 +116,69 @@ body::before {
     z-index: -2;
     pointer-events: none;
     background:
-        radial-gradient(600px circle at 12% -5%, rgba(37, 88, 200, 0.065), transparent 65%),
-        radial-gradient(540px circle at 90% 8%, rgba(15, 118, 110, 0.05), transparent 60%);
+        radial-gradient(640px circle at 10% -4%, rgba(21, 128, 61, 0.085), transparent 65%),
+        radial-gradient(560px circle at 92% 10%, rgba(16, 185, 129, 0.075), transparent 62%),
+        radial-gradient(520px circle at 50% 102%, rgba(52, 211, 153, 0.065), transparent 65%);
 }
 
-/* Watermark Typography tembus pandang */
-.watermark-bg {
+.ambient-bg {
     position: fixed;
-    right: -18px;
-    bottom: -24px;
+    inset: 0;
     z-index: -1;
+    overflow: hidden;
     pointer-events: none;
-    user-select: none;
-    font-size: clamp(5rem, 15vw, 11rem);
-    font-weight: 700;
-    letter-spacing: -0.04em;
-    line-height: 1;
-    color: var(--warna-teks);
-    opacity: 0.025;
+}
+
+.ambient-orb {
+    position: absolute;
+    border-radius: 999px;
+    filter: blur(68px);
+    will-change: transform, opacity;
+}
+
+.ambient-orb.orb-1 {
+    width: 420px;
+    height: 420px;
+    top: -110px;
+    left: -90px;
+    background: radial-gradient(circle, rgba(22, 163, 74, 0.16), rgba(16, 185, 129, 0.04) 68%, transparent 100%);
+    animation: orbDriftOne 16s ease-in-out infinite alternate;
+}
+
+.ambient-orb.orb-2 {
+    width: 390px;
+    height: 390px;
+    right: -100px;
+    top: 18%;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.15), rgba(52, 211, 153, 0.04) 68%, transparent 100%);
+    animation: orbDriftTwo 20s ease-in-out infinite alternate;
+}
+
+.ambient-orb.orb-3 {
+    width: 460px;
+    height: 460px;
+    bottom: -170px;
+    left: 28%;
+    background: radial-gradient(circle, rgba(52, 211, 153, 0.14), rgba(21, 128, 61, 0.03) 68%, transparent 100%);
+    animation: orbDriftThree 18s ease-in-out infinite alternate;
+}
+
+@keyframes orbDriftOne {
+    0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.78; }
+    50%  { transform: translate3d(44px, 34px, 0) scale(1.08); opacity: 0.95; }
+    100% { transform: translate3d(18px, 68px, 0) scale(0.96); opacity: 0.82; }
+}
+
+@keyframes orbDriftTwo {
+    0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.75; }
+    50%  { transform: translate3d(-48px, 42px, 0) scale(1.1); opacity: 0.92; }
+    100% { transform: translate3d(-22px, -28px, 0) scale(0.95); opacity: 0.78; }
+}
+
+@keyframes orbDriftThree {
+    0%   { transform: translate3d(0, 0, 0) scale(1); opacity: 0.72; }
+    50%  { transform: translate3d(52px, -36px, 0) scale(1.07); opacity: 0.9; }
+    100% { transform: translate3d(-34px, -18px, 0) scale(0.96); opacity: 0.76; }
 }
 
 /* ==========================================================================
@@ -229,7 +274,7 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 3px 10px rgba(37, 88, 200, 0.24);
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.26);
 }
 
 .brand-text {
@@ -274,7 +319,7 @@ button.nav-toggle:focus-visible {
 button.nav-toggle[aria-expanded="true"] {
     background: var(--warna-utama-lembut);
     color: var(--warna-utama);
-    border-color: #c7d7f4;
+    border-color: #a7f3d0;
 }
 
 .nav-panel {
@@ -398,7 +443,7 @@ button.nav-trigger:hover,
     font-weight: 600;
     color: var(--warna-utama);
     background-color: var(--warna-utama-lembut);
-    border: 1px solid #c7d7f4;
+    border: 1px solid #a7f3d0;
     border-radius: 999px;
     cursor: pointer;
 }
@@ -412,7 +457,7 @@ button.nav-trigger:hover,
     font-weight: 600;
     color: var(--warna-utama);
     background: var(--warna-utama-lembut);
-    border: 1px solid #c7d7f4;
+    border: 1px solid #a7f3d0;
 }
 
 .user-pill {
@@ -554,7 +599,7 @@ tbody tr:nth-child(even) {
 }
 
 tbody tr:hover {
-    background: #f2f6fc;
+    background: #f0f9f4;
 }
 
 /* Staggered row reveal (Tingkat 3, maks 50ms/baris, dibatasi 10 baris awal) */
@@ -1333,7 +1378,7 @@ button.login-brand-trigger {
 button.brand:hover .brand-mark,
 button.login-brand-trigger:hover {
     transform: translateY(-2px) scale(1.06);
-    box-shadow: 0 8px 18px rgba(37, 88, 200, 0.34);
+    box-shadow: 0 8px 18px rgba(21, 128, 61, 0.34);
 }
 
 button.brand:focus-visible,
@@ -1399,7 +1444,7 @@ button.login-brand-trigger:hover {
     background: var(--warna-kartu);
     border: 1px solid var(--warna-garis);
     border-radius: 20px;
-    box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.28), 0 4px 16px rgba(37, 88, 200, 0.09);
+    box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.26), 0 4px 16px rgba(21, 128, 61, 0.12);
     transform: translateY(18px) scale(0.95);
     transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1442,7 +1487,7 @@ button.harpa-modal-close:hover {
     align-items: center;
     justify-content: center;
     background:
-        radial-gradient(circle at 50% 42%, rgba(37, 88, 200, 0.14), rgba(238, 243, 252, 0.72) 55%, #f1f5fb 100%);
+        radial-gradient(circle at 50% 42%, rgba(21, 128, 61, 0.14), rgba(236, 253, 243, 0.76) 55%, #f2f8f5 100%);
     border-right: 1px solid var(--warna-garis);
     overflow: hidden;
     cursor: grab;
@@ -1458,7 +1503,7 @@ button.harpa-modal-close:hover {
     position: absolute;
     inset: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgba(37, 88, 200, 0.085) 1px, transparent 1px);
+    background-image: radial-gradient(rgba(21, 128, 61, 0.09) 1px, transparent 1px);
     background-size: 18px 18px;
 }
 
@@ -1497,7 +1542,7 @@ button.harpa-modal-close:hover {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 18px 34px -8px rgba(37, 88, 200, 0.45);
+    box-shadow: 0 18px 34px -8px rgba(21, 128, 61, 0.42);
     transform: scale(0.6);
     transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
@@ -1838,7 +1883,7 @@ button.btn.danger:hover {
     .topbar,
     .no-print,
     .tabs,
-    .watermark-bg,
+    .ambient-bg,
     body::before {
         display: none !important;
     }

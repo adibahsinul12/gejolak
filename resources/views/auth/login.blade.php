@@ -33,7 +33,11 @@
 
         <button type="submit">Masuk ke HARPA</button>
     </form>
-    <div class="watermark-bg" aria-hidden="true">HARPA</div>
+    <div class="ambient-bg no-print" aria-hidden="true">
+        <span class="ambient-orb orb-1"></span>
+        <span class="ambient-orb orb-2"></span>
+        <span class="ambient-orb orb-3"></span>
+    </div>
     @include('partials.about-harpa-modal')
 </body>
 </html>

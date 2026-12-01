@@ -63,9 +63,9 @@ function createSoftShadowTexture() {
     canvas.height = 128;
     const ctx = canvas.getContext('2d');
     const grad = ctx.createRadialGradient(64, 64, 4, 64, 64, 60);
-    grad.addColorStop(0, 'rgba(37, 88, 200, 0.30)');
-    grad.addColorStop(0.55, 'rgba(37, 88, 200, 0.11)');
-    grad.addColorStop(1, 'rgba(37, 88, 200, 0)');
+    grad.addColorStop(0, 'rgba(21, 128, 61, 0.30)');
+    grad.addColorStop(0.55, 'rgba(21, 128, 61, 0.11)');
+    grad.addColorStop(1, 'rgba(21, 128, 61, 0)');
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 128, 128);
     const tex = new THREE.CanvasTexture(canvas);
@@ -89,9 +89,9 @@ function buildHarpaLogoGroup() {
     bodyGeom.center();
 
     const bodyMat = new THREE.MeshPhysicalMaterial({
-        color: 0x2558c8,
-        emissive: 0x102a73,
-        emissiveIntensity: 0.22,
+        color: 0x15803d,
+        emissive: 0x0a3d1f,
+        emissiveIntensity: 0.24,
         roughness: 0.20,
         metalness: 0.12,
         clearcoat: 0.92,
@@ -103,8 +103,8 @@ function buildHarpaLogoGroup() {
     // Bingkai aksen tipis di bagian belakang (indah saat diputar 360°)
     const backRingGeom = new THREE.TorusGeometry(0.68, 0.032, 16, 48);
     const backRingMat = new THREE.MeshPhysicalMaterial({
-        color: 0x93c5fd,
-        emissive: 0x3b82f6,
+        color: 0x6ee7b7,
+        emissive: 0x10b981,
         emissiveIntensity: 0.25,
         roughness: 0.25,
         metalness: 0.35,
@@ -116,9 +116,9 @@ function buildHarpaLogoGroup() {
     // 2. Ikon panah tren naik putih 3D (M3 17l6-6 4 4 8-8 + M17 7h4v4)
     const arrowGroup = new THREE.Group();
     const arrowMat = new THREE.MeshPhysicalMaterial({
-        color: 0xf8fafc,
-        emissive: 0xdbeafe,
-        emissiveIntensity: 0.26,
+        color: 0xf8faf9,
+        emissive: 0xd1fae5,
+        emissiveIntensity: 0.24,
         roughness: 0.14,
         metalness: 0.06,
         clearcoat: 0.75,
@@ -164,19 +164,19 @@ function buildHarpaLogoGroup() {
 
     const ring1 = new THREE.Mesh(
         new THREE.TorusGeometry(1.66, 0.014, 12, 80),
-        new THREE.MeshBasicMaterial({ color: 0x2558c8, transparent: true, opacity: 0.24 })
+        new THREE.MeshBasicMaterial({ color: 0x15803d, transparent: true, opacity: 0.24 })
     );
     ring1.rotation.set(Math.PI * 0.36, Math.PI * 0.14, 0);
     orbitGroup.add(ring1);
 
     const ring2 = new THREE.Mesh(
         new THREE.TorusGeometry(1.94, 0.011, 12, 80),
-        new THREE.MeshBasicMaterial({ color: 0x60a5fa, transparent: true, opacity: 0.22 })
+        new THREE.MeshBasicMaterial({ color: 0x34d399, transparent: true, opacity: 0.24 })
     );
     ring2.rotation.set(-Math.PI * 0.28, Math.PI * 0.22, Math.PI * 0.15);
     orbitGroup.add(ring2);
 
-    const nodePalette = [0x2558c8, 0x10b981, 0x3b82f6, 0xf59e0b, 0x2558c8, 0x10b981];
+    const nodePalette = [0x15803d, 0x10b981, 0x34d399, 0xf59e0b, 0x059669, 0x10b981];
     const nodes = [];
     nodePalette.forEach((hex, idx) => {
         const angle = (idx / nodePalette.length) * Math.PI * 2;
@@ -357,11 +357,11 @@ class HarpaAbout3DController {
             keyLight.position.set(3.8, 5.2, 6.0);
             scene.add(keyLight);
 
-            const fillLight = new THREE.DirectionalLight(0x93c5fd, 1.15);
+            const fillLight = new THREE.DirectionalLight(0xa7f3d0, 1.15);
             fillLight.position.set(-4.5, -1.2, 4.0);
             scene.add(fillLight);
 
-            const rimLight = new THREE.DirectionalLight(0xe0f2fe, 1.35);
+            const rimLight = new THREE.DirectionalLight(0xecfdf5, 1.35);
             rimLight.position.set(0.5, 3.2, -5.0);
             scene.add(rimLight);
 
