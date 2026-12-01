@@ -960,7 +960,25 @@ button.secondary:hover,
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    margin-top: 16px;
+    margin-top: 14px;
+}
+
+.pager-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pager-size {
+    width: auto;
+    margin: 0;
+    padding: 6px 10px;
+    font-size: 12.5px;
+}
+
+.is-paged-hidden {
+    display: none;
 }
 
 .alasan-item {
@@ -1275,6 +1293,10 @@ button.secondary:hover,
     .watermark-bg,
     body::before {
         display: none !important;
+    }
+
+    .is-paged-hidden {
+        display: table-row !important;
     }
 
     body {

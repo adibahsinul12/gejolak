@@ -68,4 +68,20 @@
     @endforelse
     </tbody>
 </table>
+
+@if($imports->hasPages())
+    <div class="pager">
+        @if($imports->onFirstPage())
+            <span class="btn secondary disabled">Sebelumnya</span>
+        @else
+            <a href="{{ $imports->previousPageUrl() }}" class="btn secondary">Sebelumnya</a>
+        @endif
+        <span class="hint">Halaman {{ $imports->currentPage() }} dari {{ $imports->lastPage() }} ({{ $imports->total() }} riwayat)</span>
+        @if($imports->hasMorePages())
+            <a href="{{ $imports->nextPageUrl() }}" class="btn secondary">Berikutnya</a>
+        @else
+            <span class="btn secondary disabled">Berikutnya</span>
+        @endif
+    </div>
+@endif
 @endsection

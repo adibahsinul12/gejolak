@@ -25,7 +25,8 @@ class ImportController extends Controller
             ->withCount('prices') // hitung harga yang masih dimiliki tanpa N+1 query
             ->when($user->role === 'enumerator', fn ($q) => $q->where('user_id', $user->id))
             ->latest()
-            ->get();
+            ->paginate(10)
+            ->withQueryString();
 
         return view('import.index', compact('imports'));
     }

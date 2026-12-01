@@ -78,7 +78,7 @@ class AlertController extends Controller
             ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
-            ->paginate(20)
+            ->paginate(10)
             ->withQueryString();
 
         $reasonTemplates = ReasonTemplate::where('aktif', true)->orderBy('id')->get();

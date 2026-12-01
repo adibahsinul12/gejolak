@@ -73,7 +73,7 @@ class ArchiveController extends Controller
             })
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
-            ->paginate(25)
+            ->paginate(15)
             ->withQueryString();
 
         return view('arsip.index', [

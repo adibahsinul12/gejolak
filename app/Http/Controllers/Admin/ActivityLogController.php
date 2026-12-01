@@ -15,7 +15,7 @@ class ActivityLogController extends Controller
         $logs = ActivityLog::with('user')
             ->when($aksi !== '', fn ($q) => $q->where('aksi', $aksi))
             ->latest()
-            ->paginate(30)
+            ->paginate(10)
             ->withQueryString();
 
         $daftarAksi = ActivityLog::select('aksi')->distinct()->orderBy('aksi')->pluck('aksi');

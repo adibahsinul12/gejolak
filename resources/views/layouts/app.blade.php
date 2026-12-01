@@ -142,20 +142,84 @@
 
 <script>
 (function () {
-    // 1. Bungkus otomatis setiap tabel agar bisa digeser mulus di HP & tablet + stagger 50ms untuk 10 baris awal
+    // 1. Bungkus otomatis setiap tabel agar responsif + paginasi 10 baris/halaman untuk tabel panjang non-form
     document.querySelectorAll('main table').forEach(function (tbl) {
-        if (!tbl.parentElement || !tbl.parentElement.classList.contains('table-wrap')) {
-            var wrap = document.createElement('div');
+        var wrap = tbl.parentElement && tbl.parentElement.classList.contains('table-wrap')
+            ? tbl.parentElement
+            : null;
+
+        if (!wrap) {
+            wrap = document.createElement('div');
             wrap.className = 'table-wrap';
             tbl.parentNode.insertBefore(wrap, tbl);
             wrap.appendChild(tbl);
         }
-        tbl.querySelectorAll('tbody tr').forEach(function (tr, idx) {
+
+        var rows = Array.prototype.slice.call(tbl.querySelectorAll('tbody tr'));
+        rows.forEach(function (tr, idx) {
             if (idx < 10) {
                 tr.style.setProperty('--stagger-i', idx);
                 tr.classList.add('stagger-item');
             }
         });
+
+        // Lewati tabel di dalam form input, tabel tanpa thead, tabel <= 10 baris, atau yang sudah punya .pager server
+        var sudahAdaPager = wrap.nextElementSibling && wrap.nextElementSibling.classList.contains('pager');
+        if (tbl.closest('form') || !tbl.querySelector('thead') || rows.length <= 10 || sudahAdaPager) {
+            return;
+        }
+
+        var perHal = 10;
+        var hal = 1;
+
+        var bar = document.createElement('div');
+        bar.className = 'pager table-pager no-print';
+        bar.innerHTML =
+            '<span class="hint pager-info"></span>' +
+            '<div class="pager-controls">' +
+                '<select class="pager-size" aria-label="Baris per halaman">' +
+                    '<option value="10" selected>10 / hal</option>' +
+                    '<option value="25">25 / hal</option>' +
+                    '<option value="50">50 / hal</option>' +
+                    '<option value="all">Semua</option>' +
+                '</select>' +
+                '<button type="button" class="secondary pager-prev">Sebelumnya</button>' +
+                '<button type="button" class="secondary pager-next">Berikutnya</button>' +
+            '</div>';
+
+        wrap.parentNode.insertBefore(bar, wrap.nextSibling);
+
+        var infoEl = bar.querySelector('.pager-info');
+        var sizeEl = bar.querySelector('.pager-size');
+        var prevEl = bar.querySelector('.pager-prev');
+        var nextEl = bar.querySelector('.pager-next');
+
+        function renderPage() {
+            var total = rows.length;
+            var limit = perHal === 'all' ? total : Number(perHal);
+            var totalHal = Math.max(1, Math.ceil(total / limit));
+            if (hal > totalHal) hal = totalHal;
+            var mulai = (hal - 1) * limit;
+            var akhir = Math.min(mulai + limit, total);
+
+            rows.forEach(function (tr, idx) {
+                tr.classList.toggle('is-paged-hidden', idx < mulai || idx >= akhir);
+            });
+
+            infoEl.textContent = 'Menampilkan ' + (mulai + 1) + '–' + akhir + ' dari ' + total + ' data (Hal ' + hal + '/' + totalHal + ')';
+            prevEl.disabled = hal <= 1;
+            nextEl.disabled = hal >= totalHal;
+        }
+
+        sizeEl.addEventListener('change', function () {
+            perHal = sizeEl.value;
+            hal = 1;
+            renderPage();
+        });
+        prevEl.addEventListener('click', function () { if (hal > 1) { hal--; renderPage(); } });
+        nextEl.addEventListener('click', function () { hal++; renderPage(); });
+
+        renderPage();
     });
 
     // 2. Menu hamburger untuk HP & tablet
