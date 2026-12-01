@@ -11,7 +11,7 @@
     <a href="{{ route('grafik.index') }}" class="tab aktif">Grafik Harga</a>
     <a href="{{ route('grafik.bulanan-banding') }}" class="tab">Banding Bulanan</a>
     @if(in_array(auth()->user()->role, ['admin', 'pimpinan']))
-        <a href="{{ route('grafik.selisih-telur') }}" class="tab">Selisih Telur</a>
+        <a href="{{ route('grafik.selisih-telur') }}" class="tab">Selisih Produsen-Konsumen</a>
     @endif
 </div>
 

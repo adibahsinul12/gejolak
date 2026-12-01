@@ -1,19 +1,24 @@
 @extends('layouts.app')
 
-@section('title', 'Selisih Harga Telur Produsen vs Konsumen')
+@section('title', 'Selisih Harga Produsen vs Konsumen')
 
 @section('content')
 <div class="page-head">
-    <h2>Selisih Harga Telur Ayam Ras (Produsen vs Konsumen)</h2>
+    <h2>Selisih Harga Produsen vs Konsumen</h2>
 </div>
 
 <div class="tabs">
     <a href="{{ route('grafik.index') }}" class="tab">Grafik Harga</a>
     <a href="{{ route('grafik.bulanan-banding') }}" class="tab">Banding Bulanan</a>
-    <a href="{{ route('grafik.selisih-telur') }}" class="tab aktif">Selisih Telur</a>
+    <a href="{{ route('grafik.selisih-telur') }}" class="tab aktif">Selisih Produsen-Konsumen</a>
 </div>
 
-<form method="GET" class="filter">
+<form method="GET" class="filter" style="flex-wrap: wrap;">
+    <select name="pasangan">
+        @foreach($daftarPasangan as $key => $info)
+            <option value="{{ $key }}" @selected($key === $pasanganKey)>{{ $info['label'] }}</option>
+        @endforeach
+    </select>
     <select name="market_id">
         @foreach($marketsKonsumen as $m)
             <option value="{{ $m->id }}" @selected($m->id == $marketId)>{{ $m->nama }}</option>
@@ -31,11 +36,11 @@
 
 @if(count($baris))
     <div class="card chart-box">
-        <canvas id="grafikTelur"></canvas>
+        <canvas id="grafikSelisih"></canvas>
     </div>
 
     <p class="hint">
-        Membandingkan harga <strong>Telur Ayam Ras</strong> tingkat <strong>{{ $pasarProdusen?->nama ?? 'Produsen' }}</strong>
+        Membandingkan <strong>{{ $pasanganAktif['label'] ?? '-' }}</strong> tingkat <strong>{{ $pasarProdusen?->nama ?? 'Produsen' }}</strong>
         terhadap <strong>{{ $pasarKonsumen?->nama ?? 'Pasar Konsumen' }}</strong>. Margin = Harga Konsumen &minus; Harga Produsen.
     </p>
 
@@ -76,7 +81,7 @@
 
     <script src="{{ asset('js/chart.umd.js') }}"></script>
     <script>
-        new Chart(document.getElementById('grafikTelur'), {
+        new Chart(document.getElementById('grafikSelisih'), {
             type: 'line',
             data: {
                 labels: @json($labels),
@@ -107,6 +112,6 @@
         });
     </script>
 @else
-    <div class="alert err">Belum ada data harga Telur Ayam Ras untuk perbandingan ini.</div>
+    <div class="alert err">Belum ada data harga untuk perbandingan {{ $pasanganAktif['label'] ?? 'komoditas' }} ini.</div>
 @endif
 @endsection

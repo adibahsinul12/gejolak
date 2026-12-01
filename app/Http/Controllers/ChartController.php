@@ -372,9 +372,41 @@ class ChartController extends Controller
 
     public function selisihTelur(Request $request, PriceSeriesService $series)
     {
-        $telur = Commodity::where('nama', 'Telur Ayam Ras')->first();
-        $pasarProdusen = Market::aktif()->where('jenis', 'produsen')->orderBy('nama')->first();
+        $pasarProdusen   = Market::aktif()->where('jenis', 'produsen')->orderBy('nama')->first();
         $marketsKonsumen = Market::aktif()->where('jenis', 'konsumen')->orderBy('nama')->get();
+
+        // Bangun daftar pasangan komoditas Produsen vs Konsumen yang bisa dipilih di dropdown
+        $daftarPasangan = [];
+        $komoditasGanda = Commodity::aktif()
+            ->where('untuk_produsen', true)
+            ->where('untuk_konsumen', true)
+            ->orderBy('nama')
+            ->get();
+
+        foreach ($komoditasGanda as $c) {
+            $daftarPasangan["{$c->id}:{$c->id}"] = [
+                'prod_id' => $c->id,
+                'kons_id' => $c->id,
+                'label'   => $c->nama,
+            ];
+        }
+
+        // Tambahkan pasangan Ayam Hidup (Produsen) vs Daging Ayam Ras (Konsumen) bila keduanya aktif
+        $ayamHidup  = Commodity::aktif()->where('nama', 'Ayam Ras Pedaging (Hidup)')->first();
+        $dagingAyam = Commodity::aktif()->where('nama', 'Daging Ayam Ras')->first();
+        if ($ayamHidup && $dagingAyam) {
+            $daftarPasangan["{$ayamHidup->id}:{$dagingAyam->id}"] = [
+                'prod_id' => $ayamHidup->id,
+                'kons_id' => $dagingAyam->id,
+                'label'   => 'Ayam Ras Pedaging (Hidup) vs Daging Ayam Ras',
+            ];
+        }
+
+        $pasanganKey = (string) $request->input('pasangan');
+        if (! isset($daftarPasangan[$pasanganKey])) {
+            $pasanganKey = (string) array_key_first($daftarPasangan);
+        }
+        $pasanganAktif = $daftarPasangan[$pasanganKey] ?? null;
 
         $marketId = (int) $request->input('market_id');
         if (! $marketsKonsumen->contains('id', $marketId)) {
@@ -393,24 +425,26 @@ class ChartController extends Controller
         $nilaiProdusen = [];
         $nilaiKonsumen = [];
 
-        if ($telur && $pasarProdusen && $marketId) {
-            $baseQuery = Price::where('commodity_id', $telur->id)
-                ->where(function ($q) use ($pasarProdusen, $marketId) {
-                    $q->where(fn ($sub) => $sub->where('jenis', 'produsen')->where('market_id', $pasarProdusen->id))
-                        ->orWhere(fn ($sub) => $sub->where('jenis', 'konsumen')->where('market_id', $marketId));
-                });
+        if ($pasanganAktif && $pasarProdusen && $marketId) {
+            $prodId = $pasanganAktif['prod_id'];
+            $konsId = $pasanganAktif['kons_id'];
+
+            $baseQuery = Price::where(function ($q) use ($prodId, $konsId, $pasarProdusen, $marketId) {
+                $q->where(fn ($sub) => $sub->where('commodity_id', $prodId)->where('jenis', 'produsen')->where('market_id', $pasarProdusen->id))
+                    ->orWhere(fn ($sub) => $sub->where('commodity_id', $konsId)->where('jenis', 'konsumen')->where('market_id', $marketId));
+            });
 
             $batas  = (clone $baseQuery)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
             $dari   = $dari ?: ($batas?->awal ? substr((string) $batas->awal, 0, 10) : null);
             $sampai = $sampai ?: ($batas?->akhir ? substr((string) $batas->akhir, 0, 10) : null);
 
-            $dataProd = Price::where('commodity_id', $telur->id)
+            $dataProd = Price::where('commodity_id', $prodId)
                 ->where('jenis', 'produsen')->where('market_id', $pasarProdusen->id)
                 ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
                 ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
                 ->orderBy('tanggal')->get(['tanggal', 'harga']);
 
-            $dataKons = Price::where('commodity_id', $telur->id)
+            $dataKons = Price::where('commodity_id', $konsId)
                 ->where('jenis', 'konsumen')->where('market_id', $marketId)
                 ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
                 ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
@@ -451,6 +485,9 @@ class ChartController extends Controller
         }
 
         return view('grafik.selisih-telur', [
+            'daftarPasangan'  => $daftarPasangan,
+            'pasanganKey'     => $pasanganKey,
+            'pasanganAktif'   => $pasanganAktif,
             'marketsKonsumen' => $marketsKonsumen,
             'marketId'        => $marketId,
             'pasarProdusen'   => $pasarProdusen,
