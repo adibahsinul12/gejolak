@@ -63,6 +63,8 @@
         </div>
     </div>
 
+    @include('partials.bmkg-weather-card', ['cuaca' => $cuaca ?? null])
+
     <div class="card">
         <div class="page-head">
             <div>

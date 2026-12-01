@@ -5,16 +5,18 @@ namespace App\Http\Controllers;
 use App\Models\Import;
 use App\Models\Price;
 use App\Models\PriceAlert;
+use App\Services\BmkgWeatherService;
 use App\Services\PriceSeriesService;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
-    public function index()
+    public function index(BmkgWeatherService $bmkg)
     {
         $user = auth()->user();
         $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $cuaca = $bmkg->ambilPrakiraan();
 
         if ($tanpaPasar) {
             return view('dashboard', [
@@ -25,6 +27,7 @@ class DashboardController extends Controller
                 'jumlahKomoditas' => 0,
                 'jumlahImpor'     => 0,
                 'gejolakTerbaru'  => [],
+                'cuaca'           => $cuaca,
             ]);
         }
 
@@ -96,6 +99,7 @@ class DashboardController extends Controller
             'jumlahKomoditas' => $jumlahKomoditas,
             'jumlahImpor'     => $jumlahImpor,
             'gejolakTerbaru'  => $gejolakTerbaru,
+            'cuaca'           => $cuaca,
         ]);
     }
 
