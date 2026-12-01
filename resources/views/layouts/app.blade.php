@@ -275,6 +275,14 @@
 @include('partials.harpa-dialog')
 @include('partials.harpa-chatbot')
 
+<div id="harpa-idle-banner" class="harpa-idle-banner no-print" role="status" aria-live="polite" hidden>
+    <span>Sesi akan terkunci otomatis dalam <strong id="harpa-idle-countdown">30</strong> detik karena tidak ada aktivitas.</span>
+</div>
+<form id="harpa-auto-logout-form" method="POST" action="{{ route('logout') }}" hidden>
+    @csrf
+    <input type="hidden" name="alasan" value="idle">
+</form>
+
 <script>
 (function () {
     // 1. Bungkus otomatis setiap tabel agar responsif + paginasi 10 baris/halaman untuk tabel panjang non-form
@@ -724,6 +732,46 @@
                 sinkronLite(chk.checked);
             });
         });
+    }
+
+    // 7. Kunci / Logout otomatis setelah 300 detik (5 menit) tidak ada aktivitas
+    var autoLogoutForm = document.getElementById('harpa-auto-logout-form');
+    var idleBanner = document.getElementById('harpa-idle-banner');
+    var idleCountEl = document.getElementById('harpa-idle-countdown');
+    if (autoLogoutForm) {
+        var BATAS_IDLE_DETIK = {{ max(30, (int) config('session.idle_timeout', 300)) }};
+        var PERINGATAN_DETIK = 30;
+        var terakhirAktif = Date.now();
+        var sudahKeluar = false;
+
+        function catatAktivitas() {
+            if (sudahKeluar) return;
+            terakhirAktif = Date.now();
+            if (idleBanner && !idleBanner.hidden) {
+                idleBanner.hidden = true;
+            }
+        }
+
+        ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart', 'click'].forEach(function (ev) {
+            window.addEventListener(ev, catatAktivitas, { passive: true });
+        });
+
+        setInterval(function () {
+            if (sudahKeluar) return;
+            var diamDetik = Math.floor((Date.now() - terakhirAktif) / 1000);
+            var sisa = BATAS_IDLE_DETIK - diamDetik;
+
+            if (sisa <= 0) {
+                sudahKeluar = true;
+                autoLogoutForm.submit();
+                return;
+            }
+
+            if (sisa <= PERINGATAN_DETIK && idleBanner && idleCountEl) {
+                idleCountEl.textContent = String(sisa);
+                idleBanner.hidden = false;
+            }
+        }, 1000);
     }
 })();
 </script>

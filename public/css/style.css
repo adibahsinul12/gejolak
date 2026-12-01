@@ -3153,6 +3153,28 @@ html.harpa-lite *::after {
     transition-duration: 0.01ms !important;
 }
 
+.harpa-idle-banner {
+    position: fixed;
+    top: 14px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 250;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--warna-peringatan);
+    color: var(--warna-peringatan-teks);
+    border: 1px solid var(--warna-peringatan-garis);
+    box-shadow: 0 12px 28px -8px rgba(15, 23, 42, 0.2);
+    font-size: 12.75px;
+    font-weight: 500;
+    max-width: calc(100vw - 24px);
+    text-align: center;
+}
+
+.harpa-idle-banner[hidden] {
+    display: none;
+}
+
 /* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */

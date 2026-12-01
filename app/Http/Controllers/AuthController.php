@@ -48,7 +48,7 @@ class AuthController extends Controller
                 ->onlyInput('username');
         }
 
-        if (Auth::attempt($cred + ['aktif' => true], $request->boolean('remember'))) {
+        if (Auth::attempt($cred + ['aktif' => true], false)) {
             RateLimiter::clear($kunciLimit);
             $request->session()->regenerate();
 
@@ -57,7 +57,10 @@ class AuthController extends Controller
             $jenisAwal = ($user->role === 'enumerator' && $user->market)
                 ? $user->market->jenis
                 : ($user->jenis_default ?? 'konsumen');
-            session(['jenis' => $jenisAwal]);
+            session([
+                'jenis'            => $jenisAwal,
+                'last_activity_at' => time(),
+            ]);
             ActivityLog::catat('login', "Masuk sebagai {$user->role} (mode {$jenisAwal}).", $user->id);
 
             return redirect()->intended(route('dashboard'));
@@ -73,10 +76,21 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
-        ActivityLog::catat('logout', 'Keluar dari sistem.');
+        $alasan = (string) $request->input('alasan', '');
+        if ($alasan === 'idle') {
+            ActivityLog::catat('logout_idle', 'Sesi dikunci otomatis karena tidak aktif selama 300 detik.');
+        } else {
+            ActivityLog::catat('logout', 'Keluar dari sistem.');
+        }
+
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($alasan === 'idle') {
+            return redirect()->route('login')
+                ->withErrors(['username' => 'Sesi terkunci otomatis karena tidak ada aktivitas selama 5 menit (300 detik). Silakan masuk kembali.']);
+        }
 
         return redirect()->route('login');
     }
