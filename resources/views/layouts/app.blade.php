@@ -29,7 +29,7 @@
             </span>
         </button>
 
-        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-panel">
+        <button type="button" class="nav-toggle" id="nav-toggle" data-open-drawer aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="harpa-side-drawer">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                 <line x1="3" y1="6" x2="21" y2="6"/>
                 <line x1="3" y1="12" x2="21" y2="12"/>
@@ -110,13 +110,13 @@
                     </form>
                 @endif
 
-                <div class="user-pill">
+                <a href="{{ route('profil.show') }}" class="user-pill {{ request()->routeIs('profil.*') ? 'is-active' : '' }}" title="Profil & Ubah Kata Sandi">
                     <span class="user-avatar" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
                     <span class="user-meta">
                         <span class="user-name">{{ $user->name }}</span>
                         <span class="user-role">{{ ucfirst($user->role) }}</span>
                     </span>
-                </div>
+                </a>
 
                 <form method="POST" action="{{ route('logout') }}">
                     @csrf
@@ -126,6 +126,108 @@
         </div>
     </div>
 </header>
+
+<button type="button" class="float-nav-btn no-print" id="harpa-float-nav-btn" data-open-drawer aria-label="Buka menu navigasi HARPA" aria-expanded="false" aria-controls="harpa-side-drawer" title="Buka Menu HARPA">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+        <line x1="4" y1="7" x2="20" y2="7"/>
+        <line x1="4" y1="12" x2="20" y2="12"/>
+        <line x1="4" y1="17" x2="15" y2="17"/>
+    </svg>
+</button>
+
+<div id="harpa-side-drawer" class="side-drawer no-print" role="dialog" aria-modal="true" aria-label="Menu navigasi HARPA" hidden>
+    <div class="side-drawer-backdrop" data-close-drawer></div>
+    <aside class="side-drawer-panel">
+        <div class="side-drawer-head">
+            <button type="button" class="brand" data-harpa-about data-close-drawer title="Kenali HARPA">
+                <span class="brand-mark" aria-hidden="true">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M3 17l6-6 4 4 8-8"/>
+                        <path d="M17 7h4v4"/>
+                    </svg>
+                </span>
+                <span class="brand-text">
+                    <strong>HARPA</strong>
+                    <small>Menu Navigasi</small>
+                </span>
+            </button>
+            <button type="button" class="drawer-close-btn" data-close-drawer aria-label="Tutup menu">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="18" y1="6" x2="6" y2="18"/>
+                    <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="side-drawer-body">
+            <a href="{{ route('profil.show') }}" class="drawer-profile {{ request()->routeIs('profil.*') ? 'is-active' : '' }}">
+                <span class="user-avatar" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                <span class="drawer-profile-meta">
+                    <strong>{{ $user->name }}</strong>
+                    <small>{{ ucfirst($user->role) }} &middot; Profil &amp; Sandi &rsaquo;</small>
+                </span>
+            </a>
+
+            <div class="drawer-mode">
+                @if($user->role === 'enumerator')
+                    <span class="mode-terkunci" style="width: 100%; justify-content: center;">
+                        Mode: {{ ucfirst($user->market?->jenis ?? session('jenis', 'konsumen')) }}
+                    </span>
+                @else
+                    <form method="POST" action="{{ route('jenis.set') }}" class="mode-form" style="width: 100%;">
+                        @csrf
+                        <select name="jenis" aria-label="Pilih mode harga" onchange="this.form.submit()" style="width: 100%;">
+                            <option value="produsen" @selected(session('jenis') === 'produsen')>Mode: Produsen</option>
+                            <option value="konsumen" @selected(session('jenis', 'konsumen') === 'konsumen')>Mode: Konsumen</option>
+                        </select>
+                    </form>
+                @endif
+            </div>
+
+            <nav class="drawer-nav" aria-label="Navigasi samping">
+                <span class="drawer-section">Utama</span>
+                <a href="{{ route('dashboard') }}" class="{{ request()->routeIs('dashboard') ? 'is-active' : '' }}">Dashboard</a>
+
+                <span class="drawer-section">Data</span>
+                @if(in_array($user->role, ['admin', 'enumerator']))
+                    <a href="{{ route('import.create') }}" class="{{ request()->routeIs('import.create', 'import.preview') ? 'is-active' : '' }}">Impor Data</a>
+                    <a href="{{ route('harga-manual.create') }}" class="{{ request()->routeIs('harga-manual.*') ? 'is-active' : '' }}">Input Harga Manual</a>
+                @endif
+                <a href="{{ route('import.index') }}" class="{{ request()->routeIs('import.index') ? 'is-active' : '' }}">Riwayat Impor</a>
+                <a href="{{ route('arsip.index') }}" class="{{ request()->routeIs('arsip.*') ? 'is-active' : '' }}">Arsip Data Harga</a>
+                <a href="{{ route('stok.index') }}" class="{{ request()->routeIs('stok.*') ? 'is-active' : '' }}">Stok Akhir Bulan</a>
+
+                <span class="drawer-section">Analisis</span>
+                <a href="{{ route('grafik.index') }}" class="{{ request()->routeIs('grafik.index') ? 'is-active' : '' }}">Grafik Harga</a>
+                <a href="{{ route('grafik.bulanan-banding') }}" class="{{ request()->routeIs('grafik.bulanan-banding') ? 'is-active' : '' }}">Banding Bulanan</a>
+                @if(in_array($user->role, ['admin', 'pimpinan']))
+                    <a href="{{ route('grafik.selisih-telur') }}" class="{{ request()->routeIs('grafik.selisih-telur') ? 'is-active' : '' }}">Selisih Produsen-Konsumen</a>
+                @endif
+                <a href="{{ route('peringatan.index') }}" class="{{ request()->routeIs('peringatan.*') ? 'is-active' : '' }}">Peringatan</a>
+                <a href="{{ route('perbandingan.index') }}" class="{{ request()->routeIs('perbandingan.*') ? 'is-active' : '' }}">Perbandingan Metode</a>
+                <a href="{{ route('laporan.bulanan') }}" class="{{ request()->routeIs('laporan.*') ? 'is-active' : '' }}">Laporan Bulanan</a>
+
+                @if($user->isAdmin())
+                    <span class="drawer-section">Admin</span>
+                    <a href="{{ route('admin.markets.index') }}" class="{{ request()->routeIs('admin.markets.*') ? 'is-active' : '' }}">Pasar</a>
+                    <a href="{{ route('admin.commodities.index') }}" class="{{ request()->routeIs('admin.commodities.*') ? 'is-active' : '' }}">Komoditas</a>
+                    <a href="{{ route('admin.reason-templates.index') }}" class="{{ request()->routeIs('admin.reason-templates.*') ? 'is-active' : '' }}">Template Alasan</a>
+                    <a href="{{ route('admin.ambang.index') }}" class="{{ request()->routeIs('admin.ambang.*') ? 'is-active' : '' }}">Pengaturan Ambang</a>
+                    <a href="{{ route('admin.acuan.index') }}" class="{{ request()->routeIs('admin.acuan.*') ? 'is-active' : '' }}">Harga Acuan</a>
+                    <a href="{{ route('admin.log.index') }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
+                    <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">Pengguna</a>
+                @endif
+            </nav>
+        </div>
+
+        <div class="side-drawer-foot">
+            <form method="POST" action="{{ route('logout') }}" style="margin: 0; width: 100%;">
+                @csrf
+                <button type="submit" class="btn-logout" style="width: 100%; justify-content: center;">Keluar dari HARPA</button>
+            </form>
+        </div>
+    </aside>
+</div>
 
 <main class="container">
     @if(!request()->routeIs('dashboard'))
@@ -287,14 +389,58 @@
         });
     }
 
-    // 3. Menu hamburger untuk HP & tablet
-    var toggle = document.getElementById('nav-toggle');
-    var panel = document.getElementById('nav-panel');
-    if (toggle && panel) {
-        toggle.addEventListener('click', function () {
-            var open = panel.classList.toggle('is-open');
-            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    // 3. Tombol menu melayang saat scroll + jendela menu samping (Side Drawer)
+    var drawer = document.getElementById('harpa-side-drawer');
+    var floatBtn = document.getElementById('harpa-float-nav-btn');
+    var drawerTriggers = document.querySelectorAll('[data-open-drawer]');
+    var drawerCloseTimer = null;
+
+    function bukaDrawer() {
+        if (!drawer) return;
+        if (drawerCloseTimer) {
+            clearTimeout(drawerCloseTimer);
+            drawerCloseTimer = null;
+        }
+        drawer.hidden = false;
+        void drawer.offsetWidth;
+        drawer.classList.add('is-open');
+        document.body.classList.add('has-side-drawer');
+        drawerTriggers.forEach(function (b) { b.setAttribute('aria-expanded', 'true'); });
+    }
+
+    function tutupDrawer() {
+        if (!drawer || drawer.hidden) return;
+        drawer.classList.remove('is-open');
+        document.body.classList.remove('has-side-drawer');
+        drawerTriggers.forEach(function (b) { b.setAttribute('aria-expanded', 'false'); });
+        drawerCloseTimer = setTimeout(function () {
+            drawer.hidden = true;
+        }, 240);
+    }
+
+    drawerTriggers.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            if (drawer && drawer.classList.contains('is-open')) {
+                tutupDrawer();
+            } else {
+                bukaDrawer();
+            }
         });
+    });
+
+    if (drawer) {
+        drawer.querySelectorAll('[data-close-drawer]').forEach(function (el) {
+            el.addEventListener('click', tutupDrawer);
+        });
+    }
+
+    if (floatBtn) {
+        var perbaruiTombolMelayang = function () {
+            var tampil = window.scrollY >= 80;
+            floatBtn.classList.toggle('is-visible', tampil);
+        };
+        window.addEventListener('scroll', perbaruiTombolMelayang, { passive: true });
+        perbaruiTombolMelayang();
     }
 
     // 3. Dropdown menu yang rapi di desktop maupun sentuh (mobile/tablet)
@@ -328,10 +474,7 @@
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
             tutupSemua(null);
-            if (panel) {
-                panel.classList.remove('is-open');
-                if (toggle) toggle.setAttribute('aria-expanded', 'false');
-            }
+            tutupDrawer();
         }
     });
 

@@ -17,6 +17,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\ManualPriceController;
 use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StockRecordController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,8 @@ Route::middleware('guest')->group(function () {
 
 Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/profil', [ProfileController::class, 'show'])->name('profil.show');
+    Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/jenis', [JenisController::class, 'set'])->name('jenis.set');
     Route::get('/grafik', [ChartController::class, 'index'])->name('grafik.index');
