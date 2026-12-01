@@ -6,9 +6,13 @@ use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 
 class AuthController extends Controller
 {
+    private const MAX_PERCOBAAN = 5;
+    private const JENDELA_DETIK = 60;
+
     public function showLogin()
     {
         return view('auth.login');
@@ -17,19 +21,35 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $cred = $request->validate([
-            'username' => ['required', 'string'],
-            'password' => ['required'],
+            'username' => ['required', 'string', 'max:50'],
+            'password' => ['required', 'string', 'max:100'],
         ]);
+
+        // Kunci rate limiter per kombinasi username + IP (anti brute-force)
+        $kunciLimit = 'login:'.mb_strtolower(trim($cred['username'])).'|'.$request->ip();
+
+        if (RateLimiter::tooManyAttempts($kunciLimit, self::MAX_PERCOBAAN)) {
+            $detik = RateLimiter::availableIn($kunciLimit);
+            ActivityLog::catat('login_diblokir', "Percobaan login diblokir sementara untuk username '{$cred['username']}' ({$detik} dtk).", null);
+
+            return back()
+                ->withErrors(['username' => "Terlalu banyak percobaan login. Coba lagi dalam {$detik} detik."])
+                ->onlyInput('username');
+        }
 
         // Cek status aktif terlebih dahulu agar pesan error jelas berbahasa Indonesia
         $calon = User::where('username', $cred['username'])->first();
         if ($calon && ! $calon->aktif) {
+            RateLimiter::hit($kunciLimit, self::JENDELA_DETIK);
+            ActivityLog::catat('login_gagal', "Login ditolak (akun nonaktif) untuk username '{$cred['username']}'.", $calon->id);
+
             return back()
                 ->withErrors(['username' => 'Akun Anda tidak aktif. Hubungi admin.'])
                 ->onlyInput('username');
         }
 
         if (Auth::attempt($cred + ['aktif' => true], $request->boolean('remember'))) {
+            RateLimiter::clear($kunciLimit);
             $request->session()->regenerate();
 
             $user = Auth::user();
@@ -42,6 +62,9 @@ class AuthController extends Controller
 
             return redirect()->intended(route('dashboard'));
         }
+
+        RateLimiter::hit($kunciLimit, self::JENDELA_DETIK);
+        ActivityLog::catat('login_gagal', "Gagal login dengan username '{$cred['username']}'.", $calon?->id);
 
         return back()
             ->withErrors(['username' => 'Username atau password salah.'])

@@ -43,11 +43,11 @@ class MonthlyReportController extends Controller
 
         $rowNum = 5;
         foreach ($data['baris'] as $b) {
-            $alasanTeks = empty($b['alasan']) ? '-' : implode('; ', $b['alasan']);
+            $alasanTeks = empty($b['alasan']) ? '-' : $this->amankanSelExcel(implode('; ', $b['alasan']));
             $sheet->fromArray([
                 [
-                    $b['commodity']->nama,
-                    $b['commodity']->satuan,
+                    $this->amankanSelExcel($b['commodity']->nama),
+                    $this->amankanSelExcel($b['commodity']->satuan),
                     $b['hari'],
                     $b['rata'],
                     $b['min'],
@@ -66,6 +66,14 @@ class MonthlyReportController extends Controller
         }, $namaFile, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
         ]);
+    }
+
+    /**
+     * Cegah Formula Injection pada Excel jika teks pengguna diawali =, +, -, atau @.
+     */
+    private function amankanSelExcel(string $teks): string
+    {
+        return preg_match('/^[=+\-@]/', $teks) ? "'".$teks : $teks;
     }
 
     private function siapkanData(Request $request): array
