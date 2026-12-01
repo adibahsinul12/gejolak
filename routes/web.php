@@ -28,6 +28,10 @@ Route::get('/struktur-foto/{orgMember}', [OrgStructureController::class, 'photo'
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/lupa-password', [AuthController::class, 'showForgotPassword'])->name('password.request');
+    Route::post('/lupa-password', [AuthController::class, 'storeForgotPassword'])
+        ->middleware('throttle:5,1')
+        ->name('password.email');
 });
 
 Route::middleware(['auth', 'aktif'])->group(function () {
@@ -88,6 +92,8 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::resource('commodities', CommodityController::class)->except('show');
     Route::resource('reason-templates', ReasonTemplateController::class)->except('show');
     Route::resource('users', UserController::class)->except('show');
+    Route::post('users/{user}/reset-password', [UserController::class, 'resetPassword'])->name('users.reset-password');
+    Route::post('password-resets/{resetRequest}/tolak', [UserController::class, 'dismissResetRequest'])->name('users.reset-dismiss');
     Route::get('ambang', [ThresholdController::class, 'index'])->name('ambang.index');
     Route::post('ambang', [ThresholdController::class, 'update'])->name('ambang.update');
     Route::get('acuan', [ReferencePriceController::class, 'index'])->name('acuan.index');

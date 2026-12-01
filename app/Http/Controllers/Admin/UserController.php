@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\Market;
+use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -13,8 +15,12 @@ class UserController extends Controller
     public function index()
     {
         $users = User::with('market')->orderBy('role')->orderBy('name')->get();
+        $resetRequests = PasswordResetRequest::with('user')
+            ->where('status', 'menunggu')
+            ->orderBy('created_at', 'desc')
+            ->get();
 
-        return view('admin.users.index', compact('users'));
+        return view('admin.users.index', compact('users', 'resetRequests'));
     }
 
     public function create()
@@ -73,6 +79,44 @@ class UserController extends Controller
         $user->update(['aktif' => false]);
 
         return redirect()->route('admin.users.index')->with('ok', 'Pengguna dinonaktifkan.');
+    }
+
+    public function resetPassword(Request $request, User $user)
+    {
+        $data = $request->validate([
+            'password_baru' => ['required', 'string', 'min:6'],
+        ], [
+            'password_baru.required' => 'Kata sandi baru wajib diisi.',
+            'password_baru.min'      => 'Kata sandi baru minimal 6 karakter.',
+        ]);
+
+        $user->update(['password' => $data['password_baru']]);
+
+        PasswordResetRequest::where('user_id', $user->id)
+            ->where('status', 'menunggu')
+            ->update([
+                'status'         => 'selesai',
+                'ditangani_oleh' => auth()->id(),
+                'ditangani_pada' => now(),
+            ]);
+
+        ActivityLog::catat('reset_password_admin', "Admin mereset kata sandi pengguna '{$user->username}'.", $user->id);
+
+        return redirect()->route('admin.users.index')
+            ->with('ok', "Kata sandi untuk {$user->name} ({$user->username}) berhasil direset.");
+    }
+
+    public function dismissResetRequest(PasswordResetRequest $resetRequest)
+    {
+        if ($resetRequest->status === 'menunggu') {
+            $resetRequest->update([
+                'status'         => 'ditolak',
+                'ditangani_oleh' => auth()->id(),
+                'ditangani_pada' => now(),
+            ]);
+        }
+
+        return redirect()->route('admin.users.index')->with('ok', 'Permintaan reset kata sandi telah ditutup.');
     }
 
     private function data(Request $request, ?User $user = null): array

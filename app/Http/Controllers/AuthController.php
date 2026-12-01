@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ActivityLog;
+use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -93,5 +94,45 @@ class AuthController extends Controller
         }
 
         return redirect()->route('login');
+    }
+
+    public function showForgotPassword()
+    {
+        return view('auth.forgot-password');
+    }
+
+    public function storeForgotPassword(Request $request)
+    {
+        $data = $request->validate([
+            'username' => ['required', 'string', 'max:50'],
+            'catatan'  => ['nullable', 'string', 'max:200'],
+        ], [
+            'username.required' => 'Username wajib diisi.',
+        ]);
+
+        $username = trim($data['username']);
+        $user = User::where('username', $username)->where('aktif', true)->first();
+
+        if ($user) {
+            // Hindari duplikasi pengajuan menunggu untuk akun yang sama
+            $sudahAda = PasswordResetRequest::where('user_id', $user->id)
+                ->where('status', 'menunggu')
+                ->exists();
+
+            if (! $sudahAda) {
+                PasswordResetRequest::create([
+                    'user_id'    => $user->id,
+                    'catatan'    => filled($data['catatan'] ?? null) ? trim($data['catatan']) : null,
+                    'status'     => 'menunggu',
+                    'ip_address' => $request->ip(),
+                ]);
+                ActivityLog::catat('minta_reset_password', "Pengajuan reset kata sandi untuk username '{$user->username}'.", $user->id);
+            }
+        }
+
+        return redirect()->route('login')->with(
+            'ok',
+            'Jika username terdaftar dan aktif, permintaan reset kata sandi telah dikirim ke Admin. Silakan hubungi Admin untuk mendapatkan kata sandi sementara.'
+        );
     }
 }

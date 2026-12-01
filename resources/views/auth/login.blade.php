@@ -22,6 +22,9 @@
             <span class="login-sub">Bidang Ketahanan Pangan &middot; Kota Singkawang</span>
         </div>
 
+        @if(session('ok'))
+            <div class="alert ok" role="status">{{ session('ok') }}</div>
+        @endif
         @if($errors->any())
             <div class="alert err" role="alert">{{ $errors->first() }}</div>
         @endif
@@ -33,6 +36,10 @@
         <input id="password" type="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
 
         <button type="submit">Masuk ke HARPA</button>
+
+        <div class="login-links">
+            <a href="{{ route('password.request') }}">Lupa kata sandi? Ajukan reset ke Admin</a>
+        </div>
     </form>
     <div class="ambient-bg no-print" aria-hidden="true">
         <span class="ambient-orb orb-1"></span>

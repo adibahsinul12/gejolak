@@ -8,6 +8,54 @@
     <a href="{{ route('admin.users.create') }}" class="btn">+ Tambah Pengguna</a>
 </div>
 
+@if(isset($resetRequests) && $resetRequests->isNotEmpty())
+    <div class="card" style="margin-bottom: 18px; border-color: var(--warna-peringatan-garis);">
+        <div class="page-head">
+            <div>
+                <span class="eyebrow">Permintaan Masuk</span>
+                <h3>Permintaan Reset Kata Sandi ({{ $resetRequests->count() }})</h3>
+            </div>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Waktu</th>
+                    <th>Pengguna</th>
+                    <th>Keterangan</th>
+                    <th>Reset Kata Sandi Baru</th>
+                </tr>
+            </thead>
+            <tbody>
+            @foreach($resetRequests as $req)
+                <tr>
+                    <td>{{ $req->created_at->timezone('Asia/Pontianak')->format('d-m-Y H:i') }} WIB</td>
+                    <td>
+                        <strong>{{ $req->user?->name ?? '-' }}</strong>
+                        <span class="hint" style="display: block;"><code>{{ $req->user?->username ?? '-' }}</code> &middot; {{ ucfirst($req->user?->role ?? '-') }}</span>
+                    </td>
+                    <td>{{ $req->catatan ?: '-' }}</td>
+                    <td>
+                        <div class="aksi">
+                            @if($req->user)
+                                <form method="POST" action="{{ route('admin.users.reset-password', $req->user) }}" class="aksi">
+                                    @csrf
+                                    <input type="text" name="password_baru" minlength="6" placeholder="Sandi baru (min 6)" required style="width: 170px; margin: 0;">
+                                    <button type="submit">Reset Password</button>
+                                </form>
+                            @endif
+                            <form method="POST" action="{{ route('admin.users.reset-dismiss', $req) }}">
+                                @csrf
+                                <button type="submit" class="secondary">Tutup</button>
+                            </form>
+                        </div>
+                    </td>
+                </tr>
+            @endforeach
+            </tbody>
+        </table>
+    </div>
+@endif
+
 <table>
     <thead>
         <tr>
