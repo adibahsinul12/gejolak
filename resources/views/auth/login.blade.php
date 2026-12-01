@@ -26,7 +26,7 @@
         @endif
 
         <label for="username">Username</label>
-        <input id="username" type="text" name="username" value="{{ old('username') }}" placeholder="contoh: admin atau produsen" autocomplete="username" required autofocus>
+        <input id="username" type="text" name="username" value="{{ old('username') }}" placeholder="Masukkan username" autocomplete="username" required autofocus>
 
         <label for="password">Password</label>
         <input id="password" type="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
