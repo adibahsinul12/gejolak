@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\AlertReason;
 use App\Models\Commodity;
 use App\Models\Market;
@@ -127,6 +128,8 @@ class AlertController extends Controller
             'catatan'            => $catatan !== '' ? $catatan : null,
             'user_id'            => $user->id,
         ]);
+
+        ActivityLog::catat('isi_alasan', "Mencatat alasan untuk peringatan #{$priceAlert->id}.");
 
         return back()->with('ok', 'Alasan perubahan harga berhasil dicatat.');
     }

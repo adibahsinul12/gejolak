@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Commodity;
 use App\Models\Import;
 use App\Models\Market;
@@ -280,6 +281,8 @@ class ImportController extends Controller
         Storage::delete($draft['path']);
         session()->forget('import_draft');
 
+        ActivityLog::catat('impor_excel', "Impor {$draft['nama_file']} ({$draft['jenis']}): {$baru} baru, {$diperbarui} diperbarui.");
+
         // Jalankan deteksi gejolak otomatis tanpa menggagalkan transaksi impor bila terjadi kendala
         try {
             app(GejolakService::class)->deteksi('semua', $draft['jenis'], (int) $draft['market_id']);
@@ -326,6 +329,8 @@ class ImportController extends Controller
         if ($hasil['sudah_batal']) {
             return back()->with('ok', 'Impor ini sudah dibatalkan sebelumnya.');
         }
+
+        ActivityLog::catat('batal_impor', "Batalkan impor #{$import->id} ({$import->nama_file}), {$hasil['dihapus']} harga dihapus.");
 
         // Sinkronkan ulang peringatan gejolak setelah pembatalan impor
         try {

@@ -115,7 +115,9 @@ class MandatoryGapFeaturesTest extends TestCase
             ->assertSee('+Rp2.000');
 
         $this->assertTrue($resp->viewData('bandingPasar'));
-        $this->assertCount(2, $resp->viewData('datasetsBanding'));
+        // 2 pasar konsumen + 1 garis putus-putus Rata-Rata Kota (tampilan saja)
+        $this->assertCount(3, $resp->viewData('datasetsBanding'));
         $this->assertEquals(2000.0, $resp->viewData('barisBanding')[0]['selisih_rp']);
+        $this->assertEquals(29000.0, $resp->viewData('barisBanding')[0]['rata_kota']);
     }
 }

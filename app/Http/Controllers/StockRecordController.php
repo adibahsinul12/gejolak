@@ -36,6 +36,13 @@ class StockRecordController extends Controller
             ->get()
             ->keyBy('commodity_id');
 
+        // Riwayat stok akhir bulan-bulan sebelumnya (#43)
+        $riwayatStok = StockRecord::with(['commodity', 'user'])
+            ->orderBy('bulan', 'desc')
+            ->orderBy('commodity_id')
+            ->limit(50)
+            ->get();
+
         $bolehInput = $jenis === 'produsen'
             && ($user->role === 'admin' || ($user->role === 'enumerator' && $user->market?->jenis === 'produsen'));
 
@@ -45,6 +52,7 @@ class StockRecordController extends Controller
             'komoditasStok'  => $komoditasStok,
             'semuaKomoditas' => $semuaKomoditas,
             'records'        => $records,
+            'riwayatStok'    => $riwayatStok,
             'bolehInput'     => $bolehInput,
         ]);
     }

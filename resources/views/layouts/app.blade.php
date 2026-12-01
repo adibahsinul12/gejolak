@@ -18,6 +18,7 @@
             <a href="{{ route('admin.reason-templates.index') }}">Template Alasan</a>
             <a href="{{ route('admin.ambang.index') }}">Pengaturan Ambang</a>
             <a href="{{ route('admin.acuan.index') }}">Harga Acuan</a>
+            <a href="{{ route('admin.log.index') }}">Log Aktivitas</a>
             <a href="{{ route('admin.users.index') }}">Pengguna</a>
         @endif
         

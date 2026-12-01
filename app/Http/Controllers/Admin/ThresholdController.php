@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\ActivityLog;
 use App\Models\AppSetting;
 use App\Models\Commodity;
 use App\Models\Threshold;
@@ -72,6 +73,8 @@ class ThresholdController extends Controller
                 AppSetting::setValue('iforest_min_rows', (int) $data['iforest_min_rows']);
             }
         });
+
+        ActivityLog::catat('ubah_ambang', 'Memperbarui pengaturan ambang gejolak dan parameter deteksi.');
 
         return redirect()->route('admin.ambang.index')
             ->with('ok', 'Pengaturan ambang gejolak dan parameter deteksi berhasil disimpan.');

@@ -5,6 +5,7 @@ use App\Http\Controllers\ArchiveController;
 use App\Http\Controllers\ChartController;
 use App\Http\Controllers\ComparisonController;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\Admin\ActivityLogController;
 use App\Http\Controllers\Admin\CommodityController;
 use App\Http\Controllers\Admin\MarketController;
 use App\Http\Controllers\Admin\ReasonTemplateController;
@@ -30,6 +31,8 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/jenis', [JenisController::class, 'set'])->name('jenis.set');
     Route::get('/grafik', [ChartController::class, 'index'])->name('grafik.index');
     Route::get('/grafik/bulanan-banding', [ChartController::class, 'bulananBanding'])->name('grafik.bulanan-banding');
+    Route::get('/grafik/selisih-telur', [ChartController::class, 'selisihTelur'])
+        ->middleware('role:admin,pimpinan')->name('grafik.selisih-telur');
     Route::get('/peringatan', [AlertController::class, 'index'])->name('peringatan.index');
     Route::post('/peringatan/{priceAlert}/alasan', [AlertController::class, 'storeReason'])
         ->middleware('role:admin,enumerator')
@@ -69,6 +72,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('acuan', [ReferencePriceController::class, 'index'])->name('acuan.index');
     Route::post('acuan', [ReferencePriceController::class, 'store'])->name('acuan.store');
     Route::delete('acuan/{referencePrice}', [ReferencePriceController::class, 'destroy'])->name('acuan.destroy');
+    Route::get('log-aktivitas', [ActivityLogController::class, 'index'])->name('log.index');
     });
     
     });

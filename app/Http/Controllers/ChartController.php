@@ -143,14 +143,28 @@ class ChartController extends Controller
                 ];
             }
 
-            // Tabel perbandingan harga antar pasar (2 pasar pertama)
+            // Tabel perbandingan harga antar pasar (2 pasar pertama) + Rata-Rata Kota (#41, tampilan saja)
             $p1 = $markets->values()->get(0);
             $p2 = $markets->values()->get(1);
+            $rataKotaArr = [];
+
             foreach ($labelsBanding as $lbl) {
                 $v1 = $p1 ? ($seriPerPasar[$p1->id][$lbl]['rata'] ?? null) : null;
                 $v2 = $p2 ? ($seriPerPasar[$p2->id][$lbl]['rata'] ?? null) : null;
                 $selisihRp = ($v1 !== null && $v2 !== null) ? ($v1 - $v2) : null;
                 $selisihPct = ($selisihRp !== null && $v2 > 0) ? round(($selisihRp / $v2) * 100, 1) : null;
+
+                // Rata-rata kota dihitung hanya untuk tampilan visual, TIDAK dipakai untuk deteksi gejolak
+                $nilaiTersedia = [];
+                foreach ($markets as $m) {
+                    if (isset($seriPerPasar[$m->id][$lbl]['rata'])) {
+                        $nilaiTersedia[] = $seriPerPasar[$m->id][$lbl]['rata'];
+                    }
+                }
+                $rataKota = ! empty($nilaiTersedia)
+                    ? round(array_sum($nilaiTersedia) / count($nilaiTersedia))
+                    : null;
+                $rataKotaArr[] = $rataKota;
 
                 $barisBanding[] = [
                     'label'       => $lbl,
@@ -158,6 +172,20 @@ class ChartController extends Controller
                     'harga_2'     => $v2,
                     'selisih_rp'  => $selisihRp,
                     'selisih_pct' => $selisihPct,
+                    'rata_kota'   => $rataKota,
+                ];
+            }
+
+            // Tambahkan garis putus-putus Rata-Rata Kota (tampilan saja) ke grafik perbandingan
+            if (count(array_filter($rataKotaArr, fn ($v) => $v !== null)) > 0) {
+                $datasetsBanding[] = [
+                    'market_id'   => 0,
+                    'label'       => 'Rata-Rata Kota (Tampilan Saja)',
+                    'borderColor' => '#7c3aed',
+                    'dashed'      => true,
+                    'data'        => $rataKotaArr,
+                    'pointColors' => array_fill(0, count($rataKotaArr), '#7c3aed'),
+                    'pointRadius' => array_fill(0, count($rataKotaArr), 0),
                 ];
             }
         } elseif ($marketId && $commodityId) {
@@ -339,6 +367,101 @@ class ChartController extends Controller
             'bulanLaluLabel' => $bulanLaluLabel,
             'baris'          => $baris,
             'jumlahGejolak'  => $jumlahGejolak,
+        ]);
+    }
+
+    public function selisihTelur(Request $request, PriceSeriesService $series)
+    {
+        $telur = Commodity::where('nama', 'Telur Ayam Ras')->first();
+        $pasarProdusen = Market::aktif()->where('jenis', 'produsen')->orderBy('nama')->first();
+        $marketsKonsumen = Market::aktif()->where('jenis', 'konsumen')->orderBy('nama')->get();
+
+        $marketId = (int) $request->input('market_id');
+        if (! $marketsKonsumen->contains('id', $marketId)) {
+            $marketId = (int) $marketsKonsumen->first()?->id;
+        }
+        $pasarKonsumen = $marketsKonsumen->firstWhere('id', $marketId);
+
+        $skala = in_array($request->input('skala'), ['harian', 'mingguan', 'bulanan'], true)
+            ? $request->input('skala') : 'harian';
+
+        $dari   = $request->input('dari');
+        $sampai = $request->input('sampai');
+
+        $baris = [];
+        $labels = [];
+        $nilaiProdusen = [];
+        $nilaiKonsumen = [];
+
+        if ($telur && $pasarProdusen && $marketId) {
+            $baseQuery = Price::where('commodity_id', $telur->id)
+                ->where(function ($q) use ($pasarProdusen, $marketId) {
+                    $q->where(fn ($sub) => $sub->where('jenis', 'produsen')->where('market_id', $pasarProdusen->id))
+                        ->orWhere(fn ($sub) => $sub->where('jenis', 'konsumen')->where('market_id', $marketId));
+                });
+
+            $batas  = (clone $baseQuery)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
+            $dari   = $dari ?: ($batas?->awal ? substr((string) $batas->awal, 0, 10) : null);
+            $sampai = $sampai ?: ($batas?->akhir ? substr((string) $batas->akhir, 0, 10) : null);
+
+            $dataProd = Price::where('commodity_id', $telur->id)
+                ->where('jenis', 'produsen')->where('market_id', $pasarProdusen->id)
+                ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
+                ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
+                ->orderBy('tanggal')->get(['tanggal', 'harga']);
+
+            $dataKons = Price::where('commodity_id', $telur->id)
+                ->where('jenis', 'konsumen')->where('market_id', $marketId)
+                ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
+                ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
+                ->orderBy('tanggal')->get(['tanggal', 'harga']);
+
+            $agrProd = collect($series->agregasi($dataProd, $skala, null))->keyBy('label');
+            $agrKons = collect($series->agregasi($dataKons, $skala, null))->keyBy('label');
+
+            $sumbuMap = [];
+            foreach ($agrProd as $lbl => $b) {
+                $sumbuMap[$lbl] = $b['tanggal'];
+            }
+            foreach ($agrKons as $lbl => $b) {
+                if (! isset($sumbuMap[$lbl])) {
+                    $sumbuMap[$lbl] = $b['tanggal'];
+                }
+            }
+            asort($sumbuMap);
+            $labels = array_keys($sumbuMap);
+
+            foreach ($labels as $lbl) {
+                $hp = $agrProd->get($lbl)['rata'] ?? null;
+                $hk = $agrKons->get($lbl)['rata'] ?? null;
+                $selisih = ($hp !== null && $hk !== null) ? ($hk - $hp) : null;
+                $marginPct = ($selisih !== null && $hp > 0) ? round(($selisih / $hp) * 100, 1) : null;
+
+                $nilaiProdusen[] = $hp;
+                $nilaiKonsumen[] = $hk;
+
+                $baris[] = [
+                    'label'          => $lbl,
+                    'harga_produsen' => $hp,
+                    'harga_konsumen' => $hk,
+                    'selisih_rp'     => $selisih,
+                    'margin_pct'     => $marginPct,
+                ];
+            }
+        }
+
+        return view('grafik.selisih-telur', [
+            'marketsKonsumen' => $marketsKonsumen,
+            'marketId'        => $marketId,
+            'pasarProdusen'   => $pasarProdusen,
+            'pasarKonsumen'   => $pasarKonsumen,
+            'skala'           => $skala,
+            'dari'            => $dari,
+            'sampai'          => $sampai,
+            'baris'           => $baris,
+            'labels'          => $labels,
+            'nilaiProdusen'   => $nilaiProdusen,
+            'nilaiKonsumen'   => $nilaiKonsumen,
         ]);
     }
 

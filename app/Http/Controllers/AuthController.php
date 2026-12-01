@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -37,6 +38,7 @@ class AuthController extends Controller
                 ? $user->market->jenis
                 : ($user->jenis_default ?? 'konsumen');
             session(['jenis' => $jenisAwal]);
+            ActivityLog::catat('login', "Masuk sebagai {$user->role} (mode {$jenisAwal}).", $user->id);
 
             return redirect()->intended(route('dashboard'));
         }
@@ -48,6 +50,7 @@ class AuthController extends Controller
 
     public function logout(Request $request)
     {
+        ActivityLog::catat('logout', 'Keluar dari sistem.');
         Auth::logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();

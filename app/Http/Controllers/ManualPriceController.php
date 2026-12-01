@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ActivityLog;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
@@ -141,6 +142,8 @@ class ManualPriceController extends Controller
         } catch (\Throwable $e) {
             Log::warning('Deteksi gejolak gagal setelah input manual: '.$e->getMessage());
         }
+
+        ActivityLog::catat('input_manual', 'Simpan '.count($payload)." harga manual ({$data['jenis']}, tanggal {$data['tanggal']}).");
 
         return redirect()->route('harga-manual.create', [
             'market_id' => $data['market_id'],

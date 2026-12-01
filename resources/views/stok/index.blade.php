@@ -83,6 +83,36 @@
         @endif
     </div>
 
+    <div class="card" style="margin-bottom: 18px;">
+        <h3>Riwayat Stok Akhir Bulan</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Bulan</th>
+                    <th>Komoditas</th>
+                    <th>Jumlah</th>
+                    <th>Satuan</th>
+                    <th>Catatan</th>
+                    <th>Dicatat Oleh</th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse($riwayatStok as $rs)
+                <tr>
+                    <td>{{ $rs->bulan }}</td>
+                    <td>{{ $rs->commodity?->nama ?? '-' }}</td>
+                    <td>{{ number_format($rs->jumlah, 2, ',', '.') }}</td>
+                    <td>{{ $rs->satuan }}</td>
+                    <td>{{ $rs->catatan ?? '-' }}</td>
+                    <td>{{ $rs->user?->name ?? '-' }}</td>
+                </tr>
+            @empty
+                <tr><td colspan="6">Belum ada riwayat stok akhir bulan.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    </div>
+
     @if(auth()->user()->isAdmin())
         <div class="card">
             <details>

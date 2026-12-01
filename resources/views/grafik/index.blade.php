@@ -10,6 +10,9 @@
 <div class="tabs">
     <a href="{{ route('grafik.index') }}" class="tab aktif">Grafik Harga</a>
     <a href="{{ route('grafik.bulanan-banding') }}" class="tab">Banding Bulanan</a>
+    @if(in_array(auth()->user()->role, ['admin', 'pimpinan']))
+        <a href="{{ route('grafik.selisih-telur') }}" class="tab">Selisih Telur</a>
+    @endif
 </div>
 
 @if(!empty($tanpaPasar))
@@ -57,6 +60,7 @@
                         <th>{{ $markets->values()->get(0)?->nama ?? 'Pasar 1' }} (Rp)</th>
                         <th>{{ $markets->values()->get(1)?->nama ?? 'Pasar 2' }} (Rp)</th>
                         <th>Selisih Antar Pasar</th>
+                        <th>Rata-Rata Kota (Tampilan Saja)</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -75,6 +79,7 @@
                                 -
                             @endif
                         </td>
+                        <td>{{ $b['rata_kota'] !== null ? 'Rp'.number_format($b['rata_kota'], 0, ',', '.') : '-' }}</td>
                     </tr>
                 @endforeach
                 </tbody>
@@ -89,6 +94,7 @@
                     data: s.data,
                     borderColor: s.borderColor,
                     backgroundColor: s.borderColor,
+                    borderDash: s.dashed ? [6, 6] : [],
                     pointBackgroundColor: s.pointColors,
                     pointBorderColor: s.pointColors,
                     pointRadius: s.pointRadius,

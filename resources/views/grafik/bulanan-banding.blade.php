@@ -10,6 +10,9 @@
 <div class="tabs">
     <a href="{{ route('grafik.index') }}" class="tab">Grafik Harga</a>
     <a href="{{ route('grafik.bulanan-banding') }}" class="tab aktif">Banding Bulanan</a>
+    @if(in_array(auth()->user()->role, ['admin', 'pimpinan']))
+        <a href="{{ route('grafik.selisih-telur') }}" class="tab">Selisih Telur</a>
+    @endif
 </div>
 
 @if(!empty($tanpaPasar))
