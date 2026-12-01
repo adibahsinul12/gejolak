@@ -71,7 +71,7 @@
                         @if(in_array($user->role, ['admin', 'pimpinan']))
                             <a href="{{ route('grafik.selisih-telur') }}" class="{{ request()->routeIs('grafik.selisih-telur') ? 'is-active' : '' }}">Selisih Produsen-Konsumen</a>
                         @endif
-                        <a href="{{ route('peringatan.index') }}" class="{{ request()->routeIs('peringatan.*') ? 'is-active' : '' }}">Peringatan</a>
+                        <a href="{{ route('peringatan.index', ['tampilan' => 'bulanan']) }}" class="{{ request()->routeIs('peringatan.*') ? 'is-active' : '' }}">Peringatan</a>
                         <a href="{{ route('perbandingan.index') }}" class="{{ request()->routeIs('perbandingan.*') ? 'is-active' : '' }}">Perbandingan Metode</a>
                         <a href="{{ route('laporan.bulanan') }}" class="{{ request()->routeIs('laporan.*') ? 'is-active' : '' }}">Laporan Bulanan</a>
                     </div>
@@ -92,7 +92,7 @@
                             <a href="{{ route('admin.reason-templates.index') }}" class="{{ request()->routeIs('admin.reason-templates.*') ? 'is-active' : '' }}">Template Alasan</a>
                             <a href="{{ route('admin.ambang.index') }}" class="{{ request()->routeIs('admin.ambang.*') ? 'is-active' : '' }}">Pengaturan Ambang</a>
                             <a href="{{ route('admin.acuan.index') }}" class="{{ request()->routeIs('admin.acuan.*') ? 'is-active' : '' }}">Harga Acuan</a>
-                            <a href="{{ route('admin.log.index') }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
+                            <a href="{{ route('admin.log.index', ['tampilan' => 'bulanan']) }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
                             <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
                                 Pengguna
                                 @if(($pendingResetCount ?? 0) > 0)
@@ -212,7 +212,7 @@
                 @if(in_array($user->role, ['admin', 'pimpinan']))
                     <a href="{{ route('grafik.selisih-telur') }}" class="{{ request()->routeIs('grafik.selisih-telur') ? 'is-active' : '' }}">Selisih Produsen-Konsumen</a>
                 @endif
-                <a href="{{ route('peringatan.index') }}" class="{{ request()->routeIs('peringatan.*') ? 'is-active' : '' }}">Peringatan</a>
+                <a href="{{ route('peringatan.index', ['tampilan' => 'bulanan']) }}" class="{{ request()->routeIs('peringatan.*') ? 'is-active' : '' }}">Peringatan</a>
                 <a href="{{ route('perbandingan.index') }}" class="{{ request()->routeIs('perbandingan.*') ? 'is-active' : '' }}">Perbandingan Metode</a>
                 <a href="{{ route('laporan.bulanan') }}" class="{{ request()->routeIs('laporan.*') ? 'is-active' : '' }}">Laporan Bulanan</a>
 
@@ -223,7 +223,7 @@
                     <a href="{{ route('admin.reason-templates.index') }}" class="{{ request()->routeIs('admin.reason-templates.*') ? 'is-active' : '' }}">Template Alasan</a>
                     <a href="{{ route('admin.ambang.index') }}" class="{{ request()->routeIs('admin.ambang.*') ? 'is-active' : '' }}">Pengaturan Ambang</a>
                     <a href="{{ route('admin.acuan.index') }}" class="{{ request()->routeIs('admin.acuan.*') ? 'is-active' : '' }}">Harga Acuan</a>
-                    <a href="{{ route('admin.log.index') }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
+                    <a href="{{ route('admin.log.index', ['tampilan' => 'bulanan']) }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
                     <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
                         Pengguna
                         @if(($pendingResetCount ?? 0) > 0)

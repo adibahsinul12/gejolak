@@ -13,7 +13,13 @@
 @if(!empty($tanpaPasar))
     <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
 @else
+    <div class="tabs">
+        <a href="{{ route('peringatan.index', array_merge(request()->except('page'), ['tampilan' => 'bulanan'])) }}" class="tab {{ ($tampilan ?? 'harian') === 'bulanan' ? 'aktif' : '' }}">Ringkasan Bulanan</a>
+        <a href="{{ route('peringatan.index', array_merge(request()->except('page'), ['tampilan' => 'harian'])) }}" class="tab {{ ($tampilan ?? 'harian') === 'harian' ? 'aktif' : '' }}">Rincian Harian</a>
+    </div>
+
     <form method="GET" class="filter">
+        <input type="hidden" name="tampilan" value="{{ $tampilan ?? 'harian' }}">
         <select name="market_id">
             @if(auth()->user()->role !== 'enumerator')
                 <option value="">Semua Pasar</option>
@@ -48,6 +54,66 @@
         <button type="submit">Filter</button>
     </form>
 
+    @if(($tampilan ?? 'harian') === 'bulanan')
+        <p class="hint" style="margin-bottom: 10px;">
+            Menampilkan rangkuman <strong>1 baris per bulan &times; komoditas &times; pasar</strong>. Klik <strong>Lihat Rincian</strong> untuk membuka daftar per tanggal dan mengisi alasan gejolak.
+        </p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Bulan</th>
+                    <th>Komoditas</th>
+                    <th>Pasar</th>
+                    <th>Jumlah Peringatan</th>
+                    <th>Metode</th>
+                    <th>Alasan Terisi</th>
+                    <th>Aksi</th>
+                </tr>
+            </thead>
+            <tbody>
+            @forelse($rekapBulanan as $rb)
+                <tr>
+                    <td><strong>{{ $rb['bulan_label'] }}</strong></td>
+                    <td>{{ $rb['commodity_nama'] }}</td>
+                    <td>{{ $rb['market_nama'] }}</td>
+                    <td>
+                        <strong>{{ $rb['total'] }}</strong>
+                        @if($rb['tinggi'] > 0)
+                            <span class="badge tinggi">{{ $rb['tinggi'] }} Tinggi</span>
+                        @endif
+                        @if($rb['sedang'] > 0)
+                            <span class="badge sedang">{{ $rb['sedang'] }} Sedang</span>
+                        @endif
+                    </td>
+                    <td>
+                        @foreach($rb['metode_list'] as $m)
+                            <span class="badge metode">{{ $m === 'persen' ? 'Persen' : ($m === 'zscore' ? 'Z-Score' : 'iForest') }}</span>
+                        @endforeach
+                    </td>
+                    <td>{{ $rb['beralasan'] }} / {{ $rb['total'] }}</td>
+                    <td class="aksi">
+                        <a href="{{ route('peringatan.index', [
+                            'tampilan'     => 'harian',
+                            'market_id'    => $rb['market_id'],
+                            'commodity_id' => $rb['commodity_id'],
+                            'dari'         => $rb['awal'],
+                            'sampai'       => $rb['akhir'],
+                        ]) }}" class="btn">Lihat Rincian</a>
+                        <a href="{{ route('grafik.index', [
+                            'market_id'    => $rb['market_id'],
+                            'commodity_id' => $rb['commodity_id'],
+                            'skala'        => 'harian',
+                            'dari'         => $rb['awal'],
+                            'sampai'       => $rb['akhir'],
+                        ]) }}" class="btn secondary">Grafik</a>
+                    </td>
+                </tr>
+            @empty
+                <tr><td colspan="7">Belum ada peringatan gejolak untuk filter ini.</td></tr>
+            @endforelse
+            </tbody>
+        </table>
+    @else
     <table>
         <thead>
             <tr>
@@ -168,6 +234,7 @@
                 <span class="btn secondary disabled">Berikutnya</span>
             @endif
         </div>
+    @endif
     @endif
 @endif
 @endsection

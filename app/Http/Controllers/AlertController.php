@@ -8,6 +8,8 @@ use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\PriceAlert;
 use App\Models\ReasonTemplate;
+use App\Services\PriceSeriesService;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
@@ -15,11 +17,13 @@ class AlertController extends Controller
 {
     public function index(Request $request)
     {
+        $tampilan = $request->input('tampilan') === 'bulanan' ? 'bulanan' : 'harian';
         $user = auth()->user();
         $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
 
         if ($tanpaPasar) {
             return view('peringatan.index', [
+                'tampilan'        => $tampilan,
                 'jenis'           => session('jenis', 'konsumen'),
                 'tanpaPasar'      => true,
                 'markets'         => collect(),
@@ -32,6 +36,7 @@ class AlertController extends Controller
                 'dari'            => null,
                 'sampai'          => null,
                 'alerts'          => null,
+                'rekapBulanan'    => collect(),
             ]);
         }
 
@@ -67,23 +72,73 @@ class AlertController extends Controller
         $dari   = $request->input('dari');
         $sampai = $request->input('sampai');
 
-        // Eager load relasi alasan agar tidak terjadi N+1 query
-        $alerts = PriceAlert::with(['commodity', 'market', 'reasons.reasonTemplate', 'reasons.user'])
+        // Query dasar peringatan terfilter
+        $baseQuery = PriceAlert::with(['commodity', 'market', 'reasons.reasonTemplate', 'reasons.user'])
             ->where('jenis', $jenis)
             ->when($marketId, fn ($q) => $q->where('market_id', $marketId))
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
             ->when($metode !== 'semua', fn ($q) => $q->where('metode', $metode))
             ->when($tingkat !== 'semua', fn ($q) => $q->where('tingkat', $tingkat))
             ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
-            ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
+            ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai));
+
+        $reasonTemplates = ReasonTemplate::where('aktif', true)->orderBy('id')->get();
+
+        if ($tampilan === 'bulanan') {
+            $semua = (clone $baseQuery)->orderBy('tanggal', 'desc')->get();
+            $rekapBulanan = $semua
+                ->groupBy(fn (PriceAlert $a) => $a->tanggal->format('Y-m').'|'.$a->market_id.'|'.$a->commodity_id)
+                ->map(function ($items) {
+                    /** @var PriceAlert $first */
+                    $first = $items->first();
+                    $ym = $first->tanggal->format('Y-m');
+                    $dt = Carbon::createFromFormat('Y-m', $ym)->startOfMonth();
+
+                    return [
+                        'ym'             => $ym,
+                        'bulan_label'    => PriceSeriesService::BULAN[$dt->month].' '.$dt->year,
+                        'awal'           => $dt->copy()->startOfMonth()->format('Y-m-d'),
+                        'akhir'          => $dt->copy()->endOfMonth()->format('Y-m-d'),
+                        'market_id'      => $first->market_id,
+                        'market_nama'    => $first->market?->nama ?? '-',
+                        'commodity_id'   => $first->commodity_id,
+                        'commodity_nama' => $first->commodity?->nama ?? '-',
+                        'total'          => $items->count(),
+                        'tinggi'         => $items->where('tingkat', 'tinggi')->count(),
+                        'sedang'         => $items->where('tingkat', 'sedang')->count(),
+                        'beralasan'      => $items->filter(fn (PriceAlert $a) => $a->reasons->isNotEmpty())->count(),
+                        'metode_list'    => $items->pluck('metode')->unique()->values()->all(),
+                    ];
+                })
+                ->sortByDesc(fn ($r) => $r['ym'].'|'.$r['total'])
+                ->values();
+
+            return view('peringatan.index', [
+                'tampilan'        => 'bulanan',
+                'jenis'           => $jenis,
+                'tanpaPasar'      => false,
+                'markets'         => $markets,
+                'commodities'     => $commodities,
+                'reasonTemplates' => $reasonTemplates,
+                'marketId'        => $marketId,
+                'commodityId'     => $commodityId,
+                'metode'          => $metode,
+                'tingkat'         => $tingkat,
+                'dari'            => $dari,
+                'sampai'          => $sampai,
+                'alerts'          => null,
+                'rekapBulanan'    => $rekapBulanan,
+            ]);
+        }
+
+        $alerts = $baseQuery
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
             ->paginate(10)
             ->withQueryString();
 
-        $reasonTemplates = ReasonTemplate::where('aktif', true)->orderBy('id')->get();
-
         return view('peringatan.index', [
+            'tampilan'        => 'harian',
             'jenis'           => $jenis,
             'tanpaPasar'      => false,
             'markets'         => $markets,
@@ -96,6 +151,7 @@ class AlertController extends Controller
             'dari'            => $dari,
             'sampai'          => $sampai,
             'alerts'          => $alerts,
+            'rekapBulanan'    => collect(),
         ]);
     }
 
