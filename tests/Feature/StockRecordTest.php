@@ -23,8 +23,8 @@ class StockRecordTest extends TestCase
 
     public function test_admin_mengatur_komoditas_stok_dan_enumerator_produsen_menyimpan_stok(): void
     {
-        $admin        = User::where('email', 'admin@harpa.test')->firstOrFail();
-        $enumProdusen = User::where('email', 'produsen@harpa.test')->firstOrFail();
+        $admin        = User::where('username', 'admin')->firstOrFail();
+        $enumProdusen = User::where('username', 'produsen')->firstOrFail();
         $telur        = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
         $beras        = Commodity::where('nama', 'Beras Premium')->firstOrFail();
 
@@ -54,8 +54,8 @@ class StockRecordTest extends TestCase
 
     public function test_enumerator_konsumen_dan_pimpinan_tidak_bisa_simpan_stok(): void
     {
-        $enumK1   = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $enumK1   = User::where('username', 'konsumen1')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
 
         $this->actingAs($enumK1)->post(route('stok.store'), ['bulan' => '2025-09', 'stok' => []])->assertStatus(403);
         $this->actingAs($pimpinan)->post(route('stok.store'), ['bulan' => '2025-09', 'stok' => []])->assertStatus(403);

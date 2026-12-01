@@ -23,7 +23,7 @@ class ReferencePriceTest extends TestCase
 
     public function test_admin_bisa_tambah_dan_hapus_harga_acuan_het_hap(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
         $this->actingAs($admin)->post(route('admin.acuan.store'), [
@@ -49,8 +49,8 @@ class ReferencePriceTest extends TestCase
 
     public function test_enumerator_dan_pimpinan_mendapat_403_di_admin_acuan(): void
     {
-        $enum     = User::where('email', 'produsen@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $enum     = User::where('username', 'produsen')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
 
         $this->actingAs($enum)->get(route('admin.acuan.index'))->assertStatus(403);
         $this->actingAs($pimpinan)->get(route('admin.acuan.index'))->assertStatus(403);

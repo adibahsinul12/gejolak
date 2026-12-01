@@ -56,7 +56,7 @@ class ImportAccessTest extends TestCase
 
     public function test_enumerator_tidak_bisa_preview_atau_store_pasar_lain(): void
     {
-        $enumProdusen = User::where('email', 'produsen@harpa.test')->firstOrFail();
+        $enumProdusen = User::where('username', 'produsen')->firstOrFail();
         $pasarKonsumen1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
 
         $response = $this->actingAs($enumProdusen)->post(route('import.preview'), [
@@ -70,7 +70,7 @@ class ImportAccessTest extends TestCase
 
     public function test_enumerator_tidak_bisa_mengganti_mode_jenis(): void
     {
-        $enumProdusen = User::where('email', 'produsen@harpa.test')->firstOrFail();
+        $enumProdusen = User::where('username', 'produsen')->firstOrFail();
 
         $response = $this->actingAs($enumProdusen)
             ->withSession(['jenis' => 'produsen'])
@@ -84,7 +84,7 @@ class ImportAccessTest extends TestCase
     {
         $enumTanpaPasar = User::create([
             'name'      => 'Enumerator Tanpa Pasar',
-            'email'     => 'tanpapasar@harpa.test',
+            'username'     => 'tanpapasar',
             'password'  => 'password',
             'role'      => 'enumerator',
             'market_id' => null,
@@ -106,7 +106,7 @@ class ImportAccessTest extends TestCase
 
     public function test_pimpinan_mendapat_403_di_rute_impor_tetapi_bisa_lihat_riwayat(): void
     {
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
 
         $this->actingAs($pimpinan)->get(route('import.create'))->assertStatus(403);
         $this->actingAs($pimpinan)->post(route('import.preview'))->assertStatus(403);
@@ -118,7 +118,7 @@ class ImportAccessTest extends TestCase
     {
         $user = User::create([
             'name'     => 'Pengguna Nonaktif',
-            'email'    => 'nonaktif@harpa.test',
+            'username'    => 'nonaktif',
             'password' => 'password',
             'role'     => 'pimpinan',
             'aktif'    => false,
@@ -126,9 +126,9 @@ class ImportAccessTest extends TestCase
 
         // Ditolak saat login
         $this->post('/login', [
-            'email'    => 'nonaktif@harpa.test',
+            'username'    => 'nonaktif',
             'password' => 'password',
-        ])->assertSessionHasErrors('email');
+        ])->assertSessionHasErrors('username');
         $this->assertGuest();
 
         // Jika aktif lalu dinonaktifkan di tengah sesi -> otomatis logout
@@ -138,13 +138,13 @@ class ImportAccessTest extends TestCase
         $user->update(['aktif' => false]);
         $this->actingAs($user->fresh())->get(route('dashboard'))
             ->assertRedirect(route('login'))
-            ->assertSessionHasErrors('email');
+            ->assertSessionHasErrors('username');
         $this->assertGuest();
     }
 
     public function test_impor_ulang_tidak_menggandakan_harga_dan_undo_menghapus_harga_milik_impor_saja(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasarProdusen = Market::where('nama', 'Produsen')->firstOrFail();
 
         // Impor pertama: 5 harga baru

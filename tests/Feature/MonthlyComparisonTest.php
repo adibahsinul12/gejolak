@@ -28,7 +28,7 @@ class MonthlyComparisonTest extends TestCase
 
     public function test_bulan_tidak_berurutan_menampilkan_bulan_sebelumnya_tidak_punya_data(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
@@ -72,7 +72,7 @@ class MonthlyComparisonTest extends TestCase
 
     public function test_dua_bulan_berurutan_menghitung_selisih_persen_dan_gejolak_akurat(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
         $ayam  = Commodity::where('nama', 'Ayam Ras Pedaging (Hidup)')->firstOrFail();
@@ -107,7 +107,7 @@ class MonthlyComparisonTest extends TestCase
 
     public function test_enumerator_tidak_bisa_melihat_pasar_lain(): void
     {
-        $enumK1  = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $enumK1  = User::where('username', 'konsumen1')->firstOrFail();
         $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $beras   = Commodity::where('nama', 'Beras Premium')->firstOrFail();
 

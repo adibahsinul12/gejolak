@@ -26,7 +26,7 @@ class MonthlyReportTest extends TestCase
 
     public function test_laporan_bulanan_dan_ekspor_excel_berjalan_normal(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 

@@ -28,9 +28,9 @@ class AlertPageTest extends TestCase
 
     public function test_halaman_peringatan_bisa_dibuka_semua_peran_dan_enumerator_dibatasi_pasarnya(): void
     {
-        $admin    = User::where('email', 'admin@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
-        $enumK1   = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $admin    = User::where('username', 'admin')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
+        $enumK1   = User::where('username', 'konsumen1')->firstOrFail();
         $pasarK1  = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $pasarK2  = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $telur    = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();

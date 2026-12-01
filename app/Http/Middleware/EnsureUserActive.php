@@ -19,7 +19,7 @@ class EnsureUserActive
             $request->session()->regenerateToken();
 
             return redirect()->route('login')
-                ->withErrors(['email' => 'Akun Anda tidak aktif. Hubungi admin.']);
+                ->withErrors(['username' => 'Akun Anda tidak aktif. Hubungi admin.']);
         }
 
         // Pastikan sesi jenis enumerator selalu selaras dengan jenis pasarnya

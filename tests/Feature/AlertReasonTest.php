@@ -35,8 +35,8 @@ class AlertReasonTest extends TestCase
 
     public function test_admin_dan_enumerator_berhasil_tambah_alasan_template_catatan_atau_keduanya(): void
     {
-        $admin    = User::where('email', 'admin@harpa.test')->firstOrFail();
-        $enumK1   = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $admin    = User::where('username', 'admin')->firstOrFail();
+        $enumK1   = User::where('username', 'konsumen1')->firstOrFail();
         $pasarK1  = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $telur    = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
         $template = ReasonTemplate::firstOrFail();
@@ -79,7 +79,7 @@ class AlertReasonTest extends TestCase
 
     public function test_form_kosong_ditolak_validasi(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
@@ -103,8 +103,8 @@ class AlertReasonTest extends TestCase
 
     public function test_enumerator_pasar_lain_dan_pimpinan_mendapat_403(): void
     {
-        $enumK1   = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $enumK1   = User::where('username', 'konsumen1')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
         $pasarK2  = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $telur    = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
@@ -136,7 +136,7 @@ class AlertReasonTest extends TestCase
 
     public function test_menjalankan_ulang_harpa_deteksi_tidak_menghapus_alert_reasons(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $ayam  = Commodity::where('nama', 'Ayam Ras Pedaging (Hidup)')->firstOrFail();
 

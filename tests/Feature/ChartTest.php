@@ -28,7 +28,7 @@ class ChartTest extends TestCase
 
     public function test_skala_harian_menandai_kenaikan_dan_menghormati_jeda_maks_3_hari(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $ayam  = Commodity::where('nama', 'Ayam Ras Pedaging (Hidup)')->firstOrFail();
 
@@ -73,7 +73,7 @@ class ChartTest extends TestCase
 
     public function test_skala_mingguan_mengelompokkan_mgg1_sampai_mgg5_dan_ambang_telur_5_persen(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
@@ -118,7 +118,7 @@ class ChartTest extends TestCase
 
     public function test_skala_bulanan_menghasilkan_satu_titik_per_bulan(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
@@ -157,7 +157,7 @@ class ChartTest extends TestCase
 
     public function test_mode_konsumen_kosong_menampilkan_pesan_belum_ada_data(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
 
         $this->actingAs($admin)
             ->withSession(['jenis' => 'konsumen'])
@@ -168,8 +168,8 @@ class ChartTest extends TestCase
 
     public function test_pimpinan_bisa_buka_grafik_dan_enumerator_dibatasi_ke_pasarnya(): void
     {
-        $pimpinan   = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
-        $enumK1     = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $pimpinan   = User::where('username', 'pimpinan')->firstOrFail();
+        $enumK1     = User::where('username', 'konsumen1')->firstOrFail();
         $pasarK2    = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $beras      = Commodity::where('nama', 'Beras Premium')->firstOrFail();
 

@@ -108,7 +108,7 @@ class IsolationForestPipelineTest extends TestCase
 
     public function test_halaman_perbandingan_metode_menghitung_irisan_dan_kesesuaian_antar_pasar_konsumen(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();

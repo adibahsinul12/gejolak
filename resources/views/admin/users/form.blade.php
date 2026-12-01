@@ -16,8 +16,8 @@
         <label>Nama</label>
         <input type="text" name="name" value="{{ old('name', $user->name) }}" required>
 
-        <label>Email</label>
-        <input type="email" name="email" value="{{ old('email', $user->email) }}" required>
+        <label>Username</label>
+        <input type="text" name="username" value="{{ old('username', $user->username) }}" placeholder="huruf, angka, garis bawah (tanpa spasi)" required>
 
         <label>Peran</label>
         <select name="role" required>

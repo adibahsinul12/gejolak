@@ -45,7 +45,7 @@ class ThresholdTest extends TestCase
 
     public function test_admin_bisa_ubah_ambang_dan_langsung_berpengaruh_di_grafik(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $pasar = Market::where('nama', 'Produsen')->firstOrFail();
         $ayam  = Commodity::where('nama', 'Ayam Ras Pedaging (Hidup)')->firstOrFail();
 
@@ -90,8 +90,8 @@ class ThresholdTest extends TestCase
 
     public function test_enumerator_dan_pimpinan_mendapat_403_di_admin_ambang(): void
     {
-        $enum     = User::where('email', 'produsen@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $enum     = User::where('username', 'produsen')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
 
         $this->actingAs($enum)->get(route('admin.ambang.index'))->assertStatus(403);
         $this->actingAs($enum)->post(route('admin.ambang.update'), [])->assertStatus(403);
@@ -102,7 +102,7 @@ class ThresholdTest extends TestCase
 
     public function test_grafik_konsumen_menampilkan_garis_acuan_perwali(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 

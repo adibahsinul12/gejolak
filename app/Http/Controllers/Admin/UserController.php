@@ -79,7 +79,7 @@ class UserController extends Controller
     {
         $data = $request->validate([
             'name'          => ['required', 'max:100'],
-            'email'         => ['required', 'email', 'max:150', Rule::unique('users', 'email')->ignore($user?->id)],
+            'username'      => ['required', 'alpha_dash', 'min:3', 'max:50', Rule::unique('users', 'username')->ignore($user?->id)],
             'role'          => ['required', 'in:admin,enumerator,pimpinan'],
             'jenis_default' => ['nullable', 'in:produsen,konsumen'],
             'market_id'     => ['nullable', 'exists:markets,id'],

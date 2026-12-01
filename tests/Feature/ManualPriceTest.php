@@ -24,7 +24,7 @@ class ManualPriceTest extends TestCase
 
     public function test_admin_dan_enumerator_bisa_simpan_dan_upsert_harga_manual(): void
     {
-        $enumProdusen = User::where('email', 'produsen@harpa.test')->firstOrFail();
+        $enumProdusen = User::where('username', 'produsen')->firstOrFail();
         $pasar        = Market::where('nama', 'Produsen')->firstOrFail();
         $telur        = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
@@ -54,8 +54,8 @@ class ManualPriceTest extends TestCase
 
     public function test_enumerator_pasar_lain_dan_pimpinan_mendapat_403(): void
     {
-        $enumProdusen = User::where('email', 'produsen@harpa.test')->firstOrFail();
-        $pimpinan     = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $enumProdusen = User::where('username', 'produsen')->firstOrFail();
+        $pimpinan     = User::where('username', 'pimpinan')->firstOrFail();
         $pasarK1      = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $telur        = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 

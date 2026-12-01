@@ -12,7 +12,7 @@
     <thead>
         <tr>
             <th>Nama</th>
-            <th>Email</th>
+            <th>Username</th>
             <th>Peran</th>
             <th>Jenis bawaan</th>
             <th>Pasar</th>
@@ -24,7 +24,7 @@
     @foreach($users as $u)
         <tr>
             <td>{{ $u->name }}</td>
-            <td>{{ $u->email }}</td>
+            <td><code>{{ $u->username }}</code></td>
             <td>{{ ucfirst($u->role) }}</td>
             <td>{{ $u->jenis_default ? ucfirst($u->jenis_default) : '-' }}</td>
             <td>{{ $u->market?->nama ?? '-' }}</td>

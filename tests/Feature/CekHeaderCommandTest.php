@@ -110,7 +110,7 @@ class CekHeaderCommandTest extends TestCase
 
     public function test_impor_dua_pasar_konsumen_tersimpan_terpisah_tanpa_saling_menimpa(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
 

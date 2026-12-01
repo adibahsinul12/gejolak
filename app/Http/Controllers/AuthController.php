@@ -17,16 +17,16 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         $cred = $request->validate([
-            'email'    => ['required', 'email'],
+            'username' => ['required', 'string'],
             'password' => ['required'],
         ]);
 
         // Cek status aktif terlebih dahulu agar pesan error jelas berbahasa Indonesia
-        $calon = User::where('email', $cred['email'])->first();
+        $calon = User::where('username', $cred['username'])->first();
         if ($calon && ! $calon->aktif) {
             return back()
-                ->withErrors(['email' => 'Akun Anda tidak aktif. Hubungi admin.'])
-                ->onlyInput('email');
+                ->withErrors(['username' => 'Akun Anda tidak aktif. Hubungi admin.'])
+                ->onlyInput('username');
         }
 
         if (Auth::attempt($cred + ['aktif' => true], $request->boolean('remember'))) {
@@ -44,8 +44,8 @@ class AuthController extends Controller
         }
 
         return back()
-            ->withErrors(['email' => 'Email atau password salah.'])
-            ->onlyInput('email');
+            ->withErrors(['username' => 'Username atau password salah.'])
+            ->onlyInput('username');
     }
 
     public function logout(Request $request)

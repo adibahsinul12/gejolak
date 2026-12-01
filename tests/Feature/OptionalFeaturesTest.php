@@ -26,9 +26,9 @@ class OptionalFeaturesTest extends TestCase
 
     public function test_selisih_harga_telur_produsen_vs_konsumen_per_pasar(): void
     {
-        $admin    = User::where('email', 'admin@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
-        $enum     = User::where('email', 'produsen@harpa.test')->firstOrFail();
+        $admin    = User::where('username', 'admin')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
+        $enum     = User::where('username', 'produsen')->firstOrFail();
         $pasarP   = Market::where('nama', 'Produsen')->firstOrFail();
         $pasarK1  = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $telur    = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
@@ -48,7 +48,7 @@ class OptionalFeaturesTest extends TestCase
 
     public function test_riwayat_stok_tampil_di_halaman_stok(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
         StockRecord::create([
@@ -70,11 +70,11 @@ class OptionalFeaturesTest extends TestCase
 
     public function test_log_aktivitas_tercatat_dan_hanya_bisa_dibuka_admin(): void
     {
-        $admin    = User::where('email', 'admin@harpa.test')->firstOrFail();
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $admin    = User::where('username', 'admin')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
 
         $this->post('/login', [
-            'email'    => 'admin@harpa.test',
+            'username'    => 'admin',
             'password' => 'password',
         ])->assertRedirect(route('dashboard'));
 

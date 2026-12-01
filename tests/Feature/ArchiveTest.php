@@ -24,8 +24,8 @@ class ArchiveTest extends TestCase
 
     public function test_arsip_menampilkan_data_terfilter_dan_enumerator_dibatasi_pasarnya(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
-        $enumK1  = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
+        $enumK1  = User::where('username', 'konsumen1')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();

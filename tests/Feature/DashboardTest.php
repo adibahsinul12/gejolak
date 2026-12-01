@@ -29,7 +29,7 @@ class DashboardTest extends TestCase
 
     public function test_dashboard_tidak_error_saat_prices_dan_imports_kosong(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
 
         $this->actingAs($admin)
             ->withSession(['jenis' => 'produsen'])
@@ -41,7 +41,7 @@ class DashboardTest extends TestCase
 
     public function test_kartu_ringkasan_dan_gejolak_terbaru_cocok_dengan_mode_aktif(): void
     {
-        $admin         = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin         = User::where('username', 'admin')->firstOrFail();
         $pasarProdusen = Market::where('nama', 'Produsen')->firstOrFail();
         $pasarK1       = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $ayam          = Commodity::where('nama', 'Ayam Ras Pedaging (Hidup)')->firstOrFail();
@@ -116,7 +116,7 @@ class DashboardTest extends TestCase
 
     public function test_enumerator_hanya_melihat_data_pasarnya_sendiri(): void
     {
-        $enumK1  = User::where('email', 'konsumen1@harpa.test')->firstOrFail();
+        $enumK1  = User::where('username', 'konsumen1')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
@@ -158,7 +158,7 @@ class DashboardTest extends TestCase
 
     public function test_pimpinan_bisa_buka_dashboard_tanpa_tombol_impor(): void
     {
-        $pimpinan = User::where('email', 'pimpinan@harpa.test')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
 
         $this->actingAs($pimpinan)
             ->withSession(['jenis' => 'produsen'])

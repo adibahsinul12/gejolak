@@ -36,7 +36,7 @@ class MandatoryGapFeaturesTest extends TestCase
 
     public function test_peringatan_validasi_pasar_bila_enumerator_header_tidak_cocok(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
 
         $ss = new Spreadsheet();
@@ -74,7 +74,7 @@ class MandatoryGapFeaturesTest extends TestCase
 
     public function test_admin_bisa_atur_jendela_zscore_dan_parameter_iforest(): void
     {
-        $admin = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin = User::where('username', 'admin')->firstOrFail();
         $telur = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
 
         $this->actingAs($admin)->post(route('admin.ambang.update'), [
@@ -93,7 +93,7 @@ class MandatoryGapFeaturesTest extends TestCase
 
     public function test_dua_pasar_konsumen_dalam_satu_grafik_dan_selisih_antar_pasar(): void
     {
-        $admin   = User::where('email', 'admin@harpa.test')->firstOrFail();
+        $admin   = User::where('username', 'admin')->firstOrFail();
         $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
         $pasarK2 = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
         $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
