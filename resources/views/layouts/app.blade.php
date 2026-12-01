@@ -128,6 +128,23 @@
 </header>
 
 <main class="container">
+    @if(!request()->routeIs('dashboard'))
+        <div class="back-bar no-print">
+            <button type="button" class="btn-back" id="harpa-btn-back" data-fallback="{{ route('dashboard') }}">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <line x1="19" y1="12" x2="5" y2="12"/>
+                    <polyline points="12 19 5 12 12 5"/>
+                </svg>
+                <span>Kembali</span>
+            </button>
+            <nav class="breadcrumb-mini" aria-label="Jejak halaman">
+                <a href="{{ route('dashboard') }}">Dashboard</a>
+                <span aria-hidden="true">/</span>
+                <span>@yield('title', 'Halaman')</span>
+            </nav>
+        </div>
+    @endif
+
     @if(session('ok'))
         <div class="alert ok" role="status">{{ session('ok') }}</div>
     @endif
@@ -229,7 +246,28 @@
         renderPage();
     });
 
-    // 2. Menu hamburger untuk HP & tablet
+    // 2. Tombol Kembali pintar (kembali ke halaman sebelumnya dalam HARPA, atau fallback ke Dashboard)
+    var backBtn = document.getElementById('harpa-btn-back');
+    if (backBtn) {
+        backBtn.addEventListener('click', function () {
+            var fallback = backBtn.dataset.fallback || '/';
+            var sameOriginRef = false;
+            try {
+                if (document.referrer) {
+                    var refUrl = new URL(document.referrer);
+                    sameOriginRef = refUrl.origin === window.location.origin && refUrl.href !== window.location.href;
+                }
+            } catch (err) {}
+
+            if (sameOriginRef && window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = fallback;
+            }
+        });
+    }
+
+    // 3. Menu hamburger untuk HP & tablet
     var toggle = document.getElementById('nav-toggle');
     var panel = document.getElementById('nav-panel');
     if (toggle && panel) {

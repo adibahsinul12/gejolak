@@ -1876,6 +1876,60 @@ button.btn.danger:hover {
 }
 
 /* ==========================================================================
+   Bar Tombol Kembali (Back) & Breadcrumb Mini (1-Tap di HP maupun Desktop)
+   ========================================================================== */
+
+.back-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    margin-bottom: 14px;
+}
+
+button.btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px 6px 10px;
+    min-height: 36px;
+    border-radius: 999px;
+    background: var(--warna-kartu);
+    color: var(--warna-teks-sekunder);
+    border: 1px solid var(--warna-garis);
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: var(--bayangan-sm);
+}
+
+button.btn-back:hover {
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    border-color: var(--warna-info-garis);
+    transform: translateX(-2px);
+}
+
+.breadcrumb-mini {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12.25px;
+    color: var(--warna-teks-muted);
+}
+
+.breadcrumb-mini a {
+    color: var(--warna-teks-sekunder);
+    text-decoration: none;
+    font-weight: 500;
+}
+
+.breadcrumb-mini a:hover {
+    color: var(--warna-utama);
+    text-decoration: underline;
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 
