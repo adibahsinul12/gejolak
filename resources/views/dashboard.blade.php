@@ -66,7 +66,7 @@
     <div class="card">
         <div class="page-head">
             <div>
-                <span class="eyebrow">Deteksi Gejolak</span>
+                <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Deteksi Gejolak Aktif</span>
                 <h3>Gejolak Terbaru (Maks. 10 Peringatan)</h3>
             </div>
             <a href="{{ route('peringatan.index') }}" class="btn secondary">Lihat Semua Peringatan</a>

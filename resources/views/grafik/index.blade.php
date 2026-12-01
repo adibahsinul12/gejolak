@@ -4,7 +4,10 @@
 
 @section('content')
 <div class="page-head">
-    <h2>Grafik Harga ({{ ucfirst($jenis) }})</h2>
+    <div>
+        <span class="eyebrow">Analisis Deret Waktu</span>
+        <h2>Grafik Harga ({{ ucfirst($jenis) }})</h2>
+    </div>
 </div>
 
 <div class="tabs">
@@ -120,20 +123,16 @@
             <canvas id="grafik"></canvas>
         </div>
 
-        <p>
+        <div class="legend-strip">
             @if($ambang !== null)
-                Ambang gejolak aktif: <strong>{{ number_format($ambang, 1, ',', '.') }}%</strong> perubahan dibanding periode sebelumnya
-                @if($skala === 'harian')
-                    (aturan jeda maksimal <strong>{{ $jedaMaks }} hari</strong> — lonjakan lintas jeda lebih panjang tidak ditandai).
-                @else
-                    .
-                @endif
+                <span>Ambang gejolak aktif: <strong>{{ number_format($ambang, 1, ',', '.') }}%</strong>@if($skala === 'harian') (maks. jeda <strong>{{ $jedaMaks }} hari</strong>)@endif</span>
             @else
-                Ambang gejolak untuk komoditas ini sedang <strong>nonaktif</strong>.
+                <span>Ambang gejolak komoditas ini <strong>nonaktif</strong>.</span>
             @endif
-            Titik <span class="tanda-naik">merah</span> = kenaikan, titik <span class="tanda-turun">oranye</span> = penurunan di atas ambang.
-            Periode bergejolak: <strong>{{ $jumlahTanda }}</strong> dari {{ count($baris) }}.
-        </p>
+            <span><span class="legend-dot" style="background:#b42318"></span><span class="tanda-naik">Kenaikan</span> &ge; ambang</span>
+            <span><span class="legend-dot" style="background:#b54708"></span><span class="tanda-turun">Penurunan</span> &ge; ambang</span>
+            <span>Periode bergejolak: <strong>{{ $jumlahTanda }}</strong> dari {{ count($baris) }}</span>
+        </div>
 
         @if(!empty($acuanPerwali))
             <p class="hint">
@@ -178,18 +177,28 @@
             const labels = @json($labels);
             const nilai  = @json($nilai);
             const tanda  = @json($tanda);
-            const warna  = tanda.map(t => t === 'naik' ? '#dc2626' : (t === 'turun' ? '#ea580c' : '#1e3a5f'));
+            const warna  = tanda.map(t => t === 'naik' ? '#b42318' : (t === 'turun' ? '#b54708' : '#2558c8'));
             const acuanPerwali = @json($acuanPerwali ?? null);
+
+            const canvas = document.getElementById('grafik');
+            const ctx = canvas.getContext('2d');
+            const grad = ctx.createLinearGradient(0, 0, 0, 360);
+            grad.addColorStop(0, 'rgba(37, 88, 200, 0.14)');
+            grad.addColorStop(1, 'rgba(37, 88, 200, 0.0)');
 
             const datasets = [{
                 label: @json(($komoditas?->nama ?? 'Harga') . ' (Rp)'),
                 data: nilai,
-                borderColor: '#1e3a5f',
-                backgroundColor: '#1e3a5f',
+                borderColor: '#2558c8',
+                backgroundColor: grad,
+                fill: true,
+                borderWidth: 2.2,
                 pointBackgroundColor: warna,
-                pointBorderColor: warna,
-                pointRadius: tanda.map(t => t ? 6 : 3),
-                tension: 0.2
+                pointBorderColor: '#fdfdfe',
+                pointBorderWidth: tanda.map(t => t ? 2 : 1.5),
+                pointRadius: tanda.map(t => t ? 6.5 : 3.2),
+                pointHoverRadius: 7,
+                tension: 0.25
             }];
 
             if (acuanPerwali !== null) {
@@ -198,19 +207,40 @@
                     data: labels.map(() => acuanPerwali),
                     borderColor: '#7c3aed',
                     borderDash: [6, 6],
+                    borderWidth: 1.8,
                     pointRadius: 0,
                     fill: false,
                     tension: 0
                 });
             }
 
-            new Chart(document.getElementById('grafik'), {
+            new Chart(ctx, {
                 type: 'line',
                 data: { labels: labels, datasets: datasets },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
-                    scales: { y: { beginAtZero: false } }
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        tooltip: {
+                            backgroundColor: '#1f2937',
+                            titleColor: '#f8fafc',
+                            bodyColor: '#f8fafc',
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (c) => c.dataset.label + ': Rp' + Number(c.parsed.y).toLocaleString('id-ID')
+                            }
+                        }
+                    },
+                    scales: {
+                        x: { grid: { display: false } },
+                        y: {
+                            beginAtZero: false,
+                            grid: { color: '#e5e7eb' },
+                            ticks: { callback: (v) => 'Rp' + Number(v).toLocaleString('id-ID') }
+                        }
+                    }
                 }
             });
         </script>

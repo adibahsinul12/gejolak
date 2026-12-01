@@ -1,28 +1,62 @@
 /* ==========================================================================
-   HARPA — Sistem Desain Clean Light (60-30-10) & Responsif Multi-Perangkat
-   Tanpa CDN / framework luar. Hanya animasi transform & opacity (<= 200ms).
+   HARPA — Clean Light Design System (Master Architecture Guide)
+   - Font: Poppins lokal (/fonts/poppins-*.woff2), tanpa CDN
+   - Warna: 60-30-10 (#FAFAFB / #1F2937 / #2558C8), tanpa #000000 & #FFFFFF murni
+   - Kedalaman: Micro-pattern dot 3.5%, Soft Ambient Gradient, Hairline 1px, Watermark
+   - Motion: Hardware-accelerated (HANYA transform & opacity, <= 200ms cubic-bezier)
+   - Responsif: PC (>1024px), Tablet (641-1024px), HP (<=640px)
    ========================================================================== */
 
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins-400.woff2') format('woff2');
+    font-weight: 400;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins-500.woff2') format('woff2');
+    font-weight: 500;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins-600.woff2') format('woff2');
+    font-weight: 600;
+    font-style: normal;
+    font-display: swap;
+}
+@font-face {
+    font-family: 'Poppins';
+    src: url('/fonts/poppins-700.woff2') format('woff2');
+    font-weight: 700;
+    font-style: normal;
+    font-display: swap;
+}
+
 :root {
-    /* 60% Dominan: latar off-white kebiruan & permukaan kartu bersih */
-    --warna-latar: #f6f7f9;
-    --warna-kartu: #ffffff;
-    --warna-permukaan: #f9fafb;
+    /* 60% Dominan: Off-white & tinted surface (hindari #FFFFFF murni) */
+    --warna-latar: #fafafb;
+    --warna-kartu: #fdfdfe;
+    --warna-permukaan: #f3f5f8;
+    --warna-teks-terang: #f8fafc;
 
-    /* 30% Struktur: teks slate gelap (tanpa hitam murni) & garis halus 1px */
+    /* 30% Struktur: Tinted slate dark (hindari #000000 murni) & hairline 1px */
     --warna-teks: #1f2937;
-    --warna-teks-sekunder: #4b5563;
-    --warna-teks-muted: #6b7280;
+    --warna-teks-sekunder: #475569;
+    --warna-teks-muted: #64748b;
     --warna-garis: #e5e7eb;
-    --warna-garis-kuat: #d1d5db;
+    --warna-garis-kuat: #cbd5e1;
 
-    /* 10% Aksen: biru profesional yang diredupkan */
-    --warna-utama: #255391;
-    --warna-utama-gelap: #1b3f70;
-    --warna-utama-lembut: #eff4fb;
-    --warna-ring: rgba(37, 83, 145, 0.22);
+    /* 10% Aksen: Royal Blue diredupkan (elegan, tidak neon) */
+    --warna-utama: #2558c8;
+    --warna-utama-gelap: #1d46a3;
+    --warna-utama-lembut: #eef3fc;
+    --warna-ring: rgba(37, 88, 200, 0.22);
 
-    /* Semantik muted (elegan, tidak menyilaukan) */
+    /* Semantic Colors Muted / Pastel */
     --warna-sukses: #ecfdf3;
     --warna-sukses-teks: #067647;
     --warna-sukses-garis: #abefc6;
@@ -39,13 +73,14 @@
     --warna-info-teks: #1d4ed8;
     --warna-info-garis: #bfdbfe;
 
-    /* Bentuk, bayangan & kurva gerak */
-    --radius-sm: 6px;
-    --radius: 10px;
-    --radius-lg: 14px;
-    --bayangan-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
-    --bayangan-md: 0 8px 24px -6px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.04);
-    --transisi: 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    /* Radius, Elevasi & Motion */
+    --radius-sm: 7px;
+    --radius: 12px;
+    --radius-lg: 16px;
+    --bayangan-sm: 0 1px 2px rgba(15, 23, 42, 0.045);
+    --bayangan-md: 0 10px 28px -8px rgba(15, 23, 42, 0.11), 0 2px 6px rgba(15, 23, 42, 0.04);
+    --kurva: cubic-bezier(0.4, 0, 0.2, 1);
+    --durasi: 180ms;
 }
 
 *, *::before, *::after {
@@ -58,16 +93,52 @@ html {
 
 body {
     margin: 0;
-    font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
-    font-size: 14.5px;
+    position: relative;
+    font-family: 'Poppins', 'Segoe UI', system-ui, -apple-system, sans-serif;
+    font-size: 14px;
+    font-weight: 400;
+    letter-spacing: normal;
     line-height: 1.6;
     color: var(--warna-teks);
     background-color: var(--warna-latar);
-    /* Pola titik halus 3% agar latar tidak terasa kosong/flat */
+    /* Micro-pattern dot 3.5% */
     background-image: radial-gradient(rgba(31, 41, 55, 0.045) 1px, transparent 1px);
     background-size: 22px 22px;
     min-height: 100vh;
+    overflow-x: hidden;
 }
+
+/* Soft Ambient Gradient di latar belakang (menghindari tampilan sepi) */
+body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -2;
+    pointer-events: none;
+    background:
+        radial-gradient(600px circle at 12% -5%, rgba(37, 88, 200, 0.065), transparent 65%),
+        radial-gradient(540px circle at 90% 8%, rgba(15, 118, 110, 0.05), transparent 60%);
+}
+
+/* Watermark Typography tembus pandang */
+.watermark-bg {
+    position: fixed;
+    right: -18px;
+    bottom: -24px;
+    z-index: -1;
+    pointer-events: none;
+    user-select: none;
+    font-size: clamp(5rem, 15vw, 11rem);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1;
+    color: var(--warna-teks);
+    opacity: 0.025;
+}
+
+/* ==========================================================================
+   Tipografi: Headings (-0.02em), Body (1.6), Eyebrow (0.75rem, 0.1em)
+   ========================================================================== */
 
 h1, h2, h3, h4 {
     color: var(--warna-teks);
@@ -77,12 +148,14 @@ h1, h2, h3, h4 {
     margin-top: 0;
 }
 
-h2 { font-size: 1.375rem; margin-bottom: 6px; }
+h2 { font-size: 1.4rem; margin-bottom: 4px; }
 h3 { font-size: 1.05rem; margin-bottom: 12px; }
 
 .eyebrow {
-    display: inline-block;
-    font-size: 0.72rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
     font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.1em;
@@ -90,25 +163,44 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     margin-bottom: 4px;
 }
 
+/* Indikator status pulse untuk fitur deteksi / ML (Section 8) */
+.pulse-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 999px;
+    background: var(--warna-sukses-teks);
+    display: inline-block;
+    position: relative;
+}
+
+.pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: -3px;
+    border-radius: 999px;
+    border: 1.5px solid var(--warna-sukses-teks);
+    animation: pulseRing 2.2s ease-out infinite;
+}
+
 /* ==========================================================================
-   Navigasi Atas (Sticky Clean Light + Dropdown + Mobile Drawer)
+   Navigasi Atas (Sticky Clean Light + 4 Grup Dropdown + Mobile Drawer)
    ========================================================================== */
 
 .topbar {
     position: sticky;
     top: 0;
     z-index: 50;
-    background: rgba(255, 255, 255, 0.94);
-    backdrop-filter: blur(10px);
-    -webkit-backdrop-filter: blur(10px);
+    background: rgba(253, 253, 254, 0.92);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border-bottom: 1px solid var(--warna-garis);
 }
 
 .topbar-inner {
-    max-width: 1200px;
+    max-width: 1220px;
     margin: 0 auto;
     padding: 0 20px;
-    min-height: 62px;
+    min-height: 64px;
     display: flex;
     align-items: center;
     gap: 20px;
@@ -121,18 +213,23 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     text-decoration: none;
     color: var(--warna-teks);
     flex-shrink: 0;
+    transition: transform var(--durasi) var(--kurva), opacity var(--durasi) var(--kurva);
+}
+
+.brand:hover {
+    opacity: 0.9;
 }
 
 .brand-mark {
-    width: 34px;
-    height: 34px;
-    border-radius: 9px;
-    background: var(--warna-utama);
-    color: #ffffff;
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    color: var(--warna-teks-terang);
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    box-shadow: 0 2px 6px rgba(37, 83, 145, 0.25);
+    box-shadow: 0 3px 10px rgba(37, 88, 200, 0.24);
 }
 
 .brand-text {
@@ -143,6 +240,7 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 
 .brand-text strong {
     font-size: 15.5px;
+    font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--warna-teks);
 }
@@ -156,17 +254,13 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 .nav-toggle {
     display: none;
     margin-left: auto;
-    background: transparent;
+    background: var(--warna-kartu);
     color: var(--warna-teks);
     border: 1px solid var(--warna-garis);
     border-radius: var(--radius-sm);
-    padding: 7px 9px;
+    padding: 8px 10px;
     line-height: 0;
     cursor: pointer;
-}
-
-.nav-toggle:hover {
-    background: var(--warna-permukaan);
 }
 
 .nav-panel {
@@ -197,7 +291,7 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     border: 0;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--transisi), color var(--transisi);
+    transition: transform var(--durasi) var(--kurva), opacity var(--durasi) var(--kurva);
 }
 
 .nav-link:hover,
@@ -219,26 +313,27 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 }
 
 .nav-group .chevron {
-    transition: transform var(--transisi);
+    transition: transform var(--durasi) var(--kurva);
 }
 
 .nav-group.is-open .chevron {
     transform: rotate(180deg);
 }
 
+/* Tingkat 2: Slide Up and Fade In untuk dropdown */
 .nav-dropdown {
     display: none;
     position: absolute;
     top: calc(100% + 8px);
     left: 0;
-    min-width: 224px;
+    min-width: 232px;
     background: var(--warna-kartu);
     border: 1px solid var(--warna-garis);
     border-radius: var(--radius);
     box-shadow: var(--bayangan-md);
     padding: 6px;
     z-index: 60;
-    animation: fadeSlideUp 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    animation: slideFadeIn 200ms var(--kurva);
 }
 
 .nav-group.is-open > .nav-dropdown {
@@ -249,12 +344,12 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 
 .nav-dropdown a {
     display: block;
-    padding: 8px 11px;
+    padding: 8px 12px;
     border-radius: var(--radius-sm);
-    font-size: 13.5px;
+    font-size: 13px;
+    font-weight: 500;
     color: var(--warna-teks-sekunder);
     text-decoration: none;
-    transition: background-color var(--transisi), color var(--transisi);
 }
 
 .nav-dropdown a:hover {
@@ -283,12 +378,12 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 .mode-form select {
     width: auto;
     margin: 0;
-    padding: 6px 28px 6px 10px;
-    font-size: 13px;
-    font-weight: 500;
+    padding: 6px 26px 6px 12px;
+    font-size: 12.5px;
+    font-weight: 600;
     color: var(--warna-utama);
     background-color: var(--warna-utama-lembut);
-    border: 1px solid #cddcf0;
+    border: 1px solid #c7d7f4;
     border-radius: 999px;
     cursor: pointer;
 }
@@ -302,14 +397,14 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     font-weight: 600;
     color: var(--warna-utama);
     background: var(--warna-utama-lembut);
-    border: 1px solid #cddcf0;
+    border: 1px solid #c7d7f4;
 }
 
 .user-pill {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 3px 10px 3px 4px;
+    padding: 3px 11px 3px 4px;
     border-radius: 999px;
     border: 1px solid var(--warna-garis);
     background: var(--warna-permukaan);
@@ -320,8 +415,8 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
     height: 26px;
     border-radius: 999px;
     background: var(--warna-utama);
-    color: #ffffff;
-    font-size: 12px;
+    color: var(--warna-teks-terang);
+    font-size: 11.5px;
     font-weight: 600;
     display: inline-flex;
     align-items: center;
@@ -346,11 +441,11 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 }
 
 .btn-logout {
-    background: transparent;
+    background: var(--warna-kartu);
     color: var(--warna-teks-sekunder);
     border: 1px solid var(--warna-garis-kuat);
     padding: 6px 12px;
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 500;
     border-radius: var(--radius-sm);
 }
@@ -362,12 +457,12 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 }
 
 /* ==========================================================================
-   Kontainer Utama & Kartu
+   Kontainer Utama & Kartu (Structural Hairlines 1px)
    ========================================================================== */
 
 .container {
-    max-width: 1200px;
-    margin: 24px auto 40px;
+    max-width: 1220px;
+    margin: 26px auto 48px;
     padding: 0 20px;
 }
 
@@ -382,9 +477,9 @@ h3 { font-size: 1.05rem; margin-bottom: 12px; }
 .page-head {
     display: flex;
     justify-content: space-between;
-    align-items: center;
+    align-items: flex-end;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 14px;
     margin-bottom: 18px;
 }
 
@@ -422,7 +517,7 @@ th, td {
     border-bottom: 1px solid var(--warna-garis);
     text-align: left;
     vertical-align: top;
-    font-size: 13.75px;
+    font-size: 13.5px;
 }
 
 tbody tr:last-child td {
@@ -432,29 +527,35 @@ tbody tr:last-child td {
 th {
     background: var(--warna-permukaan);
     color: var(--warna-teks-sekunder);
-    font-size: 12px;
+    font-size: 11.5px;
     font-weight: 600;
     text-transform: uppercase;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.06em;
     white-space: nowrap;
 }
 
 tbody tr:nth-child(even) {
-    background: #fcfcfd;
+    background: #fafbfd;
 }
 
 tbody tr:hover {
-    background: #f5f8fc;
+    background: #f2f6fc;
+}
+
+/* Staggered row reveal (Tingkat 3, maks 50ms/baris, dibatasi 10 baris awal) */
+.stagger-item {
+    animation: slideFadeIn 200ms var(--kurva) both;
+    animation-delay: calc(var(--stagger-i, 0) * 50ms);
 }
 
 /* ==========================================================================
-   Form, Input & Tombol (Snappy Micro-Interactions <= 180ms)
+   Form, Input & Tombol (Tingkat 1: Snappy Micro-Interactions <= 200ms)
    ========================================================================== */
 
 label {
     display: inline-block;
     font-weight: 600;
-    font-size: 13.5px;
+    font-size: 13px;
     color: var(--warna-teks);
     margin-bottom: 4px;
 }
@@ -468,10 +569,9 @@ textarea {
     border: 1px solid var(--warna-garis-kuat);
     border-radius: var(--radius-sm);
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13.5px;
     color: var(--warna-teks);
     background: var(--warna-kartu);
-    transition: border-color var(--transisi), box-shadow var(--transisi);
 }
 
 input:focus,
@@ -494,9 +594,9 @@ textarea {
 button,
 .btn {
     background: var(--warna-utama);
-    color: #ffffff;
+    color: var(--warna-teks-terang);
     border: 1px solid transparent;
-    padding: 8px 15px;
+    padding: 8px 16px;
     border-radius: var(--radius-sm);
     cursor: pointer;
     text-decoration: none;
@@ -509,23 +609,24 @@ button,
     font-weight: 500;
     line-height: 1.3;
     white-space: nowrap;
-    transition: transform var(--transisi), background-color var(--transisi), border-color var(--transisi), color var(--transisi);
+    /* Hardware-accelerated micro-interaction */
+    transition: transform var(--durasi) var(--kurva), opacity var(--durasi) var(--kurva);
 }
 
 button:hover,
 .btn:hover {
     background: var(--warna-utama-gelap);
-    transform: translateY(-1px);
+    transform: translateY(-2px);
 }
 
 button:active,
 .btn:active {
-    transform: scale(0.98) translateY(0);
+    transform: scale(0.95) translateY(0);
 }
 
 button:disabled,
 .btn.disabled {
-    opacity: 0.5;
+    opacity: 0.48;
     pointer-events: none;
     transform: none;
 }
@@ -540,7 +641,7 @@ button.secondary,
 button.secondary:hover,
 .btn.secondary:hover {
     background: var(--warna-permukaan);
-    border-color: #9ca3af;
+    border-color: #94a3b8;
     color: var(--warna-teks);
 }
 
@@ -556,16 +657,16 @@ button.secondary:hover,
 }
 
 /* ==========================================================================
-   Pesan / Alert, Hint & Keadaan Kosong
+   Alert Semantik, Hint & Keadaan Kosong
    ========================================================================== */
 
 .alert {
     padding: 12px 16px;
     border-radius: var(--radius-sm);
     margin-bottom: 16px;
-    font-size: 13.75px;
+    font-size: 13.5px;
     border: 1px solid transparent;
-    animation: fadeSlideUp 180ms cubic-bezier(0.4, 0, 0.2, 1);
+    animation: slideFadeIn 200ms var(--kurva);
 }
 
 .alert.ok {
@@ -588,13 +689,13 @@ button.secondary:hover,
 
 .hint {
     color: var(--warna-teks-muted);
-    font-size: 13px;
+    font-size: 12.75px;
     margin: 4px 0 12px;
 }
 
 .empty-state {
     text-align: center;
-    padding: 36px 20px;
+    padding: 40px 20px;
     color: var(--warna-teks-muted);
 }
 
@@ -650,34 +751,36 @@ button.secondary:hover,
     color: var(--warna-teks-sekunder);
     background: transparent;
     border: 1px solid transparent;
-    font-size: 13.5px;
+    font-size: 13px;
     font-weight: 500;
     white-space: nowrap;
-    transition: background-color var(--transisi), color var(--transisi);
+    transition: transform var(--durasi) var(--kurva), opacity var(--durasi) var(--kurva);
 }
 
 .tab:hover {
     background: var(--warna-kartu);
     border-color: var(--warna-garis);
     color: var(--warna-teks);
+    transform: translateY(-1px);
 }
 
 .tab.aktif {
     background: var(--warna-utama);
-    color: #ffffff;
+    color: var(--warna-teks-terang);
     font-weight: 600;
 }
 
 /* ==========================================================================
-   Badge Semantik & Penanda Gejolak
+   Badge Semantik & Penanda Gejolak (Anomaly Detection Visuals)
    ========================================================================== */
 
 .badge {
     display: inline-flex;
     align-items: center;
-    padding: 3px 9px;
+    gap: 5px;
+    padding: 3px 10px;
     border-radius: 999px;
-    font-size: 12px;
+    font-size: 11.75px;
     font-weight: 600;
     border: 1px solid transparent;
     white-space: nowrap;
@@ -690,7 +793,7 @@ button.secondary:hover,
 }
 
 .badge.nonaktif {
-    background: #f3f4f6;
+    background: #f1f5f9;
     color: var(--warna-teks-sekunder);
     border-color: var(--warna-garis);
 }
@@ -731,7 +834,7 @@ button.secondary:hover,
 }
 
 /* ==========================================================================
-   Dashboard KPI Cards (Staggered Entrance)
+   Dashboard KPI Cards (Tingkat 3 Stagger 50ms)
    ========================================================================== */
 
 .stat-grid {
@@ -747,8 +850,8 @@ button.secondary:hover,
     align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    transition: transform var(--transisi), border-color var(--transisi);
-    animation: fadeSlideUp 220ms cubic-bezier(0.4, 0, 0.2, 1) both;
+    transition: transform var(--durasi) var(--kurva), opacity var(--durasi) var(--kurva);
+    animation: slideFadeIn 220ms var(--kurva) both;
 }
 
 .stat-card:nth-child(2) { animation-delay: 50ms; }
@@ -757,13 +860,12 @@ button.secondary:hover,
 
 .stat-card:hover {
     transform: translateY(-2px);
-    border-color: #cbd5e1;
 }
 
 .stat-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 9px;
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
     background: var(--warna-utama-lembut);
     color: var(--warna-utama);
     display: inline-flex;
@@ -773,14 +875,14 @@ button.secondary:hover,
 }
 
 .stat-label {
-    font-size: 12.5px;
+    font-size: 12.25px;
     font-weight: 500;
     color: var(--warna-teks-muted);
     margin-bottom: 6px;
 }
 
 .stat-value {
-    font-size: 1.65rem;
+    font-size: 1.6rem;
     font-weight: 700;
     letter-spacing: -0.02em;
     color: var(--warna-teks);
@@ -789,19 +891,42 @@ button.secondary:hover,
 }
 
 .stat-value-sm {
-    font-size: 1rem;
+    font-size: 0.98rem;
     font-weight: 600;
     line-height: 1.4;
 }
 
 /* ==========================================================================
-   Grafik, Checkbox, Paginasi, Alasan & Stok
+   Grafik Anomali, Legend Strip, Checkbox, Paginasi, Alasan & Stok
    ========================================================================== */
 
 .chart-box {
     position: relative;
     height: 400px;
+    margin-bottom: 14px;
+}
+
+.legend-strip {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 18px;
+    padding: 12px 16px;
     margin-bottom: 16px;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    border-radius: var(--radius);
+    font-size: 13px;
+    color: var(--warna-teks-sekunder);
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 999px;
+    display: inline-block;
+    margin-right: 5px;
+    vertical-align: middle;
 }
 
 .checkline {
@@ -825,7 +950,7 @@ button.secondary:hover,
 .peringatan-list {
     margin: 0;
     padding-left: 18px;
-    font-size: 13px;
+    font-size: 12.75px;
     color: var(--warna-teks-sekunder);
 }
 
@@ -844,7 +969,7 @@ button.secondary:hover,
     border-left: 3px solid var(--warna-utama);
     padding: 8px 10px;
     margin-bottom: 8px;
-    font-size: 13px;
+    font-size: 12.75px;
     border-radius: var(--radius-sm);
 }
 
@@ -855,7 +980,7 @@ button.secondary:hover,
 .alasan-details summary {
     list-style: none;
     padding: 5px 10px;
-    font-size: 12.5px;
+    font-size: 12px;
     display: inline-flex;
 }
 
@@ -885,7 +1010,7 @@ button.secondary:hover,
 }
 
 /* ==========================================================================
-   Halaman Login (Clean Ambient Light)
+   Halaman Login (Soft Ambient Light + Watermark)
    ========================================================================== */
 
 .login-page {
@@ -894,20 +1019,15 @@ button.secondary:hover,
     align-items: center;
     min-height: 100vh;
     padding: 20px;
-    background-image:
-        radial-gradient(circle at 18% 12%, rgba(37, 83, 145, 0.08), transparent 42%),
-        radial-gradient(circle at 82% 88%, rgba(15, 118, 110, 0.06), transparent 40%),
-        radial-gradient(rgba(31, 41, 55, 0.045) 1px, transparent 1px);
-    background-size: 100% 100%, 100% 100%, 22px 22px;
 }
 
 .login {
     width: 100%;
-    max-width: 400px;
-    padding: 32px 28px;
+    max-width: 410px;
+    padding: 34px 30px;
     border-radius: var(--radius-lg);
     box-shadow: var(--bayangan-md);
-    animation: fadeSlideUp 220ms cubic-bezier(0.4, 0, 0.2, 1);
+    animation: slideFadeIn 220ms var(--kurva);
 }
 
 .login-head {
@@ -916,21 +1036,22 @@ button.secondary:hover,
 }
 
 .login-head .brand-mark {
-    width: 44px;
-    height: 44px;
+    width: 46px;
+    height: 46px;
     border-radius: 12px;
     margin: 0 auto 12px;
 }
 
 .login h1 {
-    font-size: 1.5rem;
+    font-size: 1.55rem;
+    font-weight: 700;
     margin: 0 0 4px;
     color: var(--warna-teks);
 }
 
 .login p {
     margin: 0;
-    color: var(--warna-teks-muted);
+    color: var(--warna-teks-sekunder);
     font-size: 13.5px;
 }
 
@@ -943,23 +1064,35 @@ button.secondary:hover,
 
 .login button[type="submit"] {
     width: 100%;
-    padding: 10px 16px;
-    margin-top: 4px;
-    font-size: 14.5px;
+    padding: 11px 16px;
+    margin-top: 6px;
+    font-size: 14px;
+    font-weight: 600;
 }
 
 /* ==========================================================================
-   Animasi (Hanya transform & opacity) + Reduced Motion
+   Keyframes (HANYA transform & opacity) + Reduced Motion
    ========================================================================== */
 
-@keyframes fadeSlideUp {
+@keyframes slideFadeIn {
     from {
         opacity: 0;
-        transform: translateY(8px);
+        transform: translateY(14px);
     }
     to {
         opacity: 1;
         transform: translateY(0);
+    }
+}
+
+@keyframes pulseRing {
+    0% {
+        transform: scale(0.9);
+        opacity: 0.7;
+    }
+    70%, 100% {
+        transform: scale(1.9);
+        opacity: 0;
     }
 }
 
@@ -972,7 +1105,7 @@ button.secondary:hover,
 }
 
 /* ==========================================================================
-   Responsif: Tablet (<= 1024px & <= 960px) & HP (<= 640px)
+   Responsif: Laptop Kecil / Tablet (<= 1024px & <= 960px) & HP (<= 640px)
    ========================================================================== */
 
 @media (max-width: 1024px) {
@@ -1006,7 +1139,7 @@ button.secondary:hover,
         gap: 12px;
         padding: 12px 0 8px;
         border-top: 1px solid var(--warna-garis);
-        animation: fadeSlideUp 180ms cubic-bezier(0.4, 0, 0.2, 1);
+        animation: slideFadeIn 180ms var(--kurva);
     }
 
     .nav-panel.is-open {
@@ -1057,7 +1190,7 @@ button.secondary:hover,
 
 @media (max-width: 640px) {
     .container {
-        margin: 16px auto 28px;
+        margin: 16px auto 32px;
         padding: 0 12px;
     }
 
@@ -1109,7 +1242,7 @@ button.secondary:hover,
 
     th, td {
         padding: 9px 10px;
-        font-size: 13px;
+        font-size: 12.75px;
     }
 
     .chart-box {
@@ -1125,6 +1258,10 @@ button.secondary:hover,
         align-items: stretch;
         text-align: center;
     }
+
+    .watermark-bg {
+        display: none;
+    }
 }
 
 /* ==========================================================================
@@ -1134,12 +1271,14 @@ button.secondary:hover,
 @media print {
     .topbar,
     .no-print,
-    .tabs {
+    .tabs,
+    .watermark-bg,
+    body::before {
         display: none !important;
     }
 
     body {
-        background: #ffffff;
+        background: #fdfdfe;
         background-image: none;
     }
 

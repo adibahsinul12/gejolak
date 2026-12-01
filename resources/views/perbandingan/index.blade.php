@@ -4,7 +4,10 @@
 
 @section('content')
 <div class="page-head">
-    <h2>Perbandingan Metode Deteksi ({{ ucfirst($jenis) }})</h2>
+    <div>
+        <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Evaluasi Multi-Metode &amp; ML</span>
+        <h2>Perbandingan Metode Deteksi ({{ ucfirst($jenis) }})</h2>
+    </div>
 </div>
 
 <p class="hint">

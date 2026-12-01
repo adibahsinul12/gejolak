@@ -33,5 +33,6 @@
 
         <button type="submit">Masuk ke HARPA</button>
     </form>
+    <div class="watermark-bg" aria-hidden="true">HARPA</div>
 </body>
 </html>

@@ -4,7 +4,10 @@
 
 @section('content')
 <div class="page-head">
-    <h2>Peringatan Gejolak Harga ({{ ucfirst($jenis) }})</h2>
+    <div>
+        <span class="eyebrow"><span class="pulse-dot" aria-hidden="true"></span> Anomali &amp; Gejolak</span>
+        <h2>Peringatan Gejolak Harga ({{ ucfirst($jenis) }})</h2>
+    </div>
 </div>
 
 @if(!empty($tanpaPasar))

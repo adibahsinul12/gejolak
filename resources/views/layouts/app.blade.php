@@ -138,15 +138,24 @@
     @yield('content')
 </main>
 
+<div class="watermark-bg" aria-hidden="true">HARPA</div>
+
 <script>
 (function () {
-    // 1. Bungkus otomatis setiap tabel agar bisa digeser mulus di HP & tablet
+    // 1. Bungkus otomatis setiap tabel agar bisa digeser mulus di HP & tablet + stagger 50ms untuk 10 baris awal
     document.querySelectorAll('main table').forEach(function (tbl) {
-        if (!tbl.parentElement || tbl.parentElement.classList.contains('table-wrap')) return;
-        var wrap = document.createElement('div');
-        wrap.className = 'table-wrap';
-        tbl.parentNode.insertBefore(wrap, tbl);
-        wrap.appendChild(tbl);
+        if (!tbl.parentElement || !tbl.parentElement.classList.contains('table-wrap')) {
+            var wrap = document.createElement('div');
+            wrap.className = 'table-wrap';
+            tbl.parentNode.insertBefore(wrap, tbl);
+            wrap.appendChild(tbl);
+        }
+        tbl.querySelectorAll('tbody tr').forEach(function (tr, idx) {
+            if (idx < 10) {
+                tr.style.setProperty('--stagger-i', idx);
+                tr.classList.add('stagger-item');
+            }
+        });
     });
 
     // 2. Menu hamburger untuk HP & tablet
