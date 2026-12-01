@@ -65,6 +65,51 @@
 
     @include('partials.bmkg-weather-card', ['cuaca' => $cuaca ?? null])
 
+    @if(!empty($statusPasar))
+        <section class="card" style="margin-bottom: 20px;" aria-label="Status Setoran Data Pasar">
+            <div class="page-head">
+                <div>
+                    <span class="eyebrow">Tracking Pemantauan Pasar</span>
+                    <h3>Status Setoran Data Pasar ({{ ucfirst($jenis) }})</h3>
+                </div>
+                <a href="{{ route('arsip.index') }}" class="btn secondary">Buka Arsip Data</a>
+            </div>
+
+            <div class="market-track-grid">
+                @foreach($statusPasar as $sp)
+                    <div class="market-track-item">
+                        <div class="market-track-top">
+                            <strong>{{ $sp['nama'] }}</strong>
+                            @if(!$sp['tanggal_terakhir'])
+                                <span class="badge nonaktif">Belum Ada Data</span>
+                            @elseif($sp['sudah_hari_ini'])
+                                <span class="badge aktif">Update Hari Ini</span>
+                            @else
+                                <span class="badge sedang">Belum Setor Hari Ini</span>
+                            @endif
+                        </div>
+
+                        <div class="market-track-meta">
+                            @if($sp['tanggal_terakhir'])
+                                <span>Setoran terakhir: <strong>{{ $sp['tanggal_terakhir'] }}</strong></span>
+                                <span>Kelengkapan hari terakhir: <strong>{{ $sp['komoditas_terakhir'] }}/{{ $sp['total_komoditas'] }} komoditas</strong> &middot; Total {{ number_format($sp['total_baris'], 0, ',', '.') }} baris</span>
+                            @else
+                                <span>Belum ada data harga tersimpan untuk pasar ini.</span>
+                            @endif
+                        </div>
+
+                        <div class="market-track-actions">
+                            <a href="{{ route('arsip.index', ['market_id' => $sp['id']]) }}" class="btn secondary">Lihat Arsip</a>
+                            @if(in_array(auth()->user()->role, ['admin', 'enumerator']))
+                                <a href="{{ route('harga-manual.create') }}" class="btn">Input Harga</a>
+                            @endif
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
     <div class="card">
         <div class="page-head">
             <div>

@@ -165,6 +165,7 @@ class DashboardTest extends TestCase
             ->get(route('dashboard'))
             ->assertOk()
             ->assertDontSee('Impor Data Excel')
+            ->assertSee('Status Setoran Data Pasar')
             ->assertSee('Grafik Harga');
     }
 }

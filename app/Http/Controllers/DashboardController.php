@@ -2,7 +2,9 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Commodity;
 use App\Models\Import;
+use App\Models\Market;
 use App\Models\Price;
 use App\Models\PriceAlert;
 use App\Services\BmkgWeatherService;
@@ -27,6 +29,7 @@ class DashboardController extends Controller
                 'jumlahKomoditas' => 0,
                 'jumlahImpor'     => 0,
                 'gejolakTerbaru'  => [],
+                'statusPasar'     => [],
                 'cuaca'           => $cuaca,
             ]);
         }
@@ -91,6 +94,8 @@ class DashboardController extends Controller
             ];
         })->all();
 
+        $statusPasar = $this->bangunStatusPasar($jenis, $marketFilterId);
+
         return view('dashboard', [
             'tanpaPasar'      => false,
             'jenis'           => $jenis,
@@ -99,8 +104,64 @@ class DashboardController extends Controller
             'jumlahKomoditas' => $jumlahKomoditas,
             'jumlahImpor'     => $jumlahImpor,
             'gejolakTerbaru'  => $gejolakTerbaru,
+            'statusPasar'     => $statusPasar,
             'cuaca'           => $cuaca,
         ]);
+    }
+
+    /**
+     * Tracking status kelengkapan setoran data per pasar untuk mode aktif.
+     */
+    private function bangunStatusPasar(string $jenis, ?int $marketFilterId): array
+    {
+        $markets = Market::aktif()
+            ->where('jenis', $jenis)
+            ->when($marketFilterId, fn ($q) => $q->where('id', $marketFilterId))
+            ->orderBy('nama')
+            ->get();
+
+        if ($markets->isEmpty()) {
+            return [];
+        }
+
+        $totalKomoditasAktif = Commodity::aktif()->untukJenis($jenis)->count();
+        $hariIni = now()->format('Y-m-d');
+
+        $ringkasPasar = Price::where('jenis', $jenis)
+            ->whereIn('market_id', $markets->pluck('id'))
+            ->groupBy('market_id')
+            ->selectRaw('market_id, MAX(tanggal) as terakhir, COUNT(*) as total_baris')
+            ->get()
+            ->keyBy('market_id');
+
+        $hasil = [];
+        foreach ($markets as $m) {
+            $info = $ringkasPasar->get($m->id);
+            $tglTerakhir = $info && $info->terakhir ? substr((string) $info->terakhir, 0, 10) : null;
+
+            $komoditasTerakhir = 0;
+            $sudahHariIni = false;
+            if ($tglTerakhir) {
+                $komoditasTerakhir = Price::where('jenis', $jenis)
+                    ->where('market_id', $m->id)
+                    ->whereDate('tanggal', $tglTerakhir)
+                    ->distinct('commodity_id')
+                    ->count('commodity_id');
+                $sudahHariIni = $tglTerakhir === $hariIni;
+            }
+
+            $hasil[] = [
+                'id'                 => $m->id,
+                'nama'               => $m->nama,
+                'total_baris'        => (int) ($info->total_baris ?? 0),
+                'tanggal_terakhir'   => $tglTerakhir ? $this->formatTanggalId($tglTerakhir) : null,
+                'sudah_hari_ini'     => $sudahHariIni,
+                'komoditas_terakhir' => $komoditasTerakhir,
+                'total_komoditas'    => $totalKomoditasAktif,
+            ];
+        }
+
+        return $hasil;
     }
 
     private function formatTanggalId(string $ymd): string

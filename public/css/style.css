@@ -3176,6 +3176,60 @@ html.harpa-lite *::after {
 }
 
 /* ==========================================================================
+   Tracking Status Setoran Data Pasar (Dashboard)
+   ========================================================================== */
+
+.market-track-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 12px;
+}
+
+.market-track-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    background: var(--warna-permukaan);
+    border: 1px solid var(--warna-garis);
+}
+
+.market-track-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.market-track-top strong {
+    font-size: 14px;
+    color: var(--warna-teks);
+}
+
+.market-track-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12.25px;
+    color: var(--warna-teks-sekunder);
+}
+
+.market-track-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-top: 4px;
+}
+
+.market-track-actions .btn {
+    padding: 6px 12px;
+    font-size: 12.5px;
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 
