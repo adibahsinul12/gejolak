@@ -42,7 +42,7 @@
             <div>
                 <label for="add_parent">Atasan Langsung (Induk Bagan)</label>
                 <select id="add_parent" name="parent_id">
-                    <option value="">-- Puncak / Tanpa Atasan --</option>
+                    <option value="">-- Puncak Tertinggi (mis. Kepala Dinas) --</option>
                     @foreach($members as $opt)
                         <option value="{{ $opt->id }}" @selected(old('parent_id') == $opt->id)>{{ $opt->jabatan }}{{ $opt->nama ? ' ('.$opt->nama.')' : '' }}</option>
                     @endforeach
@@ -110,7 +110,7 @@
                                 <div>
                                     <label>Atasan Langsung</label>
                                     <select name="parent_id">
-                                        <option value="">-- Puncak / Tanpa Atasan --</option>
+                                        <option value="">-- Puncak Tertinggi (mis. Kepala Dinas) --</option>
                                         @foreach($members as $opt)
                                             @if($opt->id !== $m->id)
                                                 <option value="{{ $opt->id }}" @selected($m->parent_id === $opt->id)>{{ $opt->jabatan }}{{ $opt->nama ? ' ('.$opt->nama.')' : '' }}</option>

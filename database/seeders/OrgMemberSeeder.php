@@ -13,8 +13,16 @@ class OrgMemberSeeder extends Seeder
             return;
         }
 
-        $kabid = OrgMember::create([
+        $kadis = OrgMember::create([
             'parent_id' => null,
+            'jabatan'   => 'Kepala Dinas Pertanian, Ketahanan Pangan, dan Perikanan',
+            'nama'      => null,
+            'tugas'     => 'Memimpin pelaksanaan urusan pemerintahan bidang pertanian, ketahanan pangan, dan perikanan di Kota Singkawang.',
+            'urutan'    => 1,
+        ]);
+
+        $kabid = OrgMember::create([
+            'parent_id' => $kadis->id,
             'jabatan'   => 'Kepala Bidang Ketahanan Pangan',
             'nama'      => null,
             'tugas'     => 'Memimpin perumusan kebijakan, pemantauan stabilitas pasokan, dan pengendalian gejolak harga pangan Kota Singkawang.',
