@@ -55,7 +55,7 @@
                             <a href="{{ route('harga-manual.create') }}" class="{{ request()->routeIs('harga-manual.*') ? 'is-active' : '' }}">Input Harga Manual</a>
                         @endif
                         <a href="{{ route('import.index') }}" class="{{ request()->routeIs('import.index') ? 'is-active' : '' }}">Riwayat Impor</a>
-                        <a href="{{ route('arsip.index') }}" class="{{ request()->routeIs('arsip.*') ? 'is-active' : '' }}">Arsip Data Harga</a>
+                        <a href="{{ route('arsip.index', ['tampilan' => 'bulanan']) }}" class="{{ request()->routeIs('arsip.*') ? 'is-active' : '' }}">Arsip Data Harga</a>
                         <a href="{{ route('stok.index') }}" class="{{ request()->routeIs('stok.*') ? 'is-active' : '' }}">Stok Akhir Bulan</a>
                     </div>
                 </div>
@@ -203,7 +203,7 @@
                     <a href="{{ route('harga-manual.create') }}" class="{{ request()->routeIs('harga-manual.*') ? 'is-active' : '' }}">Input Harga Manual</a>
                 @endif
                 <a href="{{ route('import.index') }}" class="{{ request()->routeIs('import.index') ? 'is-active' : '' }}">Riwayat Impor</a>
-                <a href="{{ route('arsip.index') }}" class="{{ request()->routeIs('arsip.*') ? 'is-active' : '' }}">Arsip Data Harga</a>
+                <a href="{{ route('arsip.index', ['tampilan' => 'bulanan']) }}" class="{{ request()->routeIs('arsip.*') ? 'is-active' : '' }}">Arsip Data Harga</a>
                 <a href="{{ route('stok.index') }}" class="{{ request()->routeIs('stok.*') ? 'is-active' : '' }}">Stok Akhir Bulan</a>
 
                 <span class="drawer-section">Analisis</span>

@@ -76,4 +76,24 @@ class ArchiveTest extends TestCase
             (string) $resp->headers->get('Content-Type')
         );
     }
+
+    public function test_arsip_ringkasan_bulanan_merangkum_per_bulan(): void
+    {
+        $admin   = User::where('username', 'admin')->firstOrFail();
+        $pasarK1 = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
+        $telur   = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
+
+        Price::create(['tanggal' => '2025-09-01', 'commodity_id' => $telur->id, 'jenis' => 'konsumen', 'market_id' => $pasarK1->id, 'harga' => 28000, 'sumber' => 'impor']);
+        Price::create(['tanggal' => '2025-09-02', 'commodity_id' => $telur->id, 'jenis' => 'konsumen', 'market_id' => $pasarK1->id, 'harga' => 30000, 'sumber' => 'impor']);
+
+        $resp = $this->actingAs($admin)
+            ->withSession(['jenis' => 'konsumen'])
+            ->get(route('arsip.index', ['tampilan' => 'bulanan']));
+
+        $resp->assertOk()
+            ->assertSee('Sep 2025')
+            ->assertSee('Rp29.000')
+            ->assertSee('Lihat Harian');
+        $this->assertCount(1, $resp->viewData('rekapBulanan'));
+    }
 }

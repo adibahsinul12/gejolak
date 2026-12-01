@@ -5,6 +5,8 @@ namespace App\Http\Controllers;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
+use App\Services\PriceSeriesService;
+use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use PhpOffice\PhpSpreadsheet\Spreadsheet;
@@ -14,10 +16,62 @@ class ArchiveController extends Controller
 {
     public function index(Request $request)
     {
+        $tampilan = $request->input('tampilan') === 'bulanan' ? 'bulanan' : 'harian';
         $ctx = $this->siapkanFilter($request);
 
         if ($ctx['tanpaPasar']) {
-            return view('arsip.index', $ctx + ['prices' => null]);
+            return view('arsip.index', $ctx + [
+                'tampilan'      => $tampilan,
+                'prices'        => null,
+                'rekapBulanan'  => collect(),
+                'totalBarisRaw' => 0,
+            ]);
+        }
+
+        $totalBarisRaw = (clone $ctx['query'])->count();
+
+        if ($tampilan === 'bulanan') {
+            $semua = (clone $ctx['query'])
+                ->orderBy('tanggal', 'desc')
+                ->get();
+
+            $rekapBulanan = $semua
+                ->groupBy(fn (Price $p) => $p->tanggal->format('Y-m').'|'.$p->market_id.'|'.$p->commodity_id)
+                ->map(function ($items) {
+                    /** @var Price $first */
+                    $first = $items->first();
+                    $ym = $first->tanggal->format('Y-m');
+                    $dt = Carbon::createFromFormat('Y-m', $ym)->startOfMonth();
+                    $hargaList = $items->pluck('harga')->map(fn ($v) => (float) $v);
+                    $hariUnik = $items->map(fn (Price $p) => $p->tanggal->format('Y-m-d'))->unique()->count();
+
+                    return [
+                        'ym'             => $ym,
+                        'bulan_label'    => PriceSeriesService::BULAN[$dt->month].' '.$dt->year,
+                        'awal'           => $dt->copy()->startOfMonth()->format('Y-m-d'),
+                        'akhir'          => $dt->copy()->endOfMonth()->format('Y-m-d'),
+                        'market_id'      => $first->market_id,
+                        'market_nama'    => $first->market?->nama ?? '-',
+                        'commodity_id'   => $first->commodity_id,
+                        'commodity_nama' => $first->commodity?->nama ?? '-',
+                        'hari'           => $hariUnik,
+                        'hari_kalender'  => $dt->daysInMonth,
+                        'rata'           => round($hargaList->avg(), 0),
+                        'min'            => $hargaList->min(),
+                        'maks'           => $hargaList->max(),
+                    ];
+                })
+                ->sortByDesc(fn ($r) => $r['ym'].'|'.$r['market_nama'].'|'.$r['commodity_nama'])
+                ->values();
+
+            unset($ctx['query']);
+
+            return view('arsip.index', $ctx + [
+                'tampilan'      => 'bulanan',
+                'prices'        => null,
+                'rekapBulanan'  => $rekapBulanan,
+                'totalBarisRaw' => $totalBarisRaw,
+            ]);
         }
 
         $prices = $ctx['query']
@@ -28,7 +82,12 @@ class ArchiveController extends Controller
 
         unset($ctx['query']);
 
-        return view('arsip.index', $ctx + ['prices' => $prices]);
+        return view('arsip.index', $ctx + [
+            'tampilan'      => 'harian',
+            'prices'        => $prices,
+            'rekapBulanan'  => collect(),
+            'totalBarisRaw' => $totalBarisRaw,
+        ]);
     }
 
     public function exportExcel(Request $request)
