@@ -9,20 +9,29 @@
 <body class="login-page">
     <form method="POST" action="{{ route('login') }}" class="card login">
         @csrf
-        <h1>HARPA</h1>
-        <p>Sistem Deteksi Gejolak Harga Pangan</p>
+        <div class="login-head">
+            <div class="brand-mark" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l6-6 4 4 8-8"/>
+                    <path d="M17 7h4v4"/>
+                </svg>
+            </div>
+            <h1>HARPA</h1>
+            <p>Sistem Deteksi Gejolak Harga Pangan</p>
+            <span class="login-sub">Bidang Ketahanan Pangan &middot; Kota Singkawang</span>
+        </div>
 
         @if($errors->any())
-            <div class="alert err">{{ $errors->first() }}</div>
+            <div class="alert err" role="alert">{{ $errors->first() }}</div>
         @endif
 
-        <label>Email</label>
-        <input type="email" name="email" value="{{ old('email') }}" required>
+        <label for="email">Email</label>
+        <input id="email" type="email" name="email" value="{{ old('email') }}" placeholder="nama@harpa.test" autocomplete="email" required autofocus>
 
-        <label>Password</label>
-        <input type="password" name="password" required>
+        <label for="password">Password</label>
+        <input id="password" type="password" name="password" placeholder="Masukkan kata sandi" autocomplete="current-password" required>
 
-        <button type="submit">Masuk</button>
+        <button type="submit">Masuk ke HARPA</button>
     </form>
 </body>
 </html>

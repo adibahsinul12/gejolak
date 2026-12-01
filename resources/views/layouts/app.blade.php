@@ -7,63 +7,196 @@
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
 </head>
 <body>
-<header class="topbar">
-    <a href="{{ route('dashboard') }}" class="brand">HARPA</a>
+@php
+    $user = auth()->user();
+    $isDataActive = request()->routeIs('import.*', 'harga-manual.*', 'arsip.*', 'stok.*');
+    $isAnalisisActive = request()->routeIs('grafik.*', 'peringatan.*', 'perbandingan.*', 'laporan.*');
+    $isAdminActive = request()->routeIs('admin.*');
+@endphp
 
-    <nav class="menu">
-        <a href="{{ route('dashboard') }}">Dashboard</a>
-        @if(auth()->user()->isAdmin())
-            <a href="{{ route('admin.markets.index') }}">Pasar</a>
-            <a href="{{ route('admin.commodities.index') }}">Komoditas</a>
-            <a href="{{ route('admin.reason-templates.index') }}">Template Alasan</a>
-            <a href="{{ route('admin.ambang.index') }}">Pengaturan Ambang</a>
-            <a href="{{ route('admin.acuan.index') }}">Harga Acuan</a>
-            <a href="{{ route('admin.log.index') }}">Log Aktivitas</a>
-            <a href="{{ route('admin.users.index') }}">Pengguna</a>
-        @endif
-        
-        @if(in_array(auth()->user()->role, ['admin','enumerator']))
-            <a href="{{ route('import.create') }}">Impor Data</a>
-        @endif
-        <a href="{{ route('grafik.index') }}">Grafik Harga</a>
-        <a href="{{ route('peringatan.index') }}">Peringatan</a>
-        <a href="{{ route('perbandingan.index') }}">Perbandingan Metode</a>
-        <a href="{{ route('stok.index') }}">Stok</a>
-        <a href="{{ route('laporan.bulanan') }}">Laporan Bulanan</a>
-        <a href="{{ route('import.index') }}">Riwayat Impor</a>
-    </nav>
-    
-    <div class="userbox">
-        @if(auth()->user()->role === 'enumerator')
-            <span class="mode-terkunci" title="Mode dikunci sesuai jenis pasar enumerator">
-                Mode: {{ ucfirst(auth()->user()->market?->jenis ?? session('jenis', 'konsumen')) }}
+<header class="topbar">
+    <div class="topbar-inner">
+        <a href="{{ route('dashboard') }}" class="brand">
+            <span class="brand-mark" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 17l6-6 4 4 8-8"/>
+                    <path d="M17 7h4v4"/>
+                </svg>
             </span>
-        @else
-            <form method="POST" action="{{ route('jenis.set') }}">
-                @csrf
-                <select name="jenis" onchange="this.form.submit()">
-                    <option value="produsen" @selected(session('jenis') === 'produsen')>Produsen</option>
-                    <option value="konsumen" @selected(session('jenis', 'konsumen') === 'konsumen')>Konsumen</option>
-                </select>
-            </form>
-        @endif
-        <span>{{ auth()->user()->name }}</span>
-        <form method="POST" action="{{ route('logout') }}">
-            @csrf
-            <button type="submit">Keluar</button>
-        </form>
+            <span class="brand-text">
+                <strong>HARPA</strong>
+                <small>Harga Pangan</small>
+            </span>
+        </a>
+
+        <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Buka menu navigasi" aria-expanded="false" aria-controls="nav-panel">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                <line x1="3" y1="6" x2="21" y2="6"/>
+                <line x1="3" y1="12" x2="21" y2="12"/>
+                <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+        </button>
+
+        <div class="nav-panel" id="nav-panel">
+            <nav class="menu" aria-label="Navigasi utama">
+                <a href="{{ route('dashboard') }}" class="nav-link {{ request()->routeIs('dashboard') ? 'is-active' : '' }}">
+                    Dashboard
+                </a>
+
+                <div class="nav-group {{ $isDataActive ? 'is-active' : '' }}">
+                    <button type="button" class="nav-trigger" aria-expanded="false">
+                        <span>Data</span>
+                        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="nav-dropdown">
+                        @if(in_array($user->role, ['admin', 'enumerator']))
+                            <a href="{{ route('import.create') }}" class="{{ request()->routeIs('import.create', 'import.preview') ? 'is-active' : '' }}">Impor Data</a>
+                            <a href="{{ route('harga-manual.create') }}" class="{{ request()->routeIs('harga-manual.*') ? 'is-active' : '' }}">Input Harga Manual</a>
+                        @endif
+                        <a href="{{ route('import.index') }}" class="{{ request()->routeIs('import.index') ? 'is-active' : '' }}">Riwayat Impor</a>
+                        <a href="{{ route('arsip.index') }}" class="{{ request()->routeIs('arsip.*') ? 'is-active' : '' }}">Arsip Data Harga</a>
+                        <a href="{{ route('stok.index') }}" class="{{ request()->routeIs('stok.*') ? 'is-active' : '' }}">Stok Akhir Bulan</a>
+                    </div>
+                </div>
+
+                <div class="nav-group {{ $isAnalisisActive ? 'is-active' : '' }}">
+                    <button type="button" class="nav-trigger" aria-expanded="false">
+                        <span>Analisis</span>
+                        <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                    </button>
+                    <div class="nav-dropdown">
+                        <a href="{{ route('grafik.index') }}" class="{{ request()->routeIs('grafik.index') ? 'is-active' : '' }}">Grafik Harga</a>
+                        <a href="{{ route('grafik.bulanan-banding') }}" class="{{ request()->routeIs('grafik.bulanan-banding') ? 'is-active' : '' }}">Banding Bulanan</a>
+                        @if(in_array($user->role, ['admin', 'pimpinan']))
+                            <a href="{{ route('grafik.selisih-telur') }}" class="{{ request()->routeIs('grafik.selisih-telur') ? 'is-active' : '' }}">Selisih Produsen-Konsumen</a>
+                        @endif
+                        <a href="{{ route('peringatan.index') }}" class="{{ request()->routeIs('peringatan.*') ? 'is-active' : '' }}">Peringatan</a>
+                        <a href="{{ route('perbandingan.index') }}" class="{{ request()->routeIs('perbandingan.*') ? 'is-active' : '' }}">Perbandingan Metode</a>
+                        <a href="{{ route('laporan.bulanan') }}" class="{{ request()->routeIs('laporan.*') ? 'is-active' : '' }}">Laporan Bulanan</a>
+                    </div>
+                </div>
+
+                @if($user->isAdmin())
+                    <div class="nav-group {{ $isAdminActive ? 'is-active' : '' }}">
+                        <button type="button" class="nav-trigger" aria-expanded="false">
+                            <span>Admin</span>
+                            <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+                        <div class="nav-dropdown">
+                            <a href="{{ route('admin.markets.index') }}" class="{{ request()->routeIs('admin.markets.*') ? 'is-active' : '' }}">Pasar</a>
+                            <a href="{{ route('admin.commodities.index') }}" class="{{ request()->routeIs('admin.commodities.*') ? 'is-active' : '' }}">Komoditas</a>
+                            <a href="{{ route('admin.reason-templates.index') }}" class="{{ request()->routeIs('admin.reason-templates.*') ? 'is-active' : '' }}">Template Alasan</a>
+                            <a href="{{ route('admin.ambang.index') }}" class="{{ request()->routeIs('admin.ambang.*') ? 'is-active' : '' }}">Pengaturan Ambang</a>
+                            <a href="{{ route('admin.acuan.index') }}" class="{{ request()->routeIs('admin.acuan.*') ? 'is-active' : '' }}">Harga Acuan</a>
+                            <a href="{{ route('admin.log.index') }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
+                            <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">Pengguna</a>
+                        </div>
+                    </div>
+                @endif
+            </nav>
+
+            <div class="userbox">
+                @if($user->role === 'enumerator')
+                    <span class="mode-terkunci" title="Mode dikunci sesuai jenis pasar enumerator">
+                        Mode: {{ ucfirst($user->market?->jenis ?? session('jenis', 'konsumen')) }}
+                    </span>
+                @else
+                    <form method="POST" action="{{ route('jenis.set') }}" class="mode-form">
+                        @csrf
+                        <select name="jenis" aria-label="Pilih mode harga" onchange="this.form.submit()">
+                            <option value="produsen" @selected(session('jenis') === 'produsen')>Mode: Produsen</option>
+                            <option value="konsumen" @selected(session('jenis', 'konsumen') === 'konsumen')>Mode: Konsumen</option>
+                        </select>
+                    </form>
+                @endif
+
+                <div class="user-pill">
+                    <span class="user-avatar" aria-hidden="true">{{ strtoupper(substr($user->name, 0, 1)) }}</span>
+                    <span class="user-meta">
+                        <span class="user-name">{{ $user->name }}</span>
+                        <span class="user-role">{{ ucfirst($user->role) }}</span>
+                    </span>
+                </div>
+
+                <form method="POST" action="{{ route('logout') }}">
+                    @csrf
+                    <button type="submit" class="btn-logout">Keluar</button>
+                </form>
+            </div>
+        </div>
     </div>
 </header>
 
 <main class="container">
     @if(session('ok'))
-        <div class="alert ok">{{ session('ok') }}</div>
+        <div class="alert ok" role="status">{{ session('ok') }}</div>
     @endif
     @if($errors->any())
-        <div class="alert err">{{ $errors->first() }}</div>
+        <div class="alert err" role="alert">{{ $errors->first() }}</div>
     @endif
 
     @yield('content')
 </main>
+
+<script>
+(function () {
+    // 1. Bungkus otomatis setiap tabel agar bisa digeser mulus di HP & tablet
+    document.querySelectorAll('main table').forEach(function (tbl) {
+        if (!tbl.parentElement || tbl.parentElement.classList.contains('table-wrap')) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'table-wrap';
+        tbl.parentNode.insertBefore(wrap, tbl);
+        wrap.appendChild(tbl);
+    });
+
+    // 2. Menu hamburger untuk HP & tablet
+    var toggle = document.getElementById('nav-toggle');
+    var panel = document.getElementById('nav-panel');
+    if (toggle && panel) {
+        toggle.addEventListener('click', function () {
+            var open = panel.classList.toggle('is-open');
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    }
+
+    // 3. Dropdown menu yang rapi di desktop maupun sentuh (mobile/tablet)
+    var groups = document.querySelectorAll('.nav-group');
+    function tutupSemua(kecuali) {
+        groups.forEach(function (g) {
+            if (g !== kecuali) {
+                g.classList.remove('is-open');
+                var btn = g.querySelector('.nav-trigger');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+            }
+        });
+    }
+
+    groups.forEach(function (group) {
+        var trigger = group.querySelector('.nav-trigger');
+        if (!trigger) return;
+        trigger.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var akanBuka = !group.classList.contains('is-open');
+            tutupSemua(group);
+            group.classList.toggle('is-open', akanBuka);
+            trigger.setAttribute('aria-expanded', akanBuka ? 'true' : 'false');
+        });
+    });
+
+    document.addEventListener('click', function (e) {
+        if (!e.target.closest('.nav-group')) tutupSemua(null);
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            tutupSemua(null);
+            if (panel) {
+                panel.classList.remove('is-open');
+                if (toggle) toggle.setAttribute('aria-expanded', 'false');
+            }
+        }
+    });
+})();
+</script>
 </body>
 </html>
