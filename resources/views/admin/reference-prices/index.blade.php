@@ -60,7 +60,9 @@
                 <td>{{ $r->keterangan ?? '-' }}</td>
                 <td>
                     <form method="POST" action="{{ route('admin.acuan.destroy', $r) }}"
-                          onsubmit="return confirm('Hapus harga acuan ini?')">
+                          data-confirm-title="Hapus Harga Acuan?"
+                          data-confirm="Data harga acuan HET/HAP ini akan dihapus permanen dari daftar."
+                          data-confirm-ok="Ya, Hapus">
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="secondary">Hapus</button>

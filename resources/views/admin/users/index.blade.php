@@ -39,7 +39,9 @@
                 <a href="{{ route('admin.users.edit', $u) }}" class="btn">Ubah</a>
                 @if($u->aktif && $u->id !== auth()->id())
                     <form method="POST" action="{{ route('admin.users.destroy', $u) }}"
-                          onsubmit="return confirm('Nonaktifkan pengguna ini?')">
+                          data-confirm-title="Nonaktifkan Pengguna?"
+                          data-confirm="Akun {{ $u->name }} ({{ $u->username }}) tidak akan bisa masuk ke HARPA sampai diaktifkan kembali."
+                          data-confirm-ok="Ya, Nonaktifkan">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Nonaktifkan</button>

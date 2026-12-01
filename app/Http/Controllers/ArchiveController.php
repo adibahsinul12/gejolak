@@ -5,17 +5,108 @@ namespace App\Http\Controllers;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use PhpOffice\PhpSpreadsheet\Spreadsheet;
+use PhpOffice\PhpSpreadsheet\Writer\Xlsx;
 
 class ArchiveController extends Controller
 {
     public function index(Request $request)
     {
+        $ctx = $this->siapkanFilter($request);
+
+        if ($ctx['tanpaPasar']) {
+            return view('arsip.index', $ctx + ['prices' => null]);
+        }
+
+        $prices = $ctx['query']
+            ->orderBy('tanggal', 'desc')
+            ->orderBy('id', 'desc')
+            ->paginate(15)
+            ->withQueryString();
+
+        unset($ctx['query']);
+
+        return view('arsip.index', $ctx + ['prices' => $prices]);
+    }
+
+    public function exportExcel(Request $request)
+    {
+        $ctx = $this->siapkanFilter($request);
+
+        if ($ctx['tanpaPasar']) {
+            return redirect()->route('arsip.index')
+                ->withErrors(['arsip' => 'Akun belum memiliki pasar.']);
+        }
+
+        $rows = $ctx['query']
+            ->orderBy('tanggal', 'asc')
+            ->orderBy('market_id', 'asc')
+            ->orderBy('commodity_id', 'asc')
+            ->get();
+
+        if ($rows->isEmpty()) {
+            return redirect()->route('arsip.index', $request->query())
+                ->withErrors(['arsip' => 'Tidak ada data arsip untuk diekspor sesuai filter saat ini.']);
+        }
+
+        $spreadsheet = new Spreadsheet();
+        $sheet = $spreadsheet->getActiveSheet();
+        $sheet->setTitle('Arsip Data Harga');
+
+        $pasarLabel = $ctx['marketId']
+            ? ($ctx['markets']->firstWhere('id', $ctx['marketId'])?->nama ?? '-')
+            : 'Semua Pasar';
+        $rentangLabel = ($ctx['dari'] || $ctx['sampai'])
+            ? (($ctx['dari'] ?: 'Awal').' s.d. '.($ctx['sampai'] ?: 'Terbaru'))
+            : 'Semua Tanggal';
+
+        $sheet->fromArray([
+            ['ARSIP DATA MENTAH HARGA PANGAN (HARPA) — KOTA SINGKAWANG'],
+            ['Mode: '.ucfirst($ctx['jenis']).' | Pasar: '.$pasarLabel.' | Rentang: '.$rentangLabel.' | Total: '.$rows->count().' baris'],
+            [],
+            ['No', 'Tanggal', 'Komoditas', 'Satuan', 'Pasar', 'Jenis', 'Harga (Rp)', 'Sumber'],
+        ], null, 'A1');
+
+        $rowNum = 5;
+        $no = 1;
+        foreach ($rows as $p) {
+            $sheet->fromArray([
+                [
+                    $no++,
+                    $p->tanggal->format('Y-m-d'),
+                    $this->amankanSelExcel($p->commodity?->nama ?? '-'),
+                    $this->amankanSelExcel($p->commodity?->satuan ?? '-'),
+                    $this->amankanSelExcel($p->market?->nama ?? '-'),
+                    ucfirst($p->jenis),
+                    (float) $p->harga,
+                    ucfirst($p->sumber),
+                ],
+            ], null, "A{$rowNum}");
+            $rowNum++;
+        }
+
+        foreach (['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'] as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
+        $namaFile = 'arsip_harga_harpa_'.$ctx['jenis'].'_'.now()->format('Ymd_His').'.xlsx';
+
+        return response()->streamDownload(function () use ($spreadsheet) {
+            (new Xlsx($spreadsheet))->save('php://output');
+        }, $namaFile, [
+            'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+        ]);
+    }
+
+    private function siapkanFilter(Request $request): array
+    {
         $user = auth()->user();
         $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
 
         if ($tanpaPasar) {
-            return view('arsip.index', [
+            return [
                 'jenis'       => session('jenis', 'konsumen'),
                 'tanpaPasar'  => true,
                 'markets'     => collect(),
@@ -26,8 +117,7 @@ class ArchiveController extends Controller
                 'dari'        => null,
                 'sampai'      => null,
                 'cari'        => '',
-                'prices'      => null,
-            ]);
+            ];
         }
 
         $jenis = ($user->role === 'enumerator' && $user->market)
@@ -58,7 +148,8 @@ class ArchiveController extends Controller
         $sampai = $request->input('sampai');
         $cari   = trim((string) $request->input('cari', ''));
 
-        $prices = Price::with(['commodity', 'market'])
+        /** @var Builder $query */
+        $query = Price::with(['commodity', 'market'])
             ->where('jenis', $jenis)
             ->when($marketId, fn ($q) => $q->where('market_id', $marketId))
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
@@ -70,13 +161,9 @@ class ArchiveController extends Controller
                     $sub->whereHas('commodity', fn ($c) => $c->where('nama', 'like', "%{$cari}%"))
                         ->orWhereHas('market', fn ($m) => $m->where('nama', 'like', "%{$cari}%"));
                 });
-            })
-            ->orderBy('tanggal', 'desc')
-            ->orderBy('id', 'desc')
-            ->paginate(15)
-            ->withQueryString();
+            });
 
-        return view('arsip.index', [
+        return [
             'jenis'       => $jenis,
             'tanpaPasar'  => false,
             'markets'     => $markets,
@@ -87,7 +174,12 @@ class ArchiveController extends Controller
             'dari'        => $dari,
             'sampai'      => $sampai,
             'cari'        => $cari,
-            'prices'      => $prices,
-        ]);
+            'query'       => $query,
+        ];
+    }
+
+    private function amankanSelExcel(string $teks): string
+    {
+        return preg_match('/^[=+\-@]/', $teks) ? "'".$teks : $teks;
     }
 }

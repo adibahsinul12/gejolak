@@ -1715,6 +1715,122 @@ button.harpa-modal-close:hover {
 }
 
 /* ==========================================================================
+   Dialog Konfirmasi & Notifikasi Kustom HARPA (Pengganti "localhost says")
+   ========================================================================== */
+
+.harpa-dialog {
+    position: fixed;
+    inset: 0;
+    z-index: 260;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 180ms var(--kurva);
+}
+
+.harpa-dialog[hidden] {
+    display: none;
+}
+
+.harpa-dialog.is-open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+.harpa-dialog-backdrop {
+    position: absolute;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.42);
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+}
+
+.harpa-dialog-box {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    max-width: 410px;
+    padding: 24px 24px 20px;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    border-radius: 16px;
+    box-shadow: 0 24px 48px -16px rgba(15, 23, 42, 0.28);
+    text-align: center;
+    transform: translateY(10px) scale(0.95);
+    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.harpa-dialog.is-open .harpa-dialog-box {
+    transform: translateY(0) scale(1);
+}
+
+.harpa-dialog-icon {
+    width: 48px;
+    height: 48px;
+    margin: 0 auto 14px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.harpa-dialog-icon.is-danger {
+    background: var(--warna-bahaya);
+    color: var(--warna-bahaya-teks);
+    border: 1px solid var(--warna-bahaya-garis);
+}
+
+.harpa-dialog-icon.is-warning {
+    background: var(--warna-peringatan);
+    color: var(--warna-peringatan-teks);
+    border: 1px solid var(--warna-peringatan-garis);
+}
+
+.harpa-dialog-icon.is-info {
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    border: 1px solid var(--warna-info-garis);
+}
+
+.harpa-dialog-title {
+    margin: 0 0 6px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: var(--warna-teks);
+}
+
+.harpa-dialog-msg {
+    margin: 0 0 20px;
+    font-size: 13.4px;
+    line-height: 1.55;
+    color: var(--warna-teks-sekunder);
+}
+
+.harpa-dialog-actions {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+}
+
+.harpa-dialog-actions .btn {
+    min-width: 112px;
+}
+
+button.btn.danger {
+    background: #dc2626;
+    color: var(--warna-teks-terang);
+    border-color: #dc2626;
+}
+
+button.btn.danger:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 

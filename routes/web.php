@@ -46,6 +46,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/import/riwayat', [ImportController::class, 'index'])
         ->middleware('role:admin,enumerator,pimpinan')->name('import.index');
     Route::get('/arsip', [ArchiveController::class, 'index'])->name('arsip.index');
+    Route::get('/arsip/ekspor', [ArchiveController::class, 'exportExcel'])->name('arsip.ekspor');
     Route::get('/laporan-bulanan', [MonthlyReportController::class, 'index'])->name('laporan.bulanan');
     Route::get('/laporan-bulanan/ekspor', [MonthlyReportController::class, 'exportExcel'])->name('laporan.bulanan.ekspor');
 

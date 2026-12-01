@@ -56,7 +56,9 @@
             <td class="aksi">
                 @if($i->status === 'selesai' && in_array(auth()->user()->role, ['admin','enumerator']))
                     <form method="POST" action="{{ route('import.undo', $i) }}"
-                          onsubmit="if(!confirm('Batalkan impor ini? {{ $i->prices_count }} harga yang masih dimiliki impor ini akan dihapus.')) return false; this.querySelector('button[type=submit]').disabled = true;">
+                          data-confirm-title="Batalkan Impor?"
+                          data-confirm="Batalkan impor ini? {{ $i->prices_count }} data harga yang masih dimiliki impor ini akan dihapus dan dicatat pada audit."
+                          data-confirm-ok="Ya, Batalkan Impor">
                         @csrf
                         <button type="submit">Batalkan</button>
                     </form>

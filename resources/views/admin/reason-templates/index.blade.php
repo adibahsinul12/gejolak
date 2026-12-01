@@ -31,7 +31,9 @@
                 <a href="{{ route('admin.reason-templates.edit', $t) }}" class="btn">Ubah</a>
                 @if($t->aktif)
                     <form method="POST" action="{{ route('admin.reason-templates.destroy', $t) }}"
-                          onsubmit="return confirm('Nonaktifkan template ini?')">
+                          data-confirm-title="Nonaktifkan Template Alasan?"
+                          data-confirm="Template alasan ini tidak akan muncul lagi pada pilihan pencatatan gejolak baru."
+                          data-confirm-ok="Ya, Nonaktifkan">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Nonaktifkan</button>

@@ -5,6 +5,13 @@
 @section('content')
 <div class="page-head">
     <h2>Arsip Data Harga ({{ ucfirst($jenis) }})</h2>
+    @if(empty($tanpaPasar) && $prices && $prices->total() > 0)
+        <div class="aksi">
+            <a href="{{ route('arsip.ekspor', request()->query()) }}" class="btn">
+                Unduh Excel Data Mentah ({{ $prices->total() }} baris)
+            </a>
+        </div>
+    @endif
 </div>
 
 <div class="tabs">

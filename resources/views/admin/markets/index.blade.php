@@ -35,7 +35,9 @@
                 <a href="{{ route('admin.markets.edit', $m) }}" class="btn">Ubah</a>
                 @if($m->aktif)
                     <form method="POST" action="{{ route('admin.markets.destroy', $m) }}"
-                          onsubmit="return confirm('Nonaktifkan pasar ini?')">
+                          data-confirm-title="Nonaktifkan Pasar?"
+                          data-confirm="Pasar {{ $m->nama }} akan dinonaktifkan. Data harga historis tetap tersimpan."
+                          data-confirm-ok="Ya, Nonaktifkan">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Nonaktifkan</button>

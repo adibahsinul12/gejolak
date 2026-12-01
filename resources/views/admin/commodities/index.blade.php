@@ -55,7 +55,9 @@
                 <a href="{{ route('admin.commodities.edit', $c) }}" class="btn">Ubah</a>
                 @if($c->aktif)
                     <form method="POST" action="{{ route('admin.commodities.destroy', $c) }}"
-                          onsubmit="return confirm('Nonaktifkan komoditas ini?')">
+                          data-confirm-title="Nonaktifkan Komoditas?"
+                          data-confirm="Komoditas {{ $c->nama }} akan dinonaktifkan dari daftar pantauan aktif."
+                          data-confirm-ok="Ya, Nonaktifkan">
                         @csrf
                         @method('DELETE')
                         <button type="submit">Nonaktifkan</button>

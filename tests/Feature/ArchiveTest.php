@@ -50,4 +50,30 @@ class ArchiveTest extends TestCase
             ->assertDontSee('Pasar Konsumen 2');
         $this->assertSame(1, $respEnum->viewData('prices')->total());
     }
+
+    public function test_arsip_ekspor_excel_berjalan_normal(): void
+    {
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
+        $pasarK1  = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
+        $telur    = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
+
+        Price::create([
+            'tanggal' => '2025-06-01',
+            'commodity_id' => $telur->id,
+            'jenis' => 'konsumen',
+            'market_id' => $pasarK1->id,
+            'harga' => 28500,
+            'sumber' => 'impor',
+        ]);
+
+        $resp = $this->actingAs($pimpinan)
+            ->withSession(['jenis' => 'konsumen'])
+            ->get(route('arsip.ekspor', ['dari' => '2025-06-01', 'sampai' => '2025-06-30']));
+
+        $resp->assertOk();
+        $this->assertStringContainsString(
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            (string) $resp->headers->get('Content-Type')
+        );
+    }
 }

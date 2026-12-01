@@ -141,6 +141,7 @@
 <div class="watermark-bg" aria-hidden="true">HARPA</div>
 
 @include('partials.about-harpa-modal')
+@include('partials.harpa-dialog')
 
 <script>
 (function () {
@@ -271,6 +272,103 @@
             }
         }
     });
+
+    // 4. Dialog konfirmasi & notifikasi kustom HARPA (pengganti "localhost says" bawaan browser)
+    var dlg = document.getElementById('harpa-dialog-modal');
+    if (dlg) {
+        var dlgTitle = document.getElementById('harpa-dialog-title');
+        var dlgMsg = document.getElementById('harpa-dialog-msg');
+        var dlgIcon = document.getElementById('harpa-dialog-icon');
+        var dlgCancel = document.getElementById('harpa-dialog-cancel');
+        var dlgOk = document.getElementById('harpa-dialog-ok');
+        var dlgResolver = null;
+        var dlgTimer = null;
+
+        function tutupDialog(hasil) {
+            if (!dlgResolver) return;
+            var resolve = dlgResolver;
+            dlgResolver = null;
+            dlg.classList.remove('is-open');
+            dlgTimer = setTimeout(function () {
+                dlg.hidden = true;
+            }, 180);
+            resolve(hasil);
+        }
+
+        function bukaDialog(opts) {
+            if (dlgTimer) {
+                clearTimeout(dlgTimer);
+                dlgTimer = null;
+            }
+            var tone = opts.tone || 'danger';
+            dlgTitle.textContent = opts.title || 'Konfirmasi';
+            dlgMsg.textContent = opts.message || '';
+            dlgOk.textContent = opts.okText || 'Ya, Lanjutkan';
+            dlgCancel.style.display = opts.alertOnly ? 'none' : '';
+
+            dlgIcon.classList.remove('is-danger', 'is-info', 'is-warning');
+            dlgIcon.classList.add('is-' + tone);
+
+            dlgOk.classList.remove('danger');
+            if (tone === 'danger') {
+                dlgOk.classList.add('danger');
+            }
+
+            dlg.hidden = false;
+            void dlg.offsetWidth;
+            dlg.classList.add('is-open');
+            setTimeout(function () {
+                (opts.alertOnly ? dlgOk : dlgCancel).focus();
+            }, 40);
+
+            return new Promise(function (resolve) {
+                dlgResolver = resolve;
+            });
+        }
+
+        window.harpaConfirm = function (opts) {
+            return bukaDialog(typeof opts === 'string' ? { message: opts } : (opts || {}));
+        };
+
+        window.harpaAlert = function (opts) {
+            var cfg = typeof opts === 'string' ? { message: opts } : (opts || {});
+            cfg.alertOnly = true;
+            cfg.tone = cfg.tone || 'info';
+            cfg.okText = cfg.okText || 'Mengerti';
+            return bukaDialog(cfg);
+        };
+
+        dlg.querySelectorAll('[data-dialog-cancel]').forEach(function (el) {
+            el.addEventListener('click', function () { tutupDialog(false); });
+        });
+        dlgOk.addEventListener('click', function () { tutupDialog(true); });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && dlgResolver) {
+                tutupDialog(false);
+            }
+        });
+
+        // Tangkap otomatis semua form dengan atribut data-confirm="..."
+        document.addEventListener('submit', function (e) {
+            var form = e.target;
+            if (!form || !form.matches || !form.matches('form[data-confirm]')) return;
+            if (form.dataset.confirmed === '1') return;
+
+            e.preventDefault();
+            window.harpaConfirm({
+                title: form.dataset.confirmTitle || 'Konfirmasi Tindakan',
+                message: form.dataset.confirm,
+                okText: form.dataset.confirmOk || 'Ya, Lanjutkan',
+                tone: form.dataset.confirmTone || 'danger'
+            }).then(function (ok) {
+                if (!ok) return;
+                form.dataset.confirmed = '1';
+                var submitBtn = form.querySelector('button[type="submit"]');
+                if (submitBtn) submitBtn.disabled = true;
+                form.submit();
+            });
+        });
+    }
 })();
 </script>
 </body>
