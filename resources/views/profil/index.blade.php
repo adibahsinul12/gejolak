@@ -46,6 +46,16 @@
                 </div>
             @endif
         </dl>
+
+        <div class="profile-lite-box">
+            <label class="lite-toggle-row" style="margin: 0; padding: 0; border: 0; background: transparent;">
+                <span>
+                    <strong>Mode Ringan (Saver Mode)</strong>
+                    <small>Matikan animasi latar, efek blur, dan 3D WebGL agar lebih ringan di HP/PC spek rendah.</small>
+                </span>
+                <input type="checkbox" class="lite-switch" data-lite-toggle>
+            </label>
+        </div>
     </div>
 
     <div class="card">

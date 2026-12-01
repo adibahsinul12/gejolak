@@ -335,7 +335,23 @@ class HarpaAbout3DController {
         }, { passive: true });
     }
 
+    isLiteMode() {
+        return document.documentElement.classList.contains('harpa-lite');
+    }
+
     async ensureScene() {
+        if (this.isLiteMode()) {
+            if (this.fallbackEl) {
+                this.fallbackEl.style.display = 'flex';
+            }
+            if (this.canvasHost) {
+                this.canvasHost.style.display = 'none';
+            }
+            return;
+        }
+        if (this.canvasHost) {
+            this.canvasHost.style.display = 'flex';
+        }
         if (this.initialized || this.webglFailed) return;
         try {
             await loadThree();
@@ -485,6 +501,11 @@ class HarpaAbout3DController {
 
         await this.ensureScene();
         if (!this.isOpen) return;
+
+        if (this.isLiteMode()) {
+            this.stopLoop();
+            return;
+        }
 
         this.resizeRenderer();
 

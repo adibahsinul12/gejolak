@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>@yield('title', 'HARPA') - Deteksi Gejolak Harga Pangan</title>
+    <script>try{if(localStorage.getItem('harpa_lite_mode')==='1'){document.documentElement.classList.add('harpa-lite');}}catch(e){}</script>
     <link rel="stylesheet" href="{{ asset('css/style.css') }}?v={{ filemtime(public_path('css/style.css')) }}">
 </head>
 <body>
@@ -221,6 +222,13 @@
         </div>
 
         <div class="side-drawer-foot">
+            <label class="lite-toggle-row" title="Matikan animasi latar, blur, dan 3D agar lebih ringan">
+                <span>
+                    <strong>Mode Ringan</strong>
+                    <small>Hemat GPU &amp; baterai</small>
+                </span>
+                <input type="checkbox" class="lite-switch" data-lite-toggle>
+            </label>
             <form method="POST" action="{{ route('logout') }}" style="margin: 0; width: 100%;">
                 @csrf
                 <button type="submit" class="btn-logout" style="width: 100%; justify-content: center;">Keluar dari HARPA</button>
@@ -695,6 +703,26 @@
         chatForm.addEventListener('submit', function (e) {
             e.preventDefault();
             kirimPertanyaan(chatInput.value);
+        });
+    }
+
+    // 6. Mode Ringan (Saver Mode — tersimpan di localStorage browser)
+    var liteToggles = document.querySelectorAll('[data-lite-toggle]');
+    if (liteToggles.length > 0) {
+        function sinkronLite(aktif) {
+            document.documentElement.classList.toggle('harpa-lite', aktif);
+            try {
+                localStorage.setItem('harpa_lite_mode', aktif ? '1' : '0');
+            } catch (err) {}
+            liteToggles.forEach(function (chk) { chk.checked = aktif; });
+        }
+
+        var awalAktif = document.documentElement.classList.contains('harpa-lite');
+        liteToggles.forEach(function (chk) {
+            chk.checked = awalAktif;
+            chk.addEventListener('change', function () {
+                sinkronLite(chk.checked);
+            });
         });
     }
 })();

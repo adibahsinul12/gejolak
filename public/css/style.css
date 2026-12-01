@@ -3054,6 +3054,106 @@ button.harpa-chip:hover {
 }
 
 /* ==========================================================================
+   Mode Ringan (Saver Mode — Hemat GPU, Baterai & Performa Perangkat Ringan)
+   ========================================================================== */
+
+.lite-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 11px;
+    margin-bottom: 10px;
+    border-radius: var(--radius-sm);
+    background: var(--warna-permukaan);
+    border: 1px solid var(--warna-garis);
+    cursor: pointer;
+}
+
+.lite-toggle-row strong {
+    display: block;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--warna-teks);
+    line-height: 1.25;
+}
+
+.lite-toggle-row small {
+    display: block;
+    font-size: 11px;
+    font-weight: 400;
+    color: var(--warna-teks-muted);
+    line-height: 1.35;
+}
+
+.profile-lite-box {
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px solid var(--warna-garis);
+}
+
+input.lite-switch {
+    appearance: none;
+    -webkit-appearance: none;
+    width: 40px;
+    height: 22px;
+    margin: 0;
+    padding: 0;
+    border-radius: 999px;
+    border: 1px solid var(--warna-garis-kuat);
+    background: #d1ddd6;
+    position: relative;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: background 180ms var(--kurva), border-color 180ms var(--kurva);
+}
+
+input.lite-switch::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    border-radius: 999px;
+    background: #ffffff;
+    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+    transition: transform 180ms var(--kurva);
+}
+
+input.lite-switch:checked {
+    background: var(--warna-utama);
+    border-color: var(--warna-utama);
+}
+
+input.lite-switch:checked::after {
+    transform: translateX(18px);
+}
+
+html.harpa-lite .ambient-bg,
+html.harpa-lite body::before,
+html.harpa-lite .pulse-dot::after {
+    display: none !important;
+}
+
+html.harpa-lite .topbar,
+html.harpa-lite .harpa-modal-backdrop,
+html.harpa-lite .harpa-dialog-backdrop,
+html.harpa-lite .side-drawer-backdrop,
+html.harpa-lite .harpa-3d-pill {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+}
+
+html.harpa-lite *,
+html.harpa-lite *::before,
+html.harpa-lite *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 
