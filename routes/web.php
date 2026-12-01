@@ -47,6 +47,9 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('/peringatan/{priceAlert}/alasan', [AlertController::class, 'storeReason'])
         ->middleware('role:admin,enumerator')
         ->name('peringatan.alasan.store');
+    Route::delete('/peringatan/alasan/{alertReason}', [AlertController::class, 'destroyReason'])
+        ->middleware('role:admin,enumerator')
+        ->name('peringatan.alasan.destroy');
     Route::get('/perbandingan-metode', [ComparisonController::class, 'index'])->name('perbandingan.index');
     Route::get('/stok', [StockRecordController::class, 'index'])->name('stok.index');
     Route::post('/stok', [StockRecordController::class, 'store'])

@@ -161,4 +161,42 @@ class AlertReasonTest extends TestCase
             'catatan'        => 'Alasan penting yang harus tetap tersimpan',
         ]);
     }
+
+    public function test_admin_dan_enumerator_bisa_hapus_alasan_dan_pasar_lain_ditolak(): void
+    {
+        $admin    = User::where('username', 'admin')->firstOrFail();
+        $enumK1   = User::where('username', 'konsumen1')->firstOrFail();
+        $pimpinan = User::where('username', 'pimpinan')->firstOrFail();
+        $pasarK1  = Market::where('nama', 'Pasar Konsumen 1')->firstOrFail();
+        $pasarK2  = Market::where('nama', 'Pasar Konsumen 2')->firstOrFail();
+        $telur    = Commodity::where('nama', 'Telur Ayam Ras')->firstOrFail();
+
+        $alertK1 = PriceAlert::create([
+            'tanggal' => '2025-06-11', 'commodity_id' => $telur->id, 'market_id' => $pasarK1->id,
+            'jenis' => 'konsumen', 'metode' => 'persen', 'nilai' => 10.0, 'tingkat' => 'sedang',
+        ]);
+        $alertK2 = PriceAlert::create([
+            'tanggal' => '2025-06-11', 'commodity_id' => $telur->id, 'market_id' => $pasarK2->id,
+            'jenis' => 'konsumen', 'metode' => 'persen', 'nilai' => 10.0, 'tingkat' => 'sedang',
+        ]);
+
+        $alasanK1 = AlertReason::create(['price_alert_id' => $alertK1->id, 'catatan' => 'Salah ketik K1', 'user_id' => $enumK1->id]);
+        $alasanK2 = AlertReason::create(['price_alert_id' => $alertK2->id, 'catatan' => 'Alasan K2', 'user_id' => $admin->id]);
+
+        // Pimpinan dan enumerator pasar lain ditolak (403)
+        $this->actingAs($pimpinan)->delete(route('peringatan.alasan.destroy', $alasanK1))->assertForbidden();
+        $this->actingAs($enumK1)->delete(route('peringatan.alasan.destroy', $alasanK2))->assertForbidden();
+
+        // Enumerator bisa hapus alasan di pasarnya sendiri
+        $this->actingAs($enumK1)->delete(route('peringatan.alasan.destroy', $alasanK1))
+            ->assertRedirect()
+            ->assertSessionHas('ok');
+        $this->assertDatabaseMissing('alert_reasons', ['id' => $alasanK1->id]);
+
+        // Admin bisa hapus alasan pasar mana pun
+        $this->actingAs($admin)->delete(route('peringatan.alasan.destroy', $alasanK2))
+            ->assertRedirect()
+            ->assertSessionHas('ok');
+        $this->assertDatabaseMissing('alert_reasons', ['id' => $alasanK2->id]);
+    }
 }

@@ -133,4 +133,22 @@ class AlertController extends Controller
 
         return back()->with('ok', 'Alasan perubahan harga berhasil dicatat.');
     }
+
+    public function destroyReason(Request $request, AlertReason $alertReason)
+    {
+        $user = $request->user();
+        $alert = $alertReason->priceAlert;
+
+        if ($user->role === 'enumerator' && (! $alert || (int) $alert->market_id !== (int) $user->market_id)) {
+            abort(403, 'Anda tidak diizinkan menghapus alasan untuk peringatan pasar lain.');
+        }
+
+        $reasonId = $alertReason->id;
+        $alertId = $alertReason->price_alert_id;
+        $alertReason->delete();
+
+        ActivityLog::catat('hapus_alasan', "Menghapus alasan #{$reasonId} pada peringatan #{$alertId}.");
+
+        return back()->with('ok', 'Alasan perubahan harga berhasil dihapus.');
+    }
 }
