@@ -76,6 +76,46 @@
             </tbody>
         </table>
 
+        @if(!empty($ringkasBulan))
+            <h3>Standar Periode Per Bulan</h3>
+            @if(count($ringkasBulan) > 1)
+                <div class="alert info">
+                    Berkas ini memuat <strong>{{ count($ringkasBulan) }} bulan sekaligus</strong>. Anda dapat mencentang semua bulan atau memilih bulan tertentu saja sebelum disimpan.
+                </div>
+            @endif
+            <table>
+                <thead>
+                    <tr>
+                        <th>Impor bulan ini</th>
+                        <th>Bulan</th>
+                        <th>Kelengkapan Hari</th>
+                        <th>Rentang Tanggal</th>
+                        <th>Jumlah Harga</th>
+                    </tr>
+                </thead>
+                <tbody>
+                @foreach($ringkasBulan as $rb)
+                    <tr>
+                        <td>
+                            <input type="checkbox" name="bulan[]" value="{{ $rb['ym'] }}" class="chk-inline" checked>
+                        </td>
+                        <td><strong>{{ $rb['label'] }}</strong></td>
+                        <td>
+                            {{ $rb['hari_terisi'] }} / {{ $rb['hari_kalender'] }} hari
+                            @if($rb['lengkap'])
+                                <span class="badge aktif">Lengkap</span>
+                            @else
+                                <span class="badge sedang">Kurang {{ $rb['hari_kurang'] }} hari</span>
+                            @endif
+                        </td>
+                        <td>{{ $rb['tanggal_awal'] }} s.d. {{ $rb['tanggal_akhir'] }}</td>
+                        <td>{{ number_format($rb['jumlah_harga'], 0, ',', '.') }}</td>
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        @endif
+
         <h3>Rincian per Komoditas (Pilihan Awal)</h3>
         <table>
             <thead><tr><th>Komoditas</th><th>Hari terisi</th></tr></thead>

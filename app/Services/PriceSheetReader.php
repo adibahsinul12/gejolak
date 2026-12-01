@@ -425,6 +425,47 @@ class PriceSheetReader
         ];
     }
 
+    /**
+     * Pecah baris harga menjadi ringkasan standar per bulan (YYYY-MM) lengkap dengan cek kelengkapan hari kalender.
+     */
+    public function ringkasBulanan(array $rows): array
+    {
+        $grup = [];
+        foreach ($rows as $r) {
+            $ym = substr((string) $r['tanggal'], 0, 7);
+            if (! preg_match('/^\d{4}-\d{2}$/', $ym)) {
+                continue;
+            }
+            $grup[$ym][] = $r;
+        }
+
+        ksort($grup);
+
+        $hasil = [];
+        foreach ($grup as $ym => $daftar) {
+            $tglList = array_values(array_unique(array_column($daftar, 'tanggal')));
+            sort($tglList);
+
+            $dt = Carbon::createFromFormat('Y-m', $ym)->startOfMonth();
+            $hariKalender = (int) $dt->daysInMonth;
+            $hariTerisi = count($tglList);
+
+            $hasil[] = [
+                'ym'             => $ym,
+                'label'          => self::NAMA_BULAN[$dt->month].' '.$dt->year,
+                'hari_terisi'    => $hariTerisi,
+                'hari_kalender'  => $hariKalender,
+                'hari_kurang'    => max(0, $hariKalender - $hariTerisi),
+                'lengkap'        => $hariTerisi >= $hariKalender,
+                'jumlah_harga'   => count($daftar),
+                'tanggal_awal'   => $tglList[0] ?? null,
+                'tanggal_akhir'  => $tglList ? end($tglList) : null,
+            ];
+        }
+
+        return $hasil;
+    }
+
     // ---- pembantu normalisasi & parsing ----
 
     private function rapikanTeks(string $v): string

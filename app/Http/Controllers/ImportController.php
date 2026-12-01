@@ -169,8 +169,20 @@ class ImportController extends Controller
             }
         }
 
+        // Kumpulkan semua baris dari lembar valid agar pilihan bulan juga mencakup berkas 2 bulan dalam 1/beberapa sheet
+        $semuaBarisValid = [];
+        foreach ($hasil['lembar'] as $l) {
+            if ($l['valid'] && ! empty($l['baris_harga'])) {
+                foreach ($l['baris_harga'] as $r) {
+                    $semuaBarisValid[] = $r;
+                }
+            }
+        }
+        $ringkasBulan = $reader->ringkasBulanan($semuaBarisValid);
+
         return view('import.preview', [
             'hasil'           => $hasil,
+            'ringkasBulan'    => $ringkasBulan,
             'pasar'           => $pasar,
             'jenis'           => $data['jenis'],
             'namaFile'        => $berkas->getClientOriginalName(),
@@ -226,9 +238,30 @@ class ImportController extends Controller
                 ->withErrors(['berkas' => 'Tidak ada harga yang dapat disimpan dari lembar yang dipilih.']);
         }
 
-        $rows  = collect($hasil['rows']);
-        $awal  = $hasil['ringkasan']['tanggal_awal'];
-        $akhir = $hasil['ringkasan']['tanggal_akhir'];
+        $rows = collect($hasil['rows']);
+
+        // Jika pengguna memilih filter bulan tertentu (mis. berkas gabungan 30+30 hari 2 bulan), saring per YYYY-MM
+        if ($request->has('bulan')) {
+            $bulanDipilih = array_values(array_filter(
+                (array) $request->input('bulan', []),
+                fn ($b) => is_string($b) && preg_match('/^\d{4}-\d{2}$/', $b) === 1
+            ));
+
+            if (count($bulanDipilih) === 0) {
+                return redirect()->route('import.create')
+                    ->withErrors(['bulan' => 'Pilih minimal satu bulan untuk diimpor.']);
+            }
+
+            $rows = $rows->filter(fn ($r) => in_array(substr((string) $r['tanggal'], 0, 7), $bulanDipilih, true))->values();
+
+            if ($rows->isEmpty()) {
+                return redirect()->route('import.create')
+                    ->withErrors(['bulan' => 'Tidak ada data harga pada bulan yang dipilih.']);
+            }
+        }
+
+        $awal  = $rows->min('tanggal');
+        $akhir = $rows->max('tanggal');
 
         // Cari harga yang sudah ada pada periode ini agar tahu mana yang baru dan mana yang diperbarui
         $ada = Price::where('jenis', $draft['jenis'])

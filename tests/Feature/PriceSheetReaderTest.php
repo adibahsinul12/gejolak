@@ -208,4 +208,30 @@ class PriceSheetReaderTest extends TestCase
         $this->expectException(\RuntimeException::class);
         (new PriceSheetReader())->read($path, 'produsen');
     }
+
+    public function test_ringkas_bulanan_memecah_dua_bulan_dalam_satu_lembar(): void
+    {
+        $reader = new PriceSheetReader();
+        $rows = [
+            ['tanggal' => '2025-09-01', 'commodity_id' => 1, 'harga' => 28000],
+            ['tanggal' => '2025-09-02', 'commodity_id' => 1, 'harga' => 28500],
+            ['tanggal' => '2025-10-01', 'commodity_id' => 1, 'harga' => 29000],
+            ['tanggal' => '2025-10-02', 'commodity_id' => 1, 'harga' => 29500],
+            ['tanggal' => '2025-10-03', 'commodity_id' => 1, 'harga' => 30000],
+        ];
+
+        $ringkas = $reader->ringkasBulanan($rows);
+
+        $this->assertCount(2, $ringkas);
+        $this->assertSame('2025-09', $ringkas[0]['ym']);
+        $this->assertSame('September 2025', $ringkas[0]['label']);
+        $this->assertSame(2, $ringkas[0]['hari_terisi']);
+        $this->assertSame(30, $ringkas[0]['hari_kalender']);
+        $this->assertSame(28, $ringkas[0]['hari_kurang']);
+
+        $this->assertSame('2025-10', $ringkas[1]['ym']);
+        $this->assertSame('Oktober 2025', $ringkas[1]['label']);
+        $this->assertSame(3, $ringkas[1]['hari_terisi']);
+        $this->assertSame(31, $ringkas[1]['hari_kalender']);
+    }
 }
