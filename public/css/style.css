@@ -1492,16 +1492,93 @@ button.login-brand-trigger:hover {
     z-index: 1;
     width: 100%;
     max-width: 940px;
-    max-height: calc(100vh - 40px);
+    max-height: calc(100vh - 36px);
     overflow: hidden;
-    display: grid;
-    grid-template-columns: minmax(280px, 355px) minmax(0, 1fr);
+    display: flex;
+    flex-direction: column;
     background: var(--warna-kartu);
     border: 1px solid var(--warna-garis);
     border-radius: 20px;
     box-shadow: 0 28px 64px -18px rgba(15, 23, 42, 0.26), 0 4px 16px rgba(21, 128, 61, 0.12);
     transform: translateY(18px) scale(0.95);
-    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+    transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), max-width 280ms var(--kurva);
+}
+
+.harpa-modal-dialog.is-tab-struktur {
+    max-width: 1040px;
+}
+
+.harpa-modal-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-bottom: 1px solid var(--warna-garis);
+    background: rgba(253, 254, 253, 0.96);
+    flex-shrink: 0;
+}
+
+.harpa-modal-tabs {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--warna-permukaan);
+    border: 1px solid var(--warna-garis);
+}
+
+button.harpa-tab-btn {
+    padding: 6px 16px;
+    min-height: 32px;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--warna-teks-sekunder);
+    border: 0;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+button.harpa-tab-btn:hover {
+    background: rgba(21, 128, 61, 0.08);
+    color: var(--warna-utama);
+    transform: none;
+}
+
+button.harpa-tab-btn.is-active {
+    background: var(--warna-utama);
+    color: var(--warna-teks-terang);
+    font-weight: 600;
+    box-shadow: 0 3px 10px rgba(21, 128, 61, 0.25);
+}
+
+.harpa-tab-panel[hidden] {
+    display: none !important;
+}
+
+.harpa-tab-tentang {
+    display: grid;
+    grid-template-columns: minmax(280px, 355px) minmax(0, 1fr);
+    min-height: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+}
+
+.harpa-tab-struktur {
+    padding: 22px 24px 24px;
+    overflow-y: auto;
+    flex: 1 1 auto;
+    animation: slideFadeIn 220ms var(--kurva);
+}
+
+.harpa-struktur-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px 16px;
+    margin-bottom: 18px;
 }
 
 .harpa-modal.is-open .harpa-modal-dialog {
@@ -1513,10 +1590,6 @@ button.login-brand-trigger:hover {
 }
 
 button.harpa-modal-close {
-    position: absolute;
-    top: 14px;
-    right: 14px;
-    z-index: 5;
     width: 36px;
     height: 36px;
     min-height: 36px;
@@ -1525,6 +1598,7 @@ button.harpa-modal-close {
     background: var(--warna-permukaan);
     color: var(--warna-teks-sekunder);
     border: 1px solid var(--warna-garis);
+    flex-shrink: 0;
 }
 
 button.harpa-modal-close:hover {
@@ -1772,8 +1846,11 @@ button.harpa-modal-close:hover {
     }
 
     .harpa-modal-dialog {
-        grid-template-columns: 1fr;
         max-height: calc(100vh - 24px);
+    }
+
+    .harpa-tab-tentang {
+        grid-template-columns: 1fr;
         overflow-y: auto;
     }
 
@@ -2251,6 +2328,256 @@ button.drawer-close-btn:hover {
 @media (max-width: 760px) {
     .profile-grid {
         grid-template-columns: 1fr;
+    }
+}
+
+/* ==========================================================================
+   Struktur Organisasi — Bagan Logic Map (Hierarki Pohon) & Halaman Kelola
+   ========================================================================== */
+
+.org-tree-scroll {
+    overflow-x: auto;
+    padding: 16px 8px 20px;
+    border-radius: var(--radius);
+    background:
+        radial-gradient(rgba(21, 128, 61, 0.06) 1px, transparent 1px),
+        var(--warna-permukaan);
+    background-size: 18px 18px;
+    border: 1px solid var(--warna-garis);
+}
+
+.org-tree-root,
+.org-tree-branch {
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    list-style: none;
+    margin: 0;
+    padding: 22px 0 0;
+    position: relative;
+}
+
+.org-tree-root {
+    padding-top: 4px;
+    min-width: max-content;
+}
+
+.org-tree-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    padding: 20px 10px 0;
+}
+
+.org-tree-root > .org-tree-item {
+    padding-top: 0;
+}
+
+/* Garis konektor horizontal & vertikal ala Logic Map */
+.org-tree-branch::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 2px;
+    height: 22px;
+    background: #94c5a8;
+    transform: translateX(-50%);
+}
+
+.org-tree-branch > .org-tree-item::before,
+.org-tree-branch > .org-tree-item::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    width: 50%;
+    height: 20px;
+    border-top: 2px solid #94c5a8;
+}
+
+.org-tree-branch > .org-tree-item::before {
+    right: 50%;
+}
+
+.org-tree-branch > .org-tree-item::after {
+    left: 50%;
+    border-left: 2px solid #94c5a8;
+}
+
+.org-tree-branch > .org-tree-item:only-child {
+    padding-top: 0;
+}
+
+.org-tree-branch > .org-tree-item:only-child::before,
+.org-tree-branch > .org-tree-item:only-child::after {
+    display: none;
+}
+
+.org-tree-branch > .org-tree-item:first-child::before {
+    border: 0;
+}
+
+.org-tree-branch > .org-tree-item:last-child::after {
+    border-top: 0;
+}
+
+.org-tree-branch > .org-tree-item:first-child::after {
+    border-radius: 8px 0 0 0;
+}
+
+.org-tree-branch > .org-tree-item:last-child::before {
+    border-right: 2px solid #94c5a8;
+    border-radius: 0 8px 0 0;
+}
+
+.org-node-card {
+    width: 225px;
+    padding: 14px 14px 13px;
+    border-radius: 14px;
+    background: var(--warna-kartu);
+    border: 1px solid var(--warna-garis);
+    box-shadow: 0 6px 18px -8px rgba(15, 23, 42, 0.12);
+    text-align: center;
+    transition: transform var(--durasi) var(--kurva), border-color var(--durasi) var(--kurva), box-shadow var(--durasi) var(--kurva);
+}
+
+.org-node-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--warna-info-garis);
+    box-shadow: 0 12px 24px -10px rgba(21, 128, 61, 0.22);
+}
+
+.org-node-card.is-root {
+    width: 265px;
+    border: 1.5px solid #86efac;
+    background: linear-gradient(180deg, #f3fcf6 0%, var(--warna-kartu) 52%);
+}
+
+.org-node-avatar {
+    width: 56px;
+    height: 56px;
+    margin: 0 auto 10px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: linear-gradient(135deg, var(--warna-utama), var(--warna-utama-gelap));
+    color: var(--warna-teks-terang);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    font-weight: 700;
+    border: 2px solid var(--warna-kartu);
+    box-shadow: 0 4px 12px rgba(21, 128, 61, 0.24);
+}
+
+.org-node-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.org-node-role {
+    display: inline-block;
+    padding: 2px 8px;
+    margin-bottom: 5px;
+    border-radius: 999px;
+    background: var(--warna-utama-lembut);
+    color: var(--warna-utama);
+    font-size: 11px;
+    font-weight: 600;
+    line-height: 1.3;
+}
+
+.org-node-name {
+    display: block;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: var(--warna-teks);
+    margin-bottom: 4px;
+}
+
+.org-node-task {
+    margin: 0;
+    font-size: 11.75px;
+    line-height: 1.48;
+    color: var(--warna-teks-sekunder);
+}
+
+.org-form-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 14px;
+}
+
+.org-manage-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.org-manage-item {
+    border: 1px solid var(--warna-garis);
+    border-radius: var(--radius);
+    background: var(--warna-permukaan);
+    overflow: hidden;
+}
+
+.org-manage-item summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 14px;
+    cursor: pointer;
+}
+
+.org-manage-item summary::-webkit-details-marker {
+    display: none;
+}
+
+.org-manage-summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.org-mini-avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 999px;
+    overflow: hidden;
+    background: var(--warna-utama);
+    color: var(--warna-teks-terang);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 14px;
+    flex-shrink: 0;
+}
+
+.org-mini-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.org-manage-body {
+    padding: 14px;
+    border-top: 1px solid var(--warna-garis);
+    background: var(--warna-kartu);
+}
+
+@media (max-width: 640px) {
+    .org-form-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .harpa-tab-struktur {
+        padding: 16px 14px 18px;
     }
 }
 

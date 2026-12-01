@@ -208,6 +208,11 @@ function buildHarpaLogoGroup() {
 class HarpaAbout3DController {
     constructor(modalEl) {
         this.modal = modalEl;
+        this.dialogEl = modalEl.querySelector('#harpa-modal-dialog');
+        this.tabButtons = modalEl.querySelectorAll('[data-harpa-tab]');
+        this.panelTentang = modalEl.querySelector('#harpa-panel-tentang');
+        this.panelStruktur = modalEl.querySelector('#harpa-panel-struktur');
+        this.activeTab = 'tentang';
         this.stageWrap = modalEl.querySelector('#harpa-3d-stage-wrap');
         this.canvasHost = modalEl.querySelector('#harpa-3d-canvas');
         this.fallbackEl = modalEl.querySelector('#harpa-3d-fallback');
@@ -264,6 +269,14 @@ class HarpaAbout3DController {
         // Tombol tutup & klik backdrop
         this.modal.querySelectorAll('[data-harpa-close]').forEach((el) => {
             el.addEventListener('click', () => this.close());
+        });
+
+        // Perpindahan tab Tentang HARPA (3D) <-> Struktur (Logic Map)
+        this.tabButtons.forEach((btn) => {
+            btn.addEventListener('click', () => {
+                const targetTab = btn.dataset.harpaTab || 'tentang';
+                this.switchTab(targetTab);
+            });
         });
 
         // Tutup dengan tombol Escape
@@ -412,6 +425,39 @@ class HarpaAbout3DController {
         this.pulseBoost = 1.0;
     }
 
+    switchTab(tabName) {
+        this.activeTab = tabName === 'struktur' ? 'struktur' : 'tentang';
+        const isStruktur = this.activeTab === 'struktur';
+
+        this.tabButtons.forEach((btn) => {
+            const aktif = btn.dataset.harpaTab === this.activeTab;
+            btn.classList.toggle('is-active', aktif);
+            btn.setAttribute('aria-selected', aktif ? 'true' : 'false');
+        });
+
+        if (this.dialogEl) {
+            this.dialogEl.classList.toggle('is-tab-struktur', isStruktur);
+        }
+        if (this.panelTentang) {
+            this.panelTentang.hidden = isStruktur;
+        }
+        if (this.panelStruktur) {
+            this.panelStruktur.hidden = !isStruktur;
+        }
+
+        if (isStruktur) {
+            // Hentikan loop 3D saat tab Struktur aktif agar hemat GPU & 3D benar-benar digantikan logic map
+            this.stopLoop();
+        } else if (this.isOpen) {
+            this.ensureScene().then(() => {
+                if (!this.isOpen || this.activeTab !== 'tentang') return;
+                this.resizeRenderer();
+                this.pulseBoost = 0.65;
+                this.startLoop();
+            });
+        }
+    }
+
     async open(triggerEl) {
         if (this.closeTimer) {
             clearTimeout(this.closeTimer);
@@ -420,6 +466,7 @@ class HarpaAbout3DController {
 
         this.lastTrigger = triggerEl || null;
         this.isOpen = true;
+        this.switchTab('tentang');
         this.modal.hidden = false;
         this.modal.classList.remove('is-closing');
         document.body.classList.add('has-harpa-modal');

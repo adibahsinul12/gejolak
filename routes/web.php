@@ -17,9 +17,12 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\ManualPriceController;
 use App\Http\Controllers\MonthlyReportController;
+use App\Http\Controllers\OrgStructureController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\StockRecordController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/struktur-foto/{orgMember}', [OrgStructureController::class, 'photo'])->name('struktur.foto');
 
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -52,6 +55,13 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::get('/arsip/ekspor', [ArchiveController::class, 'exportExcel'])->name('arsip.ekspor');
     Route::get('/laporan-bulanan', [MonthlyReportController::class, 'index'])->name('laporan.bulanan');
     Route::get('/laporan-bulanan/ekspor', [MonthlyReportController::class, 'exportExcel'])->name('laporan.bulanan.ekspor');
+
+    Route::middleware('role:admin,pimpinan')->prefix('struktur-organisasi')->name('struktur.')->group(function () {
+        Route::get('/', [OrgStructureController::class, 'index'])->name('index');
+        Route::post('/', [OrgStructureController::class, 'store'])->name('store');
+        Route::put('/{orgMember}', [OrgStructureController::class, 'update'])->name('update');
+        Route::delete('/{orgMember}', [OrgStructureController::class, 'destroy'])->name('destroy');
+    });
 
     Route::middleware('role:admin,enumerator')->group(function () {
         Route::get('/harga-manual', [ManualPriceController::class, 'create'])->name('harga-manual.create');
