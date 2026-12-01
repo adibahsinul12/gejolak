@@ -81,6 +81,9 @@
                     <div class="nav-group {{ $isAdminActive ? 'is-active' : '' }}">
                         <button type="button" class="nav-trigger" aria-expanded="false">
                             <span>Admin</span>
+                            @if(($pendingResetCount ?? 0) > 0)
+                                <span class="notif-badge" title="{{ $pendingResetCount }} permintaan reset sandi menunggu">{{ $pendingResetCount }}</span>
+                            @endif
                             <svg class="chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
                         </button>
                         <div class="nav-dropdown">
@@ -90,7 +93,12 @@
                             <a href="{{ route('admin.ambang.index') }}" class="{{ request()->routeIs('admin.ambang.*') ? 'is-active' : '' }}">Pengaturan Ambang</a>
                             <a href="{{ route('admin.acuan.index') }}" class="{{ request()->routeIs('admin.acuan.*') ? 'is-active' : '' }}">Harga Acuan</a>
                             <a href="{{ route('admin.log.index') }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
-                            <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">Pengguna</a>
+                            <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
+                                Pengguna
+                                @if(($pendingResetCount ?? 0) > 0)
+                                    <span class="notif-badge" style="margin-left: 6px;">{{ $pendingResetCount }}</span>
+                                @endif
+                            </a>
                         </div>
                     </div>
                 @endif
@@ -216,7 +224,12 @@
                     <a href="{{ route('admin.ambang.index') }}" class="{{ request()->routeIs('admin.ambang.*') ? 'is-active' : '' }}">Pengaturan Ambang</a>
                     <a href="{{ route('admin.acuan.index') }}" class="{{ request()->routeIs('admin.acuan.*') ? 'is-active' : '' }}">Harga Acuan</a>
                     <a href="{{ route('admin.log.index') }}" class="{{ request()->routeIs('admin.log.*') ? 'is-active' : '' }}">Log Aktivitas</a>
-                    <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">Pengguna</a>
+                    <a href="{{ route('admin.users.index') }}" class="{{ request()->routeIs('admin.users.*') ? 'is-active' : '' }}">
+                        Pengguna
+                        @if(($pendingResetCount ?? 0) > 0)
+                            <span class="notif-badge" style="margin-left: 6px;">{{ $pendingResetCount }}</span>
+                        @endif
+                    </a>
                 @endif
             </nav>
         </div>
@@ -252,6 +265,16 @@
                 <span aria-hidden="true">/</span>
                 <span>@yield('title', 'Halaman')</span>
             </nav>
+        </div>
+    @endif
+
+    @if($user->isAdmin() && ($pendingResetCount ?? 0) > 0 && !request()->routeIs('admin.users.*'))
+        <div class="admin-reset-notif no-print" role="status">
+            <div class="admin-reset-notif-text">
+                <span class="notif-badge">{{ $pendingResetCount }}</span>
+                <span>Ada <strong>{{ $pendingResetCount }} permintaan reset kata sandi</strong> dari pengguna yang menunggu ditangani Admin.</span>
+            </div>
+            <a href="{{ route('admin.users.index') }}" class="btn">Tinjau &amp; Reset</a>
         </div>
     @endif
 

@@ -52,6 +52,13 @@ class PasswordResetTest extends TestCase
             ->post(route('admin.users.reset-password', $enum), ['password_baru' => 'baru123'])
             ->assertForbidden();
 
+        // Admin langsung melihat banner notifikasi di Dashboard sebelum membuka menu Pengguna
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertSee('permintaan reset kata sandi')
+            ->assertSee('Tinjau');
+
         // Admin melihat permintaan masuk dan melakukan reset password
         $this->actingAs($admin)
             ->get(route('admin.users.index'))
@@ -63,6 +70,12 @@ class PasswordResetTest extends TestCase
             ->post(route('admin.users.reset-password', $enum), ['password_baru' => 'sandireset2026'])
             ->assertRedirect(route('admin.users.index'))
             ->assertSessionHas('ok');
+
+        // Setelah direset, banner notifikasi hilang dari Dashboard
+        $this->actingAs($admin)
+            ->get(route('dashboard'))
+            ->assertOk()
+            ->assertDontSee('permintaan reset kata sandi');
 
         $enum->refresh();
         $this->assertTrue(Hash::check('sandireset2026', $enum->password));
