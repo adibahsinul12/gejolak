@@ -77,6 +77,7 @@
         </table>
 
         @if(!empty($ringkasBulan))
+            <input type="hidden" name="filter_bulan_aktif" value="1">
             <h3>Standar Periode Per Bulan</h3>
             @if(count($ringkasBulan) > 1)
                 <div class="alert info">

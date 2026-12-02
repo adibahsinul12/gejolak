@@ -6,6 +6,7 @@ use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
 use App\Models\PriceAlert;
+use App\Models\StockRecord;
 use App\Models\User;
 use Database\Seeders\CommoditySeeder;
 use Database\Seeders\MarketSeeder;
@@ -83,5 +84,20 @@ class ChatbotTest extends TestCase
             ->postJson(route('asisten.tanya'), ['pesan' => 'Cara impor excel']);
         $respImpor->assertOk();
         $this->assertStringContainsString('Impor Data', $respImpor->json('reply'));
+
+        // Pertanyaan stok tidak boleh error 500 dan membaca data stock_records dengan benar
+        StockRecord::create([
+            'bulan'        => '2025-09',
+            'commodity_id' => $telur->id,
+            'jumlah'       => 125.5,
+            'satuan'       => 'kg',
+            'user_id'      => $admin->id,
+        ]);
+
+        $respStok = $this->actingAs($admin)
+            ->postJson(route('asisten.tanya'), ['pesan' => 'Cek stok akhir bulan']);
+        $respStok->assertOk();
+        $this->assertStringContainsString('2025-09', $respStok->json('reply'));
+        $this->assertStringContainsString('125,5', $respStok->json('reply'));
     }
 }

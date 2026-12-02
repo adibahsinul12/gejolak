@@ -759,19 +759,37 @@
         });
     }
 
-    // 7. Kunci / Logout otomatis setelah 300 detik (5 menit) tidak ada aktivitas
+    // 7. Kunci / Logout otomatis setelah 300 detik (5 menit) tidak ada aktivitas (tersinkron antar tab)
     var autoLogoutForm = document.getElementById('harpa-auto-logout-form');
     var idleBanner = document.getElementById('harpa-idle-banner');
     var idleCountEl = document.getElementById('harpa-idle-countdown');
     if (autoLogoutForm) {
         var BATAS_IDLE_DETIK = {{ max(30, (int) config('session.idle_timeout', 300)) }};
         var PERINGATAN_DETIK = 30;
+        var IDLE_STORAGE_KEY = 'harpa_last_active_ts';
         var terakhirAktif = Date.now();
         var sudahKeluar = false;
 
+        function simpanAktivitas(ts) {
+            terakhirAktif = ts;
+            try { localStorage.setItem(IDLE_STORAGE_KEY, String(ts)); } catch (err) {}
+        }
+
+        function ambilAktivitasTerakhir() {
+            try {
+                var tersimpan = parseInt(localStorage.getItem(IDLE_STORAGE_KEY) || '0', 10);
+                if (tersimpan > terakhirAktif) {
+                    terakhirAktif = tersimpan;
+                }
+            } catch (err) {}
+            return terakhirAktif;
+        }
+
+        simpanAktivitas(Date.now());
+
         function catatAktivitas() {
             if (sudahKeluar) return;
-            terakhirAktif = Date.now();
+            simpanAktivitas(Date.now());
             if (idleBanner && !idleBanner.hidden) {
                 idleBanner.hidden = true;
             }
@@ -781,9 +799,21 @@
             window.addEventListener(ev, catatAktivitas, { passive: true });
         });
 
+        window.addEventListener('storage', function (e) {
+            if (e.key === IDLE_STORAGE_KEY && e.newValue) {
+                var tsBaru = parseInt(e.newValue, 10);
+                if (tsBaru > terakhirAktif) {
+                    terakhirAktif = tsBaru;
+                    if (idleBanner && !idleBanner.hidden) {
+                        idleBanner.hidden = true;
+                    }
+                }
+            }
+        });
+
         setInterval(function () {
             if (sudahKeluar) return;
-            var diamDetik = Math.floor((Date.now() - terakhirAktif) / 1000);
+            var diamDetik = Math.floor((Date.now() - ambilAktivitasTerakhir()) / 1000);
             var sisa = BATAS_IDLE_DETIK - diamDetik;
 
             if (sisa <= 0) {
@@ -795,6 +825,8 @@
             if (sisa <= PERINGATAN_DETIK && idleBanner && idleCountEl) {
                 idleCountEl.textContent = String(sisa);
                 idleBanner.hidden = false;
+            } else if (idleBanner && !idleBanner.hidden) {
+                idleBanner.hidden = true;
             }
         }, 1000);
     }

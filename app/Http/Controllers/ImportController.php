@@ -241,7 +241,7 @@ class ImportController extends Controller
         $rows = collect($hasil['rows']);
 
         // Jika pengguna memilih filter bulan tertentu (mis. berkas gabungan 30+30 hari 2 bulan), saring per YYYY-MM
-        if ($request->has('bulan')) {
+        if ($request->boolean('filter_bulan_aktif') || $request->has('bulan')) {
             $bulanDipilih = array_values(array_filter(
                 (array) $request->input('bulan', []),
                 fn ($b) => is_string($b) && preg_match('/^\d{4}-\d{2}$/', $b) === 1
@@ -356,6 +356,20 @@ class ImportController extends Controller
 
             $jumlah = Price::where('import_id', $locked->id)->delete();
             $locked->update(['status' => 'dibatalkan']);
+
+            // Bersihkan peringatan yatim (price_alerts) yang harganya sudah terhapus pada pasar & jenis terkait
+            DB::table('price_alerts')
+                ->where('jenis', $locked->jenis)
+                ->where('market_id', $locked->market_id)
+                ->whereNotExists(function ($q) {
+                    $q->select(DB::raw(1))
+                        ->from('prices')
+                        ->whereColumn('prices.tanggal', 'price_alerts.tanggal')
+                        ->whereColumn('prices.commodity_id', 'price_alerts.commodity_id')
+                        ->whereColumn('prices.jenis', 'price_alerts.jenis')
+                        ->whereColumn('prices.market_id', 'price_alerts.market_id');
+                })
+                ->delete();
 
             return ['sudah_batal' => false, 'dihapus' => $jumlah];
         });

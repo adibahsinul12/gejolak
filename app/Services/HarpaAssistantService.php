@@ -64,7 +64,7 @@ class HarpaAssistantService
 
         // 3. Cek pertanyaan tentang stok akhir bulan
         if ($this->cocokSalahSatu($low, ['stok', 'persediaan', 'gudang'])) {
-            return $this->jawabStok($marketFilterId, $saranDefault);
+            return $this->jawabStok($saranDefault);
         }
 
         // 4. Cek pertanyaan tentang gejolak / peringatan / anomali
@@ -283,12 +283,11 @@ class HarpaAssistantService
         ];
     }
 
-    private function jawabStok(?int $marketFilterId, array $saranDefault): array
+    private function jawabStok(array $saranDefault): array
     {
-        $rows = StockRecord::with(['commodity', 'market'])
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
-            ->orderBy('tahun', 'desc')
+        $rows = StockRecord::with('commodity')
             ->orderBy('bulan', 'desc')
+            ->orderBy('commodity_id')
             ->limit(5)
             ->get();
 
@@ -301,13 +300,11 @@ class HarpaAssistantService
         }
 
         $baris = $rows->map(fn (StockRecord $s) => sprintf(
-            '• %02d/%d — %s (%s): %s %s',
+            '• %s — %s: %s %s',
             $s->bulan,
-            $s->tahun,
             $s->commodity?->nama ?? '-',
-            $s->market?->nama ?? '-',
             number_format((float) $s->jumlah, 1, ',', '.'),
-            $s->commodity?->satuan ?? ''
+            $s->satuan ?: ($s->commodity?->satuan ?? '')
         ))->all();
 
         return [

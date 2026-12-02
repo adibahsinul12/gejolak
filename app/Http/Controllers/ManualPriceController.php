@@ -43,7 +43,10 @@ class ManualPriceController extends Controller
             $marketId = (int) $markets->first()?->id;
         }
 
-        $tanggal = $request->input('tanggal') ?: now()->format('Y-m-d');
+        $tanggalInput = trim((string) $request->input('tanggal', ''));
+        $tanggal = (preg_match('/^\d{4}-\d{2}-\d{2}$/', $tanggalInput) && strtotime($tanggalInput) !== false)
+            ? $tanggalInput
+            : now()->format('Y-m-d');
         $commodities = Commodity::aktif()->untukJenis($jenis)->orderBy('nama')->get();
 
         // Muat harga yang sudah ada pada tanggal & pasar terpilih agar mudah diperbarui
