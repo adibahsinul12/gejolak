@@ -306,6 +306,8 @@
     <input type="hidden" name="alasan" value="idle">
 </form>
 
+<script src="{{ asset('js/harpa-combobox.js') }}?v={{ filemtime(public_path('js/harpa-combobox.js')) }}" defer></script>
+
 <script>
 (function () {
     // 1. Bungkus otomatis setiap tabel agar responsif + paginasi 10 baris/halaman untuk tabel panjang non-form

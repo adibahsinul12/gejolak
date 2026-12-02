@@ -50,8 +50,24 @@ class MarketController extends Controller
 
     private function data(Request $request, ?Market $market = null): array
     {
+        // Rapikan spasi ganda agar tidak memicu duplikasi akibat spasi
+        $namaRapih = trim(preg_replace('/\s+/', ' ', (string) $request->input('nama', '')));
+        $request->merge(['nama' => $namaRapih]);
+
         $data = $request->validate([
-            'nama'   => ['required', 'max:100', Rule::unique('markets', 'nama')->ignore($market?->id)],
+            'nama'   => [
+                'required',
+                'max:100',
+                Rule::unique('markets', 'nama')->ignore($market?->id),
+                function (string $attribute, mixed $value, \Closure $fail) use ($market) {
+                    $duplikat = Market::whereRaw('LOWER(nama) = ?', [mb_strtolower((string) $value)])
+                        ->when($market?->id, fn ($q) => $q->where('id', '!=', $market->id))
+                        ->exists();
+                    if ($duplikat) {
+                        $fail('Nama pasar tersebut sudah terdaftar (tidak membedakan huruf besar/kecil).');
+                    }
+                },
+            ],
             'jenis'  => ['required', 'in:produsen,konsumen'],
             'lokasi' => ['nullable', 'max:150'],
         ]);
