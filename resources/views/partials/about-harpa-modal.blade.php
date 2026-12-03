@@ -176,78 +176,81 @@
         </div>
 
         @if(!empty($tampilkanLandingPresentasi))
-            {{-- TAB 3: Presentasi / Landing Page Ringkas (dapat diaktifkan/dinonaktifkan Admin) --}}
+            {{-- TAB 3: Presentasi / Landing Page Ringkas (selaras Bab I Laporan, dapat diaktifkan/dinonaktifkan Admin) --}}
             <div class="harpa-tab-panel harpa-tab-presentasi" id="harpa-panel-presentasi" role="tabpanel" hidden>
                 {{-- Seksi 1: Hero Editorial --}}
                 <section class="harpa-lp-hero lp-reveal is-visible">
                     <div class="harpa-lp-eyebrow">
                         <span class="pulse-dot" aria-hidden="true"></span>
-                        <span>Bidang Ketahanan Pangan &middot; Kota Singkawang</span>
+                        <span>Bab I &middot; Bidang Ketahanan Pangan Kota Singkawang</span>
                     </div>
 
                     <h2 class="harpa-lp-title">
-                        Deteksi Dini Gejolak Harga Pangan Sebelum Meluas.
+                        Deteksi Dini Gejolak Harga Pangan Berbasis Machine Learning.
                     </h2>
 
                     <p class="harpa-lp-lead">
-                        <strong>HARPA (Harga Pangan)</strong> menyatukan pencatatan harga harian dari pasar
-                        <strong>Produsen</strong> dan <strong>Konsumen</strong> (Pasar Beringin &amp; Pasar Alianyang),
-                        mendeteksi anomali harga secara otomatis, dan menyusunnya menjadi laporan siap ambil keputusan bagi pimpinan.
+                        Mendukung amanat <strong>UU No. 18 Tahun 2012</strong> tentang Pangan dan penyelenggaraan
+                        <strong>Kios Pangan (Perwali Singkawang No. 36 Tahun 2024)</strong>, <strong>HARPA</strong> mengolah
+                        rekap harga harian tingkat <strong>Produsen</strong> dan <strong>Konsumen</strong> menjadi deteksi
+                        anomali otomatis berbasis <em>Isolation Forest</em> yang dibandingkan dengan Persentase Perubahan dan <em>Z-Score</em>.
                     </p>
 
                     <div class="harpa-lp-actions">
-                        <button type="button" class="btn harpa-lp-btn-primary" data-harpa-scroll-to="#harpa-lp-alur">
-                            Lihat Alur Kerja &darr;
+                        <button type="button" class="btn harpa-lp-btn-primary" data-harpa-scroll-to="#harpa-lp-latar">
+                            Lihat Latar Belakang &darr;
                         </button>
                         <button type="button" class="btn secondary harpa-lp-btn-ghost" data-harpa-goto-tab="struktur">
                             Buka Struktur Tim &rarr;
                         </button>
                     </div>
 
-                    <div class="harpa-lp-metrics" aria-label="Ringkasan kapabilitas HARPA">
+                    <div class="harpa-lp-metrics" aria-label="Ringkasan konteks lapangan HARPA">
                         <div class="harpa-lp-metric">
-                            <span class="harpa-lp-metric-label">Cakupan Pasar</span>
-                            <strong class="harpa-lp-metric-val">Produsen &amp; Konsumen</strong>
-                            <span class="harpa-lp-metric-sub">Multi-pasar, nama toko, &amp; stok akhir bulan</span>
+                            <span class="harpa-lp-metric-label">Cakupan Pemantauan</span>
+                            <strong class="harpa-lp-metric-val">1 Produsen &middot; 2 Konsumen</strong>
+                            <span class="harpa-lp-metric-sub">Ayam hidup &amp; telur (produsen) serta &plusmn;25 komoditas konsumen</span>
                         </div>
                         <div class="harpa-lp-metric">
-                            <span class="harpa-lp-metric-label">Mesin Deteksi</span>
-                            <strong class="harpa-lp-metric-val">3 Metode Hibrida</strong>
-                            <span class="harpa-lp-metric-sub">Perwali 36/2024, Rolling Z-Score, Isolation Forest</span>
+                            <span class="harpa-lp-metric-label">Contoh Volatilitas Nyata</span>
+                            <strong class="harpa-lp-metric-val">Rp29rb &rarr; Rp105rb/kg</strong>
+                            <span class="harpa-lp-metric-sub">Fluktuasi cabai rawit merah Singkawang (Nov 2025–Jul 2026)</span>
                         </div>
                         <div class="harpa-lp-metric">
-                            <span class="harpa-lp-metric-label">Keluaran &amp; Audit</span>
-                            <strong class="harpa-lp-metric-val">Laporan Excel &amp; PDF</strong>
-                            <span class="harpa-lp-metric-sub">Alasan gejolak, grafik tren, &amp; audit MySQL</span>
+                            <span class="harpa-lp-metric-label">Pendekatan Deteksi</span>
+                            <strong class="harpa-lp-metric-val">Isolation Forest + Statistik</strong>
+                            <span class="harpa-lp-metric-sub">Deteksi <em>unsupervised</em> dibandingkan % Perubahan &amp; Z-Score</span>
                         </div>
                     </div>
                 </section>
 
-                {{-- Seksi 2: Mengapa HARPA Dibuat (Komparasi 2 Kolom Hairline) --}}
-                <section class="harpa-lp-section lp-reveal">
+                {{-- Seksi 2: Latar Belakang & Rumusan Solusi (Sesuai Bab 1.1 & 1.2) --}}
+                <section class="harpa-lp-section lp-reveal" id="harpa-lp-latar">
                     <div class="harpa-lp-sec-head">
-                        <span class="harpa-lp-kicker">Latar Belakang</span>
-                        <h3>Mengapa HARPA Dibuat?</h3>
+                        <span class="harpa-lp-kicker">Latar Belakang &amp; Permasalahan</span>
+                        <h3>Dari Kendala Rekap Manual ke Sistem Terstruktur</h3>
                     </div>
 
                     <div class="harpa-lp-compare">
                         <div class="harpa-lp-compare-col is-before">
-                            <div class="harpa-lp-col-tag">Tantangan Sebelumnya</div>
+                            <div class="harpa-lp-col-tag">5 Kendala Pengolahan Manual</div>
                             <ul class="harpa-lp-list">
-                                <li>Rekap harga harian tersebar di banyak berkas Excel terpisah antar pasar.</li>
-                                <li>Pengecekan lonjakan harga masih dilakukan manual sehingga rawan terlewat.</li>
-                                <li>Alasan penyebab kenaikan harga dari lapangan sering tidak terdokumentasi rapi.</li>
-                                <li>Penyusunan laporan bulanan dan perbandingan antar bulan memakan waktu.</li>
+                                <li>Grafik perkembangan harga disusun satu per satu untuk tiap komoditas di Excel setiap bulan.</li>
+                                <li>Format berkas antarperiode tidak seragam (judul, urutan kolom, jumlah <em>sheet</em>, penulisan angka).</li>
+                                <li>Hari tanpa pencatatan terisi nilai <strong>nol (0)</strong> sehingga harus dibersihkan sebelum analisis.</li>
+                                <li>Lonjakan harga baru diketahui secara visual setelah rekap dibaca, tanpa penanda otomatis.</li>
+                                <li>Alasan kenaikan atau penurunan harga belum terdokumentasi terstruktur sehingga sulit ditelusuri.</li>
                             </ul>
                         </div>
 
                         <div class="harpa-lp-compare-col is-after">
-                            <div class="harpa-lp-col-tag is-emerald">Pendekatan HARPA</div>
+                            <div class="harpa-lp-col-tag is-emerald">Solusi &amp; Tujuan HARPA</div>
                             <ul class="harpa-lp-list">
-                                <li>Impor Excel otomatis &amp; input harian cepat terpusat dalam satu basis data.</li>
-                                <li>Deteksi gejolak berjalan otomatis dengan 3 lapis metode statistik &amp; ML.</li>
-                                <li>Setiap peringatan dapat langsung dilengkapi alasan lapangan oleh enumerator.</li>
-                                <li>Grafik tren, selisih produsen–konsumen, dan Laporan Bulanan siap 1 klik.</li>
+                                <li>Grafik harga harian, mingguan, dan bulanan terbentuk otomatis dari basis data MySQL.</li>
+                                <li>Impor berkas Excel beragam format dinormalisasi otomatis &amp; nilai nol (0) dibersihkan.</li>
+                                <li>Deteksi anomali <strong>Isolation Forest</strong> berjalan tanpa butuh data latih berlabel.</li>
+                                <li>Hasil ML dibandingkan dengan <strong>Persentase Perubahan</strong> &amp; <strong>Z-Score</strong> agar mudah diuji dan dijelaskan.</li>
+                                <li>Kolom <strong>Alasan Gejolak</strong>, arsip terfilter, dan Laporan Bulanan siap mendukung keputusan dinas.</li>
                             </ul>
                         </div>
                     </div>
