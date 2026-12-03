@@ -20,6 +20,9 @@ class User extends Authenticatable
      */
 protected $fillable = [
     'name',
+    'jabatan',
+    'no_hp',
+    'tanggal_lahir',
     'username',
     'password',
     'role',
@@ -47,6 +50,7 @@ protected $fillable = [
     {
         return [
             'email_verified_at' => 'datetime',
+            'tanggal_lahir' => 'date',
             'password' => 'hashed',
             'aktif' => 'boolean',
         ];

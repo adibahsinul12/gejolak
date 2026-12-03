@@ -55,4 +55,27 @@ class ProfileTest extends TestCase
             ActivityLog::where('aksi', 'ubah_password')->where('user_id', $user->id)->exists()
         );
     }
+
+    public function test_pengguna_bisa_ubah_biodata_tanpa_bisa_ubah_role(): void
+    {
+        $user = User::where('username', 'produsen')->firstOrFail();
+
+        $this->actingAs($user)
+            ->post(route('profil.update'), [
+                'name'          => 'Budi Santoso',
+                'jabatan'       => 'Enumerator Pasar Produsen',
+                'no_hp'         => '0812-3456-7890',
+                'tanggal_lahir' => '1995-05-12',
+                'role'          => 'admin', // harus diabaikan
+            ])
+            ->assertRedirect(route('profil.show'))
+            ->assertSessionHas('ok');
+
+        $user->refresh();
+        $this->assertSame('Budi Santoso', $user->name);
+        $this->assertSame('Enumerator Pasar Produsen', $user->jabatan);
+        $this->assertSame('0812-3456-7890', $user->no_hp);
+        $this->assertSame('1995-05-12', $user->tanggal_lahir->format('Y-m-d'));
+        $this->assertSame('enumerator', $user->role);
+    }
 }

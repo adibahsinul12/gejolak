@@ -40,6 +40,7 @@ Route::middleware(['auth', 'aktif'])->group(function () {
         ->middleware('throttle:30,1')
         ->name('asisten.tanya');
     Route::get('/profil', [ProfileController::class, 'show'])->name('profil.show');
+    Route::post('/profil/biodata', [ProfileController::class, 'updateProfile'])->name('profil.update');
     Route::post('/profil/password', [ProfileController::class, 'updatePassword'])->name('profil.password');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::post('/jenis', [JenisController::class, 'set'])->name('jenis.set');
