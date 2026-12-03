@@ -8,6 +8,8 @@ use App\Models\Market;
 use App\Models\PasswordResetRequest;
 use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Validation\Rule;
 
 class UserController extends Controller
@@ -77,6 +79,7 @@ class UserController extends Controller
         }
 
         $user->update(['aktif' => false]);
+        $this->putusSesiPengguna($user->id);
 
         return redirect()->route('admin.users.index')->with('ok', 'Pengguna dinonaktifkan.');
     }
@@ -91,6 +94,7 @@ class UserController extends Controller
         ]);
 
         $user->update(['password' => $data['password_baru']]);
+        $this->putusSesiPengguna($user->id);
 
         PasswordResetRequest::where('user_id', $user->id)
             ->where('status', 'menunggu')
@@ -100,7 +104,7 @@ class UserController extends Controller
                 'ditangani_pada' => now(),
             ]);
 
-        ActivityLog::catat('reset_password_admin', "Admin mereset kata sandi pengguna '{$user->username}'.", $user->id);
+        ActivityLog::catat('reset_password_admin', "Admin mereset kata sandi pengguna '{$user->username}'.", auth()->id());
 
         return redirect()->route('admin.users.index')
             ->with('ok', "Kata sandi untuk {$user->name} ({$user->username}) berhasil direset.");
@@ -117,6 +121,13 @@ class UserController extends Controller
         }
 
         return redirect()->route('admin.users.index')->with('ok', 'Permintaan reset kata sandi telah ditutup.');
+    }
+
+    private function putusSesiPengguna(int $userId): void
+    {
+        if (config('session.driver') === 'database' && Schema::hasTable(config('session.table', 'sessions'))) {
+            DB::table(config('session.table', 'sessions'))->where('user_id', $userId)->delete();
+        }
     }
 
     private function data(Request $request, ?User $user = null): array

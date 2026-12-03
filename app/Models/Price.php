@@ -6,7 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class Price extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'tanggal',
+        'commodity_id',
+        'jenis',
+        'market_id',
+        'harga',
+        'sumber',
+        'import_id',
+    ];
 
     protected $casts = [
         'tanggal' => 'date',

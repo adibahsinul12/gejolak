@@ -6,7 +6,18 @@ use Illuminate\Database\Eloquent\Model;
 
 class Import extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'nama_file',
+        'jenis',
+        'market_id',
+        'user_id',
+        'periode_mulai',
+        'periode_akhir',
+        'jumlah_baris',
+        'jumlah_dilewati',
+        'status',
+        'catatan',
+    ];
 
     protected $casts = [
         'periode_mulai'   => 'date',

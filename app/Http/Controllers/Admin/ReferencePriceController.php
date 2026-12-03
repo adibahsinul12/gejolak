@@ -22,7 +22,7 @@ class ReferencePriceController extends Controller
         $data = $request->validate([
             'commodity_id'   => ['required', 'exists:commodities,id'],
             'jenis'          => ['required', 'in:produsen,konsumen'],
-            'harga'          => ['required', 'numeric', 'min:1'],
+            'harga'          => ['required', 'numeric', 'min:1', 'max:999999999'],
             'berlaku_mulai'  => ['required', 'date'],
             'berlaku_sampai' => ['nullable', 'date', 'after_or_equal:berlaku_mulai'],
             'keterangan'     => ['nullable', 'string', 'max:255'],

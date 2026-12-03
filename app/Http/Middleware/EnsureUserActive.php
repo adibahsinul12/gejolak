@@ -19,6 +19,10 @@ class EnsureUserActive
             $request->session()->invalidate();
             $request->session()->regenerateToken();
 
+            if ($request->expectsJson()) {
+                return response()->json(['message' => 'Akun Anda tidak aktif. Hubungi admin.'], 403);
+            }
+
             return redirect()->route('login')
                 ->withErrors(['username' => 'Akun Anda tidak aktif. Hubungi admin.']);
         }

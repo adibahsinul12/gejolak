@@ -39,6 +39,9 @@ class ProfileController extends Controller
             'password' => $request->input('password_baru'),
         ]);
 
+        // Regenerasi ID sesi setelah perubahan kata sandi untuk mencegah session fixation
+        $request->session()->regenerate();
+
         ActivityLog::catat('ubah_password', 'Pengguna mengubah kata sandi akun sendiri ('.$user->username.').', $user->id);
 
         return redirect()->route('profil.show')->with('ok', 'Kata sandi berhasil diperbarui.');

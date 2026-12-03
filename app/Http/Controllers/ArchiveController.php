@@ -6,6 +6,7 @@ use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
 use App\Services\PriceSeriesService;
+use App\Support\InputSanitizer;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -123,7 +124,7 @@ class ArchiveController extends Controller
 
         $sheet->fromArray([
             ['ARSIP DATA MENTAH HARGA PANGAN (HARPA) — KOTA SINGKAWANG'],
-            ['Mode: '.ucfirst($ctx['jenis']).' | Pasar: '.$pasarLabel.' | Rentang: '.$rentangLabel.' | Total: '.$rows->count().' baris'],
+            [InputSanitizer::selExcel('Mode: '.ucfirst($ctx['jenis']).' | Pasar: '.$pasarLabel.' | Rentang: '.$rentangLabel.' | Total: '.$rows->count().' baris')],
             [],
             ['No', 'Tanggal', 'Komoditas', 'Satuan', 'Pasar', 'Jenis', 'Harga (Rp)', 'Sumber'],
         ], null, 'A1');
@@ -203,9 +204,10 @@ class ArchiveController extends Controller
             ? $request->input('sumber')
             : 'semua';
 
-        $dari   = $request->input('dari');
-        $sampai = $request->input('sampai');
-        $cari   = trim((string) $request->input('cari', ''));
+        $dari   = InputSanitizer::tanggal($request->input('dari'));
+        $sampai = InputSanitizer::tanggal($request->input('sampai'));
+        $cari   = mb_substr(trim((string) $request->input('cari', '')), 0, 100);
+        $cariLike = $cari !== '' ? InputSanitizer::escapeLike($cari) : '';
 
         /** @var Builder $query */
         $query = Price::with(['commodity', 'market'])
@@ -215,10 +217,10 @@ class ArchiveController extends Controller
             ->when($sumber !== 'semua', fn ($q) => $q->where('sumber', $sumber))
             ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
             ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai))
-            ->when($cari !== '', function ($q) use ($cari) {
-                $q->where(function ($sub) use ($cari) {
-                    $sub->whereHas('commodity', fn ($c) => $c->where('nama', 'like', "%{$cari}%"))
-                        ->orWhereHas('market', fn ($m) => $m->where('nama', 'like', "%{$cari}%"));
+            ->when($cariLike !== '', function ($q) use ($cariLike) {
+                $q->where(function ($sub) use ($cariLike) {
+                    $sub->whereHas('commodity', fn ($c) => $c->where('nama', 'like', "%{$cariLike}%"))
+                        ->orWhereHas('market', fn ($m) => $m->where('nama', 'like', "%{$cariLike}%"));
                 });
             });
 
@@ -239,6 +241,6 @@ class ArchiveController extends Controller
 
     private function amankanSelExcel(string $teks): string
     {
-        return preg_match('/^[=+\-@]/', $teks) ? "'".$teks : $teks;
+        return InputSanitizer::selExcel($teks);
     }
 }

@@ -6,7 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 
 class Commodity extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'nama',
+        'satuan',
+        'kelompok',
+        'untuk_produsen',
+        'untuk_konsumen',
+        'dipantau',
+        'untuk_stok',
+        'aktif',
+    ];
 
     protected $casts = [
         'untuk_produsen' => 'boolean',

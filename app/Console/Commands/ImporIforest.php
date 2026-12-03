@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Models\PriceAlert;
+use App\Support\InputSanitizer;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 
@@ -60,12 +61,29 @@ class ImporIforest extends Command
                 continue;
             }
 
+            $tanggal     = InputSanitizer::tanggal((string) $row[$indeks['tanggal']]);
+            $commodityId = (int) $row[$indeks['commodity_id']];
+            $marketId    = (int) $row[$indeks['market_id']];
+            $jenis       = trim((string) $row[$indeks['jenis']]);
+            $skorRaw     = trim((string) $row[$indeks['skor']]);
+
+            if (
+                $tanggal === null
+                || $commodityId <= 0
+                || $marketId <= 0
+                || ! in_array($jenis, ['produsen', 'konsumen'], true)
+                || ! is_numeric($skorRaw)
+                || ! is_finite((float) $skorRaw)
+            ) {
+                continue;
+            }
+
             $anomali[] = [
-                'tanggal'      => trim((string) $row[$indeks['tanggal']]),
-                'commodity_id' => (int) $row[$indeks['commodity_id']],
-                'market_id'    => (int) $row[$indeks['market_id']],
-                'jenis'        => trim((string) $row[$indeks['jenis']]),
-                'nilai'        => round((float) $row[$indeks['skor']], 4),
+                'tanggal'      => $tanggal,
+                'commodity_id' => $commodityId,
+                'market_id'    => $marketId,
+                'jenis'        => $jenis,
+                'nilai'        => round((float) $skorRaw, 4),
             ];
         }
         fclose($fp);

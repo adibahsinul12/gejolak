@@ -6,7 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class ReasonTemplate extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'teks',
+        'aktif',
+    ];
 
     protected $casts = ['aktif' => 'boolean'];
 

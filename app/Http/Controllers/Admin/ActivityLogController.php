@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\ActivityLog;
 use App\Services\PriceSeriesService;
+use App\Support\InputSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -13,11 +14,8 @@ class ActivityLogController extends Controller
     public function index(Request $request)
     {
         $tampilan = $request->input('tampilan') === 'bulanan' ? 'bulanan' : 'harian';
-        $aksi = trim((string) $request->input('aksi', ''));
-        $bulan = trim((string) $request->input('bulan', ''));
-        if (! preg_match('/^\d{4}-\d{2}$/', $bulan)) {
-            $bulan = '';
-        }
+        $aksi = mb_substr(trim((string) $request->input('aksi', '')), 0, 60);
+        $bulan = InputSanitizer::bulan($request->input('bulan')) ?? '';
 
         $baseQuery = ActivityLog::with('user')
             ->when($aksi !== '', fn ($q) => $q->where('aksi', $aksi))

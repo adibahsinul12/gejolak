@@ -10,10 +10,13 @@ use App\Models\Price;
 use App\Models\User;
 use App\Services\GejolakService;
 use App\Services\PriceSheetReader;
+use App\Support\InputSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Validation\Rule;
 
 class ImportController extends Controller
 {
@@ -89,7 +92,7 @@ class ImportController extends Controller
 
         $data = $request->validate([
             'jenis'     => ['required', 'in:produsen,konsumen'],
-            'market_id' => ['required', 'exists:markets,id'],
+            'market_id' => ['required', 'integer', Rule::exists('markets', 'id')->where('aktif', true)],
             'berkas'    => ['required', 'file', 'mimes:xls,xlsx', 'max:10240'],
         ]);
 
@@ -106,15 +109,22 @@ class ImportController extends Controller
         session()->forget('import_draft');
 
         $berkas = $request->file('berkas');
-        $ekstensi = strtolower($berkas->getClientOriginalExtension());
+        $ekstensi = strtolower((string) ($berkas->extension() ?: $berkas->getClientOriginalExtension()));
+        if (! in_array($ekstensi, ['xls', 'xlsx'], true)) {
+            $ekstensi = 'xlsx';
+        }
         $path = $berkas->storeAs('imports_tmp', now()->format('YmdHis').'_'.auth()->id().'_'.uniqid().'.'.$ekstensi);
 
         try {
             $hasil = $reader->read(Storage::path($path), $data['jenis']);
         } catch (\Throwable $e) {
             Storage::delete($path);
+            Log::warning('Gagal membaca berkas impor pada tahap preview.', [
+                'user_id' => $user->id,
+                'error'   => $e->getMessage(),
+            ]);
 
-            return back()->withErrors(['berkas' => 'Berkas tidak dapat dibaca: '.$e->getMessage()])->withInput();
+            return back()->withErrors(['berkas' => 'Berkas Excel tidak dapat dibaca. Pastikan berkas tidak rusak dan berformat .xls atau .xlsx yang valid.'])->withInput();
         }
 
         $adaLembarValid = collect($hasil['lembar'])->contains(fn ($l) => $l['valid'] && $l['jumlah_harga'] > 0);
@@ -217,8 +227,17 @@ class ImportController extends Controller
             }
         }
 
-        $lembarDipilih = $request->input('lembar');
-        if (! is_array($lembarDipilih) || count($lembarDipilih) === 0) {
+        $lembarInput = $request->input('lembar');
+        if (! is_array($lembarInput) || count($lembarInput) === 0) {
+            return redirect()->route('import.create')
+                ->withErrors(['lembar' => 'Pilih minimal satu lembar yang valid untuk diimpor.']);
+        }
+
+        $lembarDipilih = array_values(array_filter(
+            $lembarInput,
+            fn ($item) => is_string($item) && trim($item) !== '' && mb_strlen($item) <= 100
+        ));
+        if (count($lembarDipilih) === 0) {
             return redirect()->route('import.create')
                 ->withErrors(['lembar' => 'Pilih minimal satu lembar yang valid untuk diimpor.']);
         }
@@ -228,9 +247,13 @@ class ImportController extends Controller
         } catch (\Throwable $e) {
             Storage::delete($draft['path']);
             session()->forget('import_draft');
+            Log::warning('Gagal membaca berkas impor saat menyimpan.', [
+                'user_id' => $user->id,
+                'error'   => $e->getMessage(),
+            ]);
 
             return redirect()->route('import.create')
-                ->withErrors(['berkas' => 'Berkas tidak dapat dibaca saat menyimpan: '.$e->getMessage()]);
+                ->withErrors(['berkas' => 'Berkas Excel tidak dapat dibaca saat menyimpan. Silakan unggah ulang berkas yang valid.']);
         }
 
         if (empty($hasil['rows'])) {
@@ -243,8 +266,7 @@ class ImportController extends Controller
         // Jika pengguna memilih filter bulan tertentu (mis. berkas gabungan 30+30 hari 2 bulan), saring per YYYY-MM
         if ($request->boolean('filter_bulan_aktif') || $request->has('bulan')) {
             $bulanDipilih = array_values(array_filter(
-                (array) $request->input('bulan', []),
-                fn ($b) => is_string($b) && preg_match('/^\d{4}-\d{2}$/', $b) === 1
+                array_map(fn ($b) => InputSanitizer::bulan($b), (array) $request->input('bulan', []))
             ));
 
             if (count($bulanDipilih) === 0) {
@@ -344,11 +366,11 @@ class ImportController extends Controller
     {
         $user = auth()->user();
 
-        $hasil = DB::transaction(function () use ($import, $user) {
+        $hasil = DB::transaction(function () use ($import) {
             // Kunci baris impor agar klik ganda tidak memicu kondisi balapan
             $locked = Import::whereKey($import->id)->lockForUpdate()->firstOrFail();
 
-            abort_if($user->role === 'enumerator' && $locked->user_id !== $user->id, 403);
+            Gate::authorize('undo', $locked);
 
             if ($locked->status === 'dibatalkan') {
                 return ['sudah_batal' => true, 'dihapus' => 0];

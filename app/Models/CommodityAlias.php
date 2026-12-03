@@ -6,7 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 
 class CommodityAlias extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'commodity_id',
+        'alias',
+    ];
 
     public function commodity()
     {

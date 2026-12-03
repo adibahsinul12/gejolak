@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Commodity;
 use App\Models\StockRecord;
+use App\Support\InputSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
@@ -16,10 +17,7 @@ class StockRecordController extends Controller
             ? $user->market->jenis
             : session('jenis', 'konsumen');
 
-        $bulan = (string) $request->input('bulan');
-        if (! preg_match('/^\d{4}-\d{2}$/', $bulan)) {
-            $bulan = now()->format('Y-m');
-        }
+        $bulan = InputSanitizer::bulan($request->input('bulan')) ?? now()->format('Y-m');
 
         // Komoditas stok yang diaktifkan admin (fallback ke komoditas produsen jika belum ada yang ditandai)
         $komoditasStok = Commodity::aktif()->where('untuk_stok', true)->orderBy('nama')->get();
@@ -66,9 +64,9 @@ class StockRecordController extends Controller
         }
 
         $data = $request->validate([
-            'bulan'            => ['required', 'regex:/^\d{4}-\d{2}$/'],
+            'bulan'            => ['required', 'date_format:Y-m'],
             'stok'             => ['required', 'array'],
-            'stok.*.jumlah'    => ['nullable', 'numeric', 'min:0'],
+            'stok.*.jumlah'    => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'stok.*.satuan'    => ['nullable', 'string', 'max:30'],
             'stok.*.catatan'   => ['nullable', 'string', 'max:500'],
         ]);
@@ -108,7 +106,12 @@ class StockRecordController extends Controller
 
     public function updateCommodities(Request $request)
     {
-        $ids = array_map('intval', (array) $request->input('commodity_ids', []));
+        $data = $request->validate([
+            'commodity_ids'   => ['nullable', 'array'],
+            'commodity_ids.*' => ['integer', 'exists:commodities,id'],
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $data['commodity_ids'] ?? [])));
 
         DB::transaction(function () use ($ids) {
             Commodity::query()->update(['untuk_stok' => false]);

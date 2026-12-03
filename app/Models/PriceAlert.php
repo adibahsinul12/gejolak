@@ -6,7 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 
 class PriceAlert extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'tanggal',
+        'commodity_id',
+        'market_id',
+        'jenis',
+        'metode',
+        'nilai',
+        'tingkat',
+    ];
 
     protected $casts = [
         'tanggal' => 'date',

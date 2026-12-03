@@ -6,7 +6,11 @@ use Illuminate\Database\Eloquent\Model;
 
 class Threshold extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'commodity_id',
+        'persen',
+        'aktif',
+    ];
 
     protected $casts = [
         'persen' => 'float',

@@ -168,7 +168,7 @@
                                         <div>{{ $r->catatan }}</div>
                                     @endif
                                 </div>
-                                @if($bolehIsi)
+                                @can('delete', $r)
                                     <form method="POST" action="{{ route('peringatan.alasan.destroy', $r) }}" style="margin: 0;"
                                           data-confirm-title="Hapus Alasan?"
                                           data-confirm="Alasan perubahan harga ini akan dihapus dari daftar peringatan."
@@ -177,7 +177,7 @@
                                         @method('DELETE')
                                         <button type="submit" class="btn-alasan-hapus" title="Hapus alasan ini">Hapus</button>
                                     </form>
-                                @endif
+                                @endcan
                             </div>
                             <div class="hint" style="margin: 3px 0 0;">
                                 {{ $r->user?->name ?? '-' }} &middot; {{ $r->created_at->timezone('Asia/Pontianak')->format('d-m-Y H:i') }} WIB

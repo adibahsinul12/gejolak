@@ -6,6 +6,7 @@ use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\Price;
 use App\Services\PriceSeriesService;
+use App\Support\InputSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -80,8 +81,8 @@ class ChartController extends Controller
         $datasetsBanding = [];
         $barisBanding    = [];
         $labelsBanding   = [];
-        $dari            = $request->input('dari');
-        $sampai          = $request->input('sampai');
+        $dari            = InputSanitizer::tanggal($request->input('dari'));
+        $sampai          = InputSanitizer::tanggal($request->input('sampai'));
 
         if ($bandingPasar && $commodityId) {
             // Hitung seri & gejolak terpisah untuk setiap pasar (tidak menggabungkan seri harga untuk deteksi)
@@ -289,8 +290,8 @@ class ChartController extends Controller
             }
         }
 
-        $bulanInput = (string) $request->input('bulan');
-        if (preg_match('/^\d{4}-\d{2}$/', $bulanInput) && isset($daftarBulan[$bulanInput])) {
+        $bulanInput = InputSanitizer::bulan($request->input('bulan'));
+        if ($bulanInput !== null && isset($daftarBulan[$bulanInput])) {
             $bulan = $bulanInput;
         } else {
             $bulan = array_key_first($daftarBulan); // default: bulan terakhir yang punya data
@@ -418,8 +419,8 @@ class ChartController extends Controller
         $skala = in_array($request->input('skala'), ['harian', 'mingguan', 'bulanan'], true)
             ? $request->input('skala') : 'harian';
 
-        $dari   = $request->input('dari');
-        $sampai = $request->input('sampai');
+        $dari   = InputSanitizer::tanggal($request->input('dari'));
+        $sampai = InputSanitizer::tanggal($request->input('sampai'));
 
         $baris = [];
         $labels = [];

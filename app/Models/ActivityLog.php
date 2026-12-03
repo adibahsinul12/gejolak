@@ -7,7 +7,12 @@ use Illuminate\Support\Facades\Schema;
 
 class ActivityLog extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'user_id',
+        'aksi',
+        'keterangan',
+        'ip_address',
+    ];
 
     public function user()
     {

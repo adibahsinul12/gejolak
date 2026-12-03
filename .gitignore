@@ -24,6 +24,7 @@
 /storage/app/ml
 /storage/app/struktur_foto
 /python/venv
+/python/__pycache__
 /vendor
 Homestead.json
 Homestead.yaml

@@ -6,7 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class ReferencePrice extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'commodity_id',
+        'jenis',
+        'harga',
+        'berlaku_mulai',
+        'berlaku_sampai',
+        'keterangan',
+    ];
 
     protected $casts = [
         'harga'          => 'float',

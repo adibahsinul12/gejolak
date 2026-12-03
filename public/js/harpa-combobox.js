@@ -53,6 +53,26 @@
         sel.classList.add('harpa-combo-native');
         sel.tabIndex = -1;
 
+        // Cegah galat HTML5 "invalid form control is not focusable" pada <select required> yang tersembunyi
+        var isRequired = sel.required;
+        if (isRequired) {
+            sel.required = false;
+            var parentForm = sel.closest('form');
+            if (parentForm) {
+                parentForm.addEventListener('submit', function (e) {
+                    if (!sel.value) {
+                        e.preventDefault();
+                        input.setCustomValidity('Silakan pilih salah satu opsi terlebih dahulu.');
+                        input.reportValidity();
+                        input.focus();
+                        renderList('');
+                    } else {
+                        input.setCustomValidity('');
+                    }
+                });
+            }
+        }
+
         var activeIndex = -1;
         var filteredItems = [];
 
@@ -75,6 +95,7 @@
             if (!opt) return;
             var changed = sel.value !== opt.value;
             sel.value = opt.value;
+            input.setCustomValidity('');
             syncInputFromSelect();
             closeList();
             if (changed) {

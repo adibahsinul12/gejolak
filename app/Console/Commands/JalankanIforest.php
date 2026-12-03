@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use App\Models\AppSetting;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Log;
 use Symfony\Component\Process\Process;
 
 class JalankanIforest extends Command
@@ -17,6 +18,12 @@ class JalankanIforest extends Command
         $fiturPath = storage_path('app/ml/fitur.csv');
         $hasilPath = storage_path('app/ml/hasil_iforest.csv');
         $script    = base_path('python/iforest.py');
+
+        if (! is_file($script)) {
+            $this->error('Skrip Python Isolation Forest tidak ditemukan.');
+
+            return self::FAILURE;
+        }
 
         // Tahap 1: Ekspor fitur
         $this->info('Tahap 1/3: Mengekspor fitur deret harga...');
@@ -33,13 +40,27 @@ class JalankanIforest extends Command
             return self::FAILURE;
         }
 
-        $contamination = $this->option('contamination') !== null && $this->option('contamination') !== ''
-            ? (string) $this->option('contamination')
-            : (string) AppSetting::getValue('iforest_contamination', '0.05');
+        $contaminationRaw = $this->option('contamination') !== null && $this->option('contamination') !== ''
+            ? $this->option('contamination')
+            : AppSetting::getValue('iforest_contamination', '0.05');
 
-        $minRows = $this->option('min-rows') !== null && $this->option('min-rows') !== ''
-            ? (string) $this->option('min-rows')
-            : (string) AppSetting::getValue('iforest_min_rows', '30');
+        $minRowsRaw = $this->option('min-rows') !== null && $this->option('min-rows') !== ''
+            ? $this->option('min-rows')
+            : AppSetting::getValue('iforest_min_rows', '30');
+
+        if (! is_numeric($contaminationRaw) || (float) $contaminationRaw <= 0 || (float) $contaminationRaw > 0.5) {
+            $this->error('Parameter --contamination harus berupa angka di antara 0.001 hingga 0.5.');
+
+            return self::FAILURE;
+        }
+        if (! is_numeric($minRowsRaw) || (int) $minRowsRaw < 5 || (int) $minRowsRaw > 500) {
+            $this->error('Parameter --min-rows harus berupa bilangan bulat antara 5 hingga 500.');
+
+            return self::FAILURE;
+        }
+
+        $contamination = number_format((float) $contaminationRaw, 4, '.', '');
+        $minRows       = (string) (int) $minRowsRaw;
 
         $this->info("Tahap 2/3: Menjalankan Isolation Forest menggunakan {$pythonBin} (contamination={$contamination}, min-rows={$minRows})...");
         $proses = new Process([
@@ -55,10 +76,14 @@ class JalankanIforest extends Command
 
         if (! $proses->isSuccessful()) {
             $err = trim($proses->getErrorOutput() ?: $proses->getOutput());
+            Log::error('Eksekusi Python iforest.py gagal.', [
+                'exit_code' => $proses->getExitCode(),
+                'output'    => mb_substr($err, 0, 2000),
+            ]);
             if (str_contains($err, 'ModuleNotFoundError') || str_contains($err, 'No module named')) {
-                $this->error("Paket Python (pandas/scikit-learn) belum terpasang. Ikuti petunjuk di python/README.txt.\nDetail: {$err}");
+                $this->error('Paket Python (pandas/scikit-learn) belum terpasang. Ikuti petunjuk di python/README.txt.');
             } else {
-                $this->error("Gagal menjalankan skrip Python iforest.py.\nDetail: {$err}");
+                $this->error('Gagal menjalankan skrip Python iforest.py. Periksa log aplikasi untuk detail lengkap.');
             }
 
             return self::FAILURE;

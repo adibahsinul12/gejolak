@@ -26,15 +26,18 @@ class OrgStructureController extends Controller
             abort(404);
         }
 
+        $folderReal = realpath($this->folderFoto());
         $namaAman = basename($orgMember->foto_path);
         $path = $this->folderFoto().DIRECTORY_SEPARATOR.$namaAman;
+        $pathReal = realpath($path);
 
-        if (! is_file($path)) {
+        if (! $folderReal || ! $pathReal || ! str_starts_with($pathReal, $folderReal.DIRECTORY_SEPARATOR) || ! is_file($pathReal)) {
             abort(404);
         }
 
-        return response()->file($path, [
-            'Cache-Control' => 'public, max-age=86400',
+        return response()->file($pathReal, [
+            'Cache-Control'          => 'public, max-age=86400',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
@@ -54,7 +57,7 @@ class OrgStructureController extends Controller
             'nama'      => ['nullable', 'string', 'max:120'],
             'tugas'     => ['nullable', 'string', 'max:1000'],
             'urutan'    => ['nullable', 'integer', 'min:0', 'max:999'],
-            'foto'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto'      => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
         ], [
             'jabatan.required' => 'Nama jabatan wajib diisi.',
             'foto.image'       => 'Berkas foto harus berupa gambar (JPG, PNG, atau WEBP).',
@@ -88,7 +91,7 @@ class OrgStructureController extends Controller
             'nama'       => ['nullable', 'string', 'max:120'],
             'tugas'      => ['nullable', 'string', 'max:1000'],
             'urutan'     => ['nullable', 'integer', 'min:0', 'max:999'],
-            'foto'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'foto'       => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'mimetypes:image/jpeg,image/png,image/webp', 'max:2048'],
             'hapus_foto' => ['nullable', 'boolean'],
         ], [
             'jabatan.required' => 'Nama jabatan wajib diisi.',
@@ -144,7 +147,7 @@ class OrgStructureController extends Controller
 
     private function simpanFoto($file): string
     {
-        $ext = strtolower($file->getClientOriginalExtension() ?: 'jpg');
+        $ext = strtolower((string) ($file->extension() ?: $file->getClientOriginalExtension() ?: 'jpg'));
         if (! in_array($ext, ['jpg', 'jpeg', 'png', 'webp'], true)) {
             $ext = 'jpg';
         }

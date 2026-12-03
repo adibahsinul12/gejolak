@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Commodity;
 use App\Models\CommodityAlias;
+use App\Support\InputSanitizer;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
@@ -17,7 +18,10 @@ class CommodityController extends Controller
         $query = Commodity::with('aliases')->orderBy('kelompok')->orderBy('nama');
 
         if ($request->filled('cari')) {
-            $query->where('nama', 'like', '%' . $request->cari . '%');
+            $cariLike = InputSanitizer::escapeLike((string) $request->input('cari'));
+            if ($cariLike !== '') {
+                $query->where('nama', 'like', '%'.$cariLike.'%');
+            }
         }
         if (in_array($request->jenis, ['produsen', 'konsumen'], true)) {
             $query->untukJenis($request->jenis);

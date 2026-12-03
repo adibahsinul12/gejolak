@@ -2,8 +2,15 @@
 
 namespace App\Providers;
 
+use App\Models\AlertReason;
+use App\Models\Import;
 use App\Models\OrgMember;
 use App\Models\PasswordResetRequest;
+use App\Models\PriceAlert;
+use App\Policies\AlertReasonPolicy;
+use App\Policies\ImportPolicy;
+use App\Policies\PriceAlertPolicy;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -17,6 +24,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        Gate::policy(PriceAlert::class, PriceAlertPolicy::class);
+        Gate::policy(AlertReason::class, AlertReasonPolicy::class);
+        Gate::policy(Import::class, ImportPolicy::class);
         View::composer('partials.about-harpa-modal', function ($view) {
             $orgTree = collect();
             try {

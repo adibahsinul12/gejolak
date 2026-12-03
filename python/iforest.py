@@ -6,11 +6,13 @@ Dijalankan oleh Laravel melalui: php artisan harpa:iforest
 import argparse
 import os
 import sys
+import numpy as np
 import pandas as pd
 from sklearn.ensemble import IsolationForest
 
 
 KOLOM_FITUR = ["pct_1h", "pct_7h", "selisih_rata7", "std7", "rasio_rata30"]
+KOLOM_WAJIB = ["tanggal", "commodity_id", "market_id", "jenis"] + KOLOM_FITUR
 KOLOM_OUTPUT = ["tanggal", "commodity_id", "market_id", "jenis", "skor", "label"]
 
 
@@ -22,11 +24,24 @@ def main() -> int:
     parser.add_argument("--min-rows", type=int, default=30, help="Minimal jumlah baris per kelompok (default 30)")
     args = parser.parse_args()
 
+    if not (0.0 < args.contamination <= 0.5):
+        print("Parameter --contamination harus berada pada rentang (0, 0.5].", file=sys.stderr)
+        return 1
+
+    if args.min_rows < 2:
+        print("Parameter --min-rows minimal 2.", file=sys.stderr)
+        return 1
+
     if not os.path.isfile(args.input):
         print(f"Berkas masukan tidak ditemukan: {args.input}", file=sys.stderr)
         return 1
 
     df = pd.read_csv(args.input)
+
+    kolom_kurang = [k for k in KOLOM_WAJIB if k not in df.columns]
+    if kolom_kurang:
+        print(f"Kolom wajib tidak ditemukan pada CSV masukan: {', '.join(kolom_kurang)}", file=sys.stderr)
+        return 1
 
     os.makedirs(os.path.dirname(os.path.abspath(args.output)), exist_ok=True)
 
@@ -40,7 +55,11 @@ def main() -> int:
     dilewati = 0
 
     for (commodity_id, market_id, jenis), grup in df.groupby(["commodity_id", "market_id", "jenis"], sort=False):
-        grup_bersih = grup.dropna(subset=KOLOM_FITUR).copy()
+        grup_bersih = grup.copy()
+        for kol in KOLOM_FITUR:
+            grup_bersih[kol] = pd.to_numeric(grup_bersih[kol], errors="coerce")
+        grup_bersih[KOLOM_FITUR] = grup_bersih[KOLOM_FITUR].replace([np.inf, -np.inf], np.nan)
+        grup_bersih = grup_bersih.dropna(subset=KOLOM_FITUR)
         if len(grup_bersih) < args.min_rows:
             dilewati += 1
             continue

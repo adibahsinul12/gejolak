@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Commodity;
 use App\Models\Market;
 use App\Models\PriceAlert;
+use App\Support\InputSanitizer;
 use Illuminate\Http\Request;
 
 class ComparisonController extends Controller
@@ -51,8 +52,8 @@ class ComparisonController extends Controller
             ? (int) $request->input('commodity_id')
             : null;
 
-        $dari   = $request->input('dari');
-        $sampai = $request->input('sampai');
+        $dari   = InputSanitizer::tanggal($request->input('dari'));
+        $sampai = InputSanitizer::tanggal($request->input('sampai'));
 
         $alerts = PriceAlert::with(['commodity', 'market'])
             ->where('jenis', $jenis)

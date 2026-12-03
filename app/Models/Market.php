@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class Market extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'nama',
+        'jenis',
+        'lokasi',
+        'aktif',
+    ];
 
     protected $casts = ['aktif' => 'boolean'];
 

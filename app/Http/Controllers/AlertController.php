@@ -9,8 +9,10 @@ use App\Models\Market;
 use App\Models\PriceAlert;
 use App\Models\ReasonTemplate;
 use App\Services\PriceSeriesService;
+use App\Support\InputSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Validation\Rule;
 
 class AlertController extends Controller
@@ -69,11 +71,11 @@ class AlertController extends Controller
             ? $request->input('tingkat')
             : 'semua';
 
-        $dari   = $request->input('dari');
-        $sampai = $request->input('sampai');
+        $dari   = InputSanitizer::tanggal($request->input('dari'));
+        $sampai = InputSanitizer::tanggal($request->input('sampai'));
 
-        // Query dasar peringatan terfilter
-        $baseQuery = PriceAlert::with(['commodity', 'market', 'reasons.reasonTemplate', 'reasons.user'])
+        // Query dasar peringatan terfilter (muat reasons.priceAlert untuk cegah N+1 pada AlertReasonPolicy)
+        $baseQuery = PriceAlert::with(['commodity', 'market', 'reasons.reasonTemplate', 'reasons.user', 'reasons.priceAlert'])
             ->where('jenis', $jenis)
             ->when($marketId, fn ($q) => $q->where('market_id', $marketId))
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
@@ -157,12 +159,8 @@ class AlertController extends Controller
 
     public function storeReason(Request $request, PriceAlert $priceAlert)
     {
+        Gate::authorize('createReason', $priceAlert);
         $user = $request->user();
-
-        // Enumerator hanya boleh mengisi alasan untuk peringatan di pasarnya sendiri
-        if ($user->role === 'enumerator' && (int) $priceAlert->market_id !== (int) $user->market_id) {
-            abort(403, 'Anda tidak diizinkan mengisi alasan untuk peringatan pasar lain.');
-        }
 
         $data = $request->validate([
             'reason_template_id' => ['nullable', Rule::exists('reason_templates', 'id')->where('aktif', true)],
@@ -192,12 +190,7 @@ class AlertController extends Controller
 
     public function destroyReason(Request $request, AlertReason $alertReason)
     {
-        $user = $request->user();
-        $alert = $alertReason->priceAlert;
-
-        if ($user->role === 'enumerator' && (! $alert || (int) $alert->market_id !== (int) $user->market_id)) {
-            abort(403, 'Anda tidak diizinkan menghapus alasan untuk peringatan pasar lain.');
-        }
+        Gate::authorize('delete', $alertReason);
 
         $reasonId = $alertReason->id;
         $alertId = $alertReason->price_alert_id;

@@ -6,7 +6,12 @@ use Illuminate\Database\Eloquent\Model;
 
 class AlertReason extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'price_alert_id',
+        'reason_template_id',
+        'catatan',
+        'user_id',
+    ];
 
     public function priceAlert()
     {

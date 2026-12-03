@@ -7,6 +7,7 @@ use App\Models\Market;
 use App\Models\Price;
 use App\Models\PriceAlert;
 use App\Services\PriceSeriesService;
+use App\Support\InputSanitizer;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +38,7 @@ class MonthlyReportController extends Controller
 
         $sheet->fromArray([
             ['LAPORAN BULANAN HARGA PANGAN & GEJOLAK (HARPA)'],
-            ['Pasar: '.($data['pasar']?->nama ?? '-').' | Mode: '.ucfirst($data['jenis']).' | Bulan: '.$data['bulanLabel']],
+            [$this->amankanSelExcel('Pasar: '.($data['pasar']?->nama ?? '-').' | Mode: '.ucfirst($data['jenis']).' | Bulan: '.$data['bulanLabel'])],
             [],
             ['Komoditas', 'Satuan', 'Hari Terisi', 'Rata-Rata (Rp)', 'Minimum (Rp)', 'Maksimum (Rp)', 'Jumlah Peringatan', 'Daftar Alasan'],
         ], null, 'A1');
@@ -74,7 +75,7 @@ class MonthlyReportController extends Controller
      */
     private function amankanSelExcel(string $teks): string
     {
-        return preg_match('/^[=+\-@]/', $teks) ? "'".$teks : $teks;
+        return InputSanitizer::selExcel($teks);
     }
 
     private function siapkanData(Request $request): array
@@ -125,8 +126,8 @@ class MonthlyReportController extends Controller
             }
         }
 
-        $bulanInput = (string) $request->input('bulan');
-        $bulan = (preg_match('/^\d{4}-\d{2}$/', $bulanInput) && isset($daftarBulan[$bulanInput]))
+        $bulanInput = InputSanitizer::bulan($request->input('bulan'));
+        $bulan = ($bulanInput !== null && isset($daftarBulan[$bulanInput]))
             ? $bulanInput
             : array_key_first($daftarBulan);
 

@@ -6,7 +6,14 @@ use Illuminate\Database\Eloquent\Model;
 
 class StockRecord extends Model
 {
-    protected $guarded = [];
+    protected $fillable = [
+        'bulan',
+        'commodity_id',
+        'jumlah',
+        'satuan',
+        'catatan',
+        'user_id',
+    ];
 
     protected $casts = [
         'jumlah' => 'float',
