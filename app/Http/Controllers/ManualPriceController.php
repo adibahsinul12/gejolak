@@ -29,6 +29,7 @@ class ManualPriceController extends Controller
                 'marketId'    => 0,
                 'tanggal'     => now()->format('Y-m-d'),
                 'existing'    => collect(),
+                'terakhir'    => [],
             ]);
         }
 
@@ -56,6 +57,25 @@ class ManualPriceController extends Controller
                 ->pluck('harga', 'commodity_id')
             : collect();
 
+        // Muat harga terakhir sebelum tanggal terpilih sebagai referensi & tombol salin cepat
+        $terakhir = [];
+        if ($marketId) {
+            $riwayatTerakhir = Price::where('jenis', $jenis)
+                ->where('market_id', $marketId)
+                ->whereDate('tanggal', '<', $tanggal)
+                ->orderBy('tanggal', 'desc')
+                ->orderBy('id', 'desc')
+                ->get(['commodity_id', 'harga', 'tanggal'])
+                ->unique('commodity_id');
+
+            foreach ($riwayatTerakhir as $r) {
+                $terakhir[$r->commodity_id] = [
+                    'harga'   => (float) $r->harga,
+                    'tanggal' => $r->tanggal->format('d-m-Y'),
+                ];
+            }
+        }
+
         return view('harga-manual.create', [
             'jenis'       => $jenis,
             'tanpaPasar'  => false,
@@ -64,6 +84,7 @@ class ManualPriceController extends Controller
             'marketId'    => $marketId,
             'tanggal'     => $tanggal,
             'existing'    => $existing,
+            'terakhir'    => $terakhir,
         ]);
     }
 

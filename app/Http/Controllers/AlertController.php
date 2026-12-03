@@ -35,6 +35,7 @@ class AlertController extends Controller
                 'commodityId'     => null,
                 'metode'          => 'semua',
                 'tingkat'         => 'semua',
+                'statusAlasan'    => 'semua',
                 'dari'            => null,
                 'sampai'          => null,
                 'alerts'          => null,
@@ -71,6 +72,10 @@ class AlertController extends Controller
             ? $request->input('tingkat')
             : 'semua';
 
+        $statusAlasan = in_array($request->input('status_alasan'), ['belum', 'sudah'], true)
+            ? $request->input('status_alasan')
+            : 'semua';
+
         $dari   = InputSanitizer::tanggal($request->input('dari'));
         $sampai = InputSanitizer::tanggal($request->input('sampai'));
 
@@ -81,6 +86,8 @@ class AlertController extends Controller
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
             ->when($metode !== 'semua', fn ($q) => $q->where('metode', $metode))
             ->when($tingkat !== 'semua', fn ($q) => $q->where('tingkat', $tingkat))
+            ->when($statusAlasan === 'belum', fn ($q) => $q->doesntHave('reasons'))
+            ->when($statusAlasan === 'sudah', fn ($q) => $q->has('reasons'))
             ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))
             ->when($sampai, fn ($q) => $q->whereDate('tanggal', '<=', $sampai));
 
@@ -126,6 +133,7 @@ class AlertController extends Controller
                 'commodityId'     => $commodityId,
                 'metode'          => $metode,
                 'tingkat'         => $tingkat,
+                'statusAlasan'    => $statusAlasan,
                 'dari'            => $dari,
                 'sampai'          => $sampai,
                 'alerts'          => null,
@@ -150,6 +158,7 @@ class AlertController extends Controller
             'commodityId'     => $commodityId,
             'metode'          => $metode,
             'tingkat'         => $tingkat,
+            'statusAlasan'    => $statusAlasan,
             'dari'            => $dari,
             'sampai'          => $sampai,
             'alerts'          => $alerts,

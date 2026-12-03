@@ -49,6 +49,12 @@
             <option value="tinggi" @selected($tingkat === 'tinggi')>Tinggi</option>
         </select>
 
+        <select name="status_alasan">
+            <option value="semua" @selected(($statusAlasan ?? 'semua') === 'semua')>Semua Alasan</option>
+            <option value="belum" @selected(($statusAlasan ?? 'semua') === 'belum')>Belum Beralasan</option>
+            <option value="sudah" @selected(($statusAlasan ?? 'semua') === 'sudah')>Sudah Beralasan</option>
+        </select>
+
         <input type="date" name="dari" value="{{ $dari }}">
         <input type="date" name="sampai" value="{{ $sampai }}">
         <button type="submit">Filter</button>

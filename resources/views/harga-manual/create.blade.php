@@ -16,7 +16,7 @@
     <div class="alert err">Akun belum memiliki pasar. Hubungi admin.</div>
 @else
     <div class="card">
-        <p class="hint">Cadangan bila berkas Excel bermasalah. Kosongkan atau isi 0 untuk komoditas yang tidak memiliki harga pada tanggal ini.</p>
+        <p class="hint">Kosongkan atau isi 0 untuk komoditas yang tidak memiliki harga pada tanggal ini. Format Rupiah &amp; peringatan salah ketik nol muncul otomatis saat mengetik.</p>
 
         <form method="GET" class="filter">
             <select name="market_id">
@@ -28,11 +28,20 @@
             <button type="submit" class="secondary">Muat Data Tanggal</button>
         </form>
 
-        <form method="POST" action="{{ route('harga-manual.store') }}">
+        <form method="POST" action="{{ route('harga-manual.store') }}" id="form-harga-manual">
             @csrf
             <input type="hidden" name="jenis" value="{{ $jenis }}">
             <input type="hidden" name="market_id" value="{{ $marketId }}">
             <input type="hidden" name="tanggal" value="{{ $tanggal }}">
+
+            @if(!empty($terakhir))
+                <div class="aksi" style="margin-bottom: 12px;">
+                    <button type="button" class="secondary" id="btn-salin-terakhir">
+                        Isi Otomatis dari Harga Terakhir
+                    </button>
+                    <span class="hint">Mengisi kolom yang masih kosong dengan harga catatan terakhir, lalu Anda tinggal ubah komoditas yang berubah.</span>
+                </div>
+            @endif
 
             <table>
                 <thead>
@@ -44,15 +53,28 @@
                 </thead>
                 <tbody>
                 @foreach($commodities as $c)
+                    @php
+                        $ref = $terakhir[$c->id] ?? null;
+                    @endphp
                     <tr>
-                        <td>{{ $c->nama }}</td>
+                        <td>
+                            <strong>{{ $c->nama }}</strong>
+                            @if($ref)
+                                <span class="hint" style="display: block;">
+                                    Terakhir: Rp{{ number_format($ref['harga'], 0, ',', '.') }} ({{ $ref['tanggal'] }})
+                                </span>
+                            @endif
+                        </td>
                         <td>{{ $c->satuan }}</td>
-                        <td style="max-width: 200px;">
+                        <td style="min-width: 190px; max-width: 240px;">
                             <input type="number" step="1" min="0"
+                                   class="input-harga-manual"
                                    name="harga[{{ $c->id }}]"
                                    value="{{ old("harga.{$c->id}", $existing[$c->id] ?? '') }}"
+                                   data-last-price="{{ $ref ? (int) round($ref['harga']) : '' }}"
                                    placeholder="Kosongkan jika tidak ada"
                                    style="margin: 0;">
+                            <div class="harga-preview hint" style="margin-top: 3px;"></div>
                         </td>
                     </tr>
                 @endforeach
@@ -64,5 +86,60 @@
             </div>
         </form>
     </div>
+
+    <script>
+    (function () {
+        var fmt = new Intl.NumberFormat('id-ID');
+        var inputs = document.querySelectorAll('.input-harga-manual');
+
+        function perbaruiPratinjau(inp) {
+            var box = inp.parentElement ? inp.parentElement.querySelector('.harga-preview') : null;
+            if (!box) return;
+            var val = parseFloat(inp.value);
+            if (!val || val <= 0) {
+                box.textContent = '';
+                box.style.color = '';
+                return;
+            }
+
+            var teks = 'Rp' + fmt.format(Math.round(val));
+            var last = parseFloat(inp.dataset.lastPrice || '0');
+            if (last > 0 && Math.abs(val - last) / last >= 0.5) {
+                box.textContent = teks + ' — Periksa angka (jauh dari terakhir Rp' + fmt.format(Math.round(last)) + ')';
+                box.style.color = 'var(--warna-bahaya-teks)';
+            } else {
+                box.textContent = teks;
+                box.style.color = 'var(--warna-utama)';
+            }
+        }
+
+        inputs.forEach(function (inp) {
+            perbaruiPratinjau(inp);
+            inp.addEventListener('input', function () { perbaruiPratinjau(inp); });
+        });
+
+        var btnSalin = document.getElementById('btn-salin-terakhir');
+        if (btnSalin) {
+            btnSalin.addEventListener('click', function () {
+                var terisi = 0;
+                inputs.forEach(function (inp) {
+                    var last = inp.dataset.lastPrice;
+                    if (last && (!inp.value || Number(inp.value) <= 0)) {
+                        inp.value = last;
+                        perbaruiPratinjau(inp);
+                        terisi++;
+                    }
+                });
+                if (terisi === 0 && window.harpaAlert) {
+                    window.harpaAlert({
+                        title: 'Sudah Terisi',
+                        message: 'Semua kolom komoditas yang memiliki harga terakhir sudah terisi.',
+                        tone: 'info'
+                    });
+                }
+            });
+        }
+    })();
+    </script>
 @endif
 @endsection

@@ -10,10 +10,11 @@
     </div>
     <div class="aksi">
         @if(in_array(auth()->user()->role, ['admin', 'enumerator']) && empty($tanpaPasar))
-            <a href="{{ route('import.create') }}" class="btn">Impor Data Excel</a>
+            <a href="{{ route('harga-manual.create') }}" class="btn">Input Harga Manual</a>
+            <a href="{{ route('import.create') }}" class="btn secondary">Impor Data Excel</a>
         @endif
         <a href="{{ route('grafik.index') }}" class="btn secondary">Grafik Harga</a>
-        <a href="{{ route('peringatan.index') }}" class="btn secondary">Peringatan</a>
+        <a href="{{ route('peringatan.index', ['tampilan' => 'bulanan']) }}" class="btn secondary">Peringatan</a>
         <a href="{{ route('import.index') }}" class="btn secondary">Riwayat Impor</a>
     </div>
 </div>
