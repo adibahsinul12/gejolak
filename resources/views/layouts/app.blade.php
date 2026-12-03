@@ -268,6 +268,19 @@
         </div>
     @endif
 
+    @if($user->role === 'enumerator' && !empty($bantuanAktif))
+        <div class="admin-reset-notif no-print" role="status">
+            <div class="admin-reset-notif-text">
+                <span class="badge sedang">Mode Bantuan Aktif</span>
+                <span>Anda sedang membantu <strong>{{ $bantuanAktif['market_nama'] }}</strong> ({{ ucfirst($bantuanAktif['jenis']) }}) &middot; Alasan: <em>{{ $bantuanAktif['alasan'] }}</em></span>
+            </div>
+            <form method="POST" action="{{ route('bantuan-pasar.deactivate') }}" style="margin: 0;">
+                @csrf
+                <button type="submit" class="btn secondary">Akhiri Mode Bantuan</button>
+            </form>
+        </div>
+    @endif
+
     @if($user->isAdmin() && ($pendingResetCount ?? 0) > 0 && !request()->routeIs('admin.users.*'))
         <div class="admin-reset-notif no-print" role="status">
             <div class="admin-reset-notif-text">
@@ -296,6 +309,7 @@
 
 @include('partials.about-harpa-modal')
 @include('partials.harpa-dialog')
+@include('partials.uac-market-modal')
 @include('partials.harpa-chatbot')
 
 <div id="harpa-idle-banner" class="harpa-idle-banner no-print" role="status" aria-live="polite" hidden>
@@ -829,6 +843,29 @@
                 idleBanner.hidden = true;
             }
         }, 1000);
+    }
+
+    // 8. Dialog Perizinan Pasar Lain ala UAC (Mode Bantuan Darurat Enumerator)
+    var uacModal = document.getElementById('harpa-uac-modal');
+    if (uacModal) {
+        function bukaUac() {
+            uacModal.hidden = false;
+            void uacModal.offsetWidth;
+            uacModal.classList.add('is-open');
+        }
+        function tutupUac() {
+            uacModal.classList.remove('is-open');
+            setTimeout(function () { uacModal.hidden = true; }, 180);
+        }
+        document.querySelectorAll('[data-open-uac]').forEach(function (btn) {
+            btn.addEventListener('click', bukaUac);
+        });
+        uacModal.querySelectorAll('[data-uac-close]').forEach(function (el) {
+            el.addEventListener('click', tutupUac);
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !uacModal.hidden) tutupUac();
+        });
     }
 })();
 </script>

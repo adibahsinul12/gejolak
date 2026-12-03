@@ -33,7 +33,12 @@
             <label>Berkas rekap (.xls / .xlsx)</label>
             <input type="file" name="berkas" accept=".xls,.xlsx" required>
 
-            <button type="submit">Lihat Pratinjau</button>
+            <div class="aksi">
+                <button type="submit">Lihat Pratinjau</button>
+                @if(auth()->user()->role === 'enumerator')
+                    <button type="button" class="secondary" data-open-uac>Bantu Impor Pasar Lain (Darurat)</button>
+                @endif
+            </div>
         </form>
     @endif
 </div>

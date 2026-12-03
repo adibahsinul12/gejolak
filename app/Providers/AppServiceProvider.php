@@ -4,6 +4,7 @@ namespace App\Providers;
 
 use App\Models\AlertReason;
 use App\Models\Import;
+use App\Models\Market;
 use App\Models\OrgMember;
 use App\Models\PasswordResetRequest;
 use App\Models\PriceAlert;
@@ -42,16 +43,30 @@ class AppServiceProvider extends ServiceProvider
 
         View::composer('layouts.app', function ($view) {
             $pendingResetCount = 0;
+            $pasarBantuanOpsi = collect();
+            $bantuanAktif = null;
             try {
                 $user = auth()->user();
                 if ($user && $user->isAdmin() && Schema::hasTable('password_reset_requests')) {
                     $pendingResetCount = PasswordResetRequest::where('status', 'menunggu')->count();
                 }
+                if ($user && $user->role === 'enumerator' && Schema::hasTable('markets')) {
+                    $bantuanAktif = $user->activeEmergencyMarket();
+                    $sudahPunya = $user->allowedMarketIds();
+                    $pasarBantuanOpsi = Market::aktif()
+                        ->when(! empty($sudahPunya), fn ($q) => $q->whereNotIn('id', $sudahPunya))
+                        ->orderBy('jenis')
+                        ->orderBy('nama')
+                        ->get();
+                }
             } catch (\Throwable $e) {
                 $pendingResetCount = 0;
+                $pasarBantuanOpsi = collect();
             }
 
-            $view->with('pendingResetCount', $pendingResetCount);
+            $view->with('pendingResetCount', $pendingResetCount)
+                ->with('pasarBantuanOpsi', $pasarBantuanOpsi)
+                ->with('bantuanAktif', $bantuanAktif);
         });
     }
 }

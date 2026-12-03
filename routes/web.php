@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\ThresholdController;
 use App\Http\Controllers\ImportController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\EmergencyMarketController;
 use App\Http\Controllers\JenisController;
 use App\Http\Controllers\ManualPriceController;
 use App\Http\Controllers\MonthlyReportController;
@@ -78,6 +79,11 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::middleware('role:admin,enumerator')->group(function () {
         Route::get('/harga-manual', [ManualPriceController::class, 'create'])->name('harga-manual.create');
         Route::post('/harga-manual', [ManualPriceController::class, 'store'])->name('harga-manual.store');
+    });
+
+    Route::middleware('role:enumerator')->prefix('bantuan-pasar')->name('bantuan-pasar.')->group(function () {
+        Route::post('/aktifkan', [EmergencyMarketController::class, 'activate'])->name('activate');
+        Route::post('/akhiri', [EmergencyMarketController::class, 'deactivate'])->name('deactivate');
     });
 
     Route::middleware('role:admin,enumerator')->prefix('import')->name('import.')->group(function () {

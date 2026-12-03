@@ -26,6 +26,9 @@
             </select>
             <input type="date" name="tanggal" value="{{ $tanggal }}" required>
             <button type="submit" class="secondary">Muat Data Tanggal</button>
+            @if(auth()->user()->role === 'enumerator')
+                <button type="button" class="secondary" data-open-uac>Bantu Isi Pasar Lain (Darurat)</button>
+            @endif
         </form>
 
         <form method="POST" action="{{ route('harga-manual.store') }}" id="form-harga-manual">

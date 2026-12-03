@@ -67,7 +67,30 @@ protected $fillable = [
     }
 
     /**
-     * Daftar ID pasar yang diizinkan untuk enumerator (gabungan pasar utama + tabel pivot market_user).
+     * Ambil data izin Mode Bantuan Pasar Lain yang masih aktif pada sesi pengguna ini.
+     */
+    public function activeEmergencyMarket(): ?array
+    {
+        if ($this->role !== 'enumerator' || auth()->id() !== $this->id) {
+            return null;
+        }
+
+        $bantuan = session('bantuan_pasar');
+        if (! is_array($bantuan) || empty($bantuan['market_id']) || empty($bantuan['berakhir_pada'])) {
+            return null;
+        }
+
+        if (time() > (int) $bantuan['berakhir_pada']) {
+            session()->forget('bantuan_pasar');
+
+            return null;
+        }
+
+        return $bantuan;
+    }
+
+    /**
+     * Daftar ID pasar yang diizinkan untuk enumerator (gabungan pasar utama + tabel pivot market_user + izin darurat aktif).
      *
      * @return list<int>
      */
@@ -86,6 +109,11 @@ protected $fillable = [
             foreach ($this->markets()->pluck('markets.id') as $mid) {
                 $ids[] = (int) $mid;
             }
+        }
+
+        $bantuan = $this->activeEmergencyMarket();
+        if ($bantuan) {
+            $ids[] = (int) $bantuan['market_id'];
         }
 
         return array_values(array_unique(array_filter($ids)));
