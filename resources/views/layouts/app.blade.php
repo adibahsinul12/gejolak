@@ -309,7 +309,9 @@
 
 @include('partials.about-harpa-modal')
 @include('partials.harpa-dialog')
-@include('partials.uac-market-modal')
+@if(request()->routeIs('harga-manual.*', 'import.*'))
+    @include('partials.uac-market-modal')
+@endif
 @include('partials.harpa-chatbot')
 
 <div id="harpa-idle-banner" class="harpa-idle-banner no-print" role="status" aria-live="polite" hidden>
