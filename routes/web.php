@@ -107,6 +107,8 @@ Route::middleware(['auth', 'aktif'])->group(function () {
     Route::post('acuan', [ReferencePriceController::class, 'store'])->name('acuan.store');
     Route::delete('acuan/{referencePrice}', [ReferencePriceController::class, 'destroy'])->name('acuan.destroy');
     Route::get('log-aktivitas', [ActivityLogController::class, 'index'])->name('log.index');
+    Route::post('log-aktivitas/rapikan', [ActivityLogController::class, 'rapikan'])->name('log.rapikan');
+    Route::delete('log-aktivitas/arsip', [ActivityLogController::class, 'kosongkanArsip'])->name('log.arsip.kosongkan');
     });
     
     });

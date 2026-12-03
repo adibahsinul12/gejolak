@@ -8,5 +8,6 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-// Jadwalkan pembersihan berkas sementara impor setiap hari
+// Jadwalkan pembersihan berkas sementara impor dan retensi arsip log aktivitas setiap hari
 Schedule::command('harpa:bersihkan-tmp')->daily();
+Schedule::command('harpa:rapikan-log')->daily();
