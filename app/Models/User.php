@@ -57,12 +57,66 @@ protected $fillable = [
     }
 
     public function market()
-{
-    return $this->belongsTo(Market::class);
-}
+    {
+        return $this->belongsTo(Market::class);
+    }
 
-public function isAdmin(): bool
-{
-    return $this->role === 'admin';
-}
+    public function markets()
+    {
+        return $this->belongsToMany(Market::class, 'market_user')->withTimestamps();
+    }
+
+    /**
+     * Daftar ID pasar yang diizinkan untuk enumerator (gabungan pasar utama + tabel pivot market_user).
+     *
+     * @return list<int>
+     */
+    public function allowedMarketIds(): array
+    {
+        $ids = [];
+        if ($this->market_id) {
+            $ids[] = (int) $this->market_id;
+        }
+
+        if ($this->relationLoaded('markets')) {
+            foreach ($this->markets as $m) {
+                $ids[] = (int) $m->id;
+            }
+        } else {
+            foreach ($this->markets()->pluck('markets.id') as $mid) {
+                $ids[] = (int) $mid;
+            }
+        }
+
+        return array_values(array_unique(array_filter($ids)));
+    }
+
+    public function hasMarketAccess(int $marketId): bool
+    {
+        return in_array($marketId, $this->allowedMarketIds(), true);
+    }
+
+    /**
+     * Jenis pasar ('produsen' / 'konsumen') yang dipegang oleh enumerator.
+     *
+     * @return list<string>
+     */
+    public function allowedJenis(): array
+    {
+        $ids = $this->allowedMarketIds();
+        if (empty($ids)) {
+            return [];
+        }
+
+        return Market::whereIn('id', $ids)
+            ->pluck('jenis')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
 }

@@ -13,7 +13,8 @@ class ComparisonController extends Controller
     public function index(Request $request)
     {
         $user = auth()->user();
-        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $allowedMarketIds = $user->role === 'enumerator' ? $user->allowedMarketIds() : null;
+        $tanpaPasar = $user->role === 'enumerator' && empty($allowedMarketIds);
 
         if ($tanpaPasar) {
             return view('perbandingan.index', [
@@ -32,21 +33,20 @@ class ComparisonController extends Controller
             ]);
         }
 
-        $jenis = ($user->role === 'enumerator' && $user->market)
-            ? $user->market->jenis
-            : session('jenis', 'konsumen');
+        $allowedJenis = $user->role === 'enumerator' ? $user->allowedJenis() : [];
+        $jenis = ($user->role === 'enumerator' && count($allowedJenis) === 1)
+            ? $allowedJenis[0]
+            : session('jenis', $allowedJenis[0] ?? 'konsumen');
 
         $markets = Market::aktif()->where('jenis', $jenis)
-            ->when($user->role === 'enumerator' && $user->market_id, fn ($q) => $q->where('id', $user->market_id))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('id', $allowedMarketIds))
             ->orderBy('nama')->get();
 
         $commodities = Commodity::aktif()->untukJenis($jenis)->where('dipantau', true)->orderBy('nama')->get();
 
-        $marketId = $user->role === 'enumerator'
-            ? (int) $user->market_id
-            : ($request->filled('market_id') && $markets->contains('id', (int) $request->input('market_id'))
-                ? (int) $request->input('market_id')
-                : null);
+        $marketId = ($request->filled('market_id') && $markets->contains('id', (int) $request->input('market_id')))
+            ? (int) $request->input('market_id')
+            : (($user->role === 'enumerator' && $markets->count() === 1) ? (int) $markets->first()->id : null);
 
         $commodityId = $request->filled('commodity_id') && $commodities->contains('id', (int) $request->input('commodity_id'))
             ? (int) $request->input('commodity_id')
@@ -57,6 +57,7 @@ class ComparisonController extends Controller
 
         $alerts = PriceAlert::with(['commodity', 'market'])
             ->where('jenis', $jenis)
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
             ->when($marketId, fn ($q) => $q->where('market_id', $marketId))
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
             ->when($dari, fn ($q) => $q->whereDate('tanggal', '>=', $dari))

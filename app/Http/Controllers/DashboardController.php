@@ -17,7 +17,8 @@ class DashboardController extends Controller
     public function index(BmkgWeatherService $bmkg)
     {
         $user = auth()->user();
-        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $allowedMarketIds = $user->role === 'enumerator' ? $user->allowedMarketIds() : null;
+        $tanpaPasar = $user->role === 'enumerator' && empty($allowedMarketIds);
         $cuaca = $bmkg->ambilPrakiraan();
 
         if ($tanpaPasar) {
@@ -34,22 +35,23 @@ class DashboardController extends Controller
             ]);
         }
 
-        // Enumerator dibatasi pada pasar & jenis pasarnya sendiri
-        $marketFilterId = $user->role === 'enumerator' ? $user->market_id : null;
-        $jenis = ($user->role === 'enumerator' && $user->market)
-            ? $user->market->jenis
-            : session('jenis', 'konsumen');
+        // Enumerator dibatasi pada pasar & jenis pasar yang ditugaskan kepadanya
+        $allowedJenis = $user->role === 'enumerator' ? $user->allowedJenis() : [];
+        $jenis = ($user->role === 'enumerator' && count($allowedJenis) === 1)
+            ? $allowedJenis[0]
+            : session('jenis', $allowedJenis[0] ?? 'konsumen');
 
-        // Pada MySQL gunakan Stored Procedure sp_ringkasan_dashboard; fallback Eloquent untuk SQLite (PHPUnit)
-        if (DB::getDriverName() === 'mysql') {
-            $ringkas         = DB::selectOne('CALL sp_ringkasan_dashboard(?, ?)', [$jenis, $marketFilterId ?? 0]);
+        // Pada MySQL gunakan Stored Procedure sp_ringkasan_dashboard bila 0 atau 1 pasar; Eloquent bila multi-pasar/SQLite
+        if (DB::getDriverName() === 'mysql' && ($allowedMarketIds === null || count($allowedMarketIds) === 1)) {
+            $singleMarketId  = $allowedMarketIds ? $allowedMarketIds[0] : 0;
+            $ringkas         = DB::selectOne('CALL sp_ringkasan_dashboard(?, ?)', [$jenis, $singleMarketId]);
             $jumlahHarga     = (int) ($ringkas->jumlah_harga ?? 0);
             $jumlahKomoditas = (int) ($ringkas->jumlah_komoditas ?? 0);
             $jumlahImpor     = (int) ($ringkas->jumlah_impor ?? 0);
             $batas           = $ringkas;
         } else {
             $priceBase = Price::where('jenis', $jenis)
-                ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId));
+                ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds));
 
             $jumlahHarga     = (clone $priceBase)->count();
             $jumlahKomoditas = (clone $priceBase)->distinct('commodity_id')->count('commodity_id');
@@ -57,7 +59,7 @@ class DashboardController extends Controller
 
             $jumlahImpor = Import::where('jenis', $jenis)
                 ->where('status', 'selesai')
-                ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+                ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
                 ->count();
         }
 
@@ -71,7 +73,7 @@ class DashboardController extends Controller
         // Baca 10 peringatan terbaru dari tabel price_alerts (Task 6)
         $alerts = PriceAlert::with(['commodity', 'market'])
             ->where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
             ->limit(10)
@@ -94,7 +96,7 @@ class DashboardController extends Controller
             ];
         })->all();
 
-        $statusPasar = $this->bangunStatusPasar($jenis, $marketFilterId);
+        $statusPasar = $this->bangunStatusPasar($jenis, $allowedMarketIds);
 
         return view('dashboard', [
             'tanpaPasar'      => false,
@@ -112,11 +114,11 @@ class DashboardController extends Controller
     /**
      * Tracking status kelengkapan setoran data per pasar untuk mode aktif.
      */
-    private function bangunStatusPasar(string $jenis, ?int $marketFilterId): array
+    private function bangunStatusPasar(string $jenis, ?array $allowedMarketIds): array
     {
         $markets = Market::aktif()
             ->where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('id', $marketFilterId))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('id', $allowedMarketIds))
             ->orderBy('nama')
             ->get();
 

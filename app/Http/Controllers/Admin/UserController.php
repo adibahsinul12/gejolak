@@ -16,7 +16,7 @@ class UserController extends Controller
 {
     public function index()
     {
-        $users = User::with('market')->orderBy('role')->orderBy('name')->get();
+        $users = User::with(['market', 'markets'])->orderBy('role')->orderBy('name')->get();
         $resetRequests = PasswordResetRequest::with('user')
             ->where('status', 'menunggu')
             ->orderBy('created_at', 'desc')
@@ -35,16 +35,19 @@ class UserController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->data($request);
+        [$data, $marketIds] = $this->data($request);
         $data['password'] = $request->validate(['password' => ['required', 'min:6', 'confirmed']])['password'];
 
-        User::create($data);
+        $user = User::create($data);
+        $user->markets()->sync($marketIds);
 
         return redirect()->route('admin.users.index')->with('ok', 'Pengguna berhasil ditambahkan.');
     }
 
     public function edit(User $user)
     {
+        $user->load('markets');
+
         return view('admin.users.form', [
             'user'    => $user,
             'markets' => Market::aktif()->orderBy('jenis')->orderBy('nama')->get(),
@@ -53,7 +56,7 @@ class UserController extends Controller
 
     public function update(Request $request, User $user)
     {
-        $data = $this->data($request, $user);
+        [$data, $marketIds] = $this->data($request, $user);
 
         // Password hanya diganti kalau diisi.
         if ($request->filled('password')) {
@@ -64,9 +67,11 @@ class UserController extends Controller
         if ($user->id === auth()->id()) {
             $data['role']  = $user->role;
             $data['aktif'] = true;
+            $marketIds = [];
         }
 
         $user->update($data);
+        $user->markets()->sync($marketIds);
 
         return redirect()->route('admin.users.index')->with('ok', 'Pengguna berhasil diperbarui.');
     }
@@ -138,16 +143,30 @@ class UserController extends Controller
             'role'          => ['required', 'in:admin,enumerator,pimpinan'],
             'jenis_default' => ['nullable', 'in:produsen,konsumen'],
             'market_id'     => ['nullable', 'exists:markets,id'],
+            'market_ids'    => ['nullable', 'array'],
+            'market_ids.*'  => ['integer', 'exists:markets,id'],
         ]);
 
         $data['aktif'] = $request->boolean('aktif');
+        $marketIds = [];
 
-        // Hanya enumerator yang punya jenis bawaan dan pasar.
+        // Hanya enumerator yang punya jenis bawaan dan penugasan pasar (boleh > 1 pasar).
         if ($data['role'] !== 'enumerator') {
             $data['jenis_default'] = null;
             $data['market_id']     = null;
+        } else {
+            $marketIds = array_values(array_unique(array_map('intval', $data['market_ids'] ?? [])));
+            if (empty($marketIds) && ! empty($data['market_id'])) {
+                $marketIds = [(int) $data['market_id']];
+            }
+            $data['market_id'] = $marketIds[0] ?? null;
+            if (empty($data['jenis_default']) && $data['market_id']) {
+                $data['jenis_default'] = Market::whereKey($data['market_id'])->value('jenis');
+            }
         }
 
-        return $data;
+        unset($data['market_ids']);
+
+        return [$data, $marketIds];
     }
 }

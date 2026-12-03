@@ -49,11 +49,13 @@ class EnsureUserActive
             $request->session()->put('last_activity_at', time());
         }
 
-        // Pastikan sesi jenis enumerator selalu selaras dengan jenis pasarnya
-        if ($user && $user->role === 'enumerator' && $user->market_id) {
-            $market = $user->market;
-            if ($market && session('jenis') !== $market->jenis) {
-                session(['jenis' => $market->jenis]);
+        // Pastikan sesi jenis enumerator selalu selaras dengan jenis pasar yang ditugaskan kepadanya
+        if ($user && $user->role === 'enumerator') {
+            $allowedJenis = $user->allowedJenis();
+            if (count($allowedJenis) === 1 && session('jenis') !== $allowedJenis[0]) {
+                session(['jenis' => $allowedJenis[0]]);
+            } elseif (count($allowedJenis) > 1 && ! in_array(session('jenis'), $allowedJenis, true)) {
+                session(['jenis' => $allowedJenis[0]]);
             }
         }
 

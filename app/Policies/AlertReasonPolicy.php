@@ -16,11 +16,11 @@ class AlertReasonPolicy
             return true;
         }
 
-        if ($user->role === 'enumerator' && $user->market_id) {
+        if ($user->role === 'enumerator') {
             $alert = $alertReason->priceAlert;
 
             return $alert !== null
-                && (int) $alert->market_id === (int) $user->market_id
+                && $user->hasMarketAccess((int) $alert->market_id)
                 && (int) $alertReason->user_id === (int) $user->id;
         }
 

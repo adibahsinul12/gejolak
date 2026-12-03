@@ -33,15 +33,18 @@
             <option value="konsumen" @selected(old('jenis_default', $user->jenis_default) === 'konsumen')>Konsumen</option>
         </select>
 
-        <label>Pasar (khusus enumerator)</label>
-        <select name="market_id">
-            <option value="">-</option>
+        <label>Pasar Ditugaskan (khusus enumerator, boleh pilih lebih dari 1 pasar)</label>
+        @php
+            $terpilihPasar = array_map('intval', (array) old('market_ids', $user->exists ? $user->allowedMarketIds() : []));
+        @endphp
+        <div class="stok-grid" style="margin: 4px 0 14px;">
             @foreach($markets as $m)
-                <option value="{{ $m->id }}" @selected((string) old('market_id', $user->market_id) === (string) $m->id)>
-                    {{ $m->nama }} ({{ $m->jenis }})
-                </option>
+                <label class="checkline" style="margin: 0; padding: 8px 10px; border: 1px solid var(--warna-garis); border-radius: var(--radius-sm); background: var(--warna-permukaan);">
+                    <input type="checkbox" name="market_ids[]" value="{{ $m->id }}" @checked(in_array($m->id, $terpilihPasar, true))>
+                    <span>{{ $m->nama }} <small class="hint">({{ ucfirst($m->jenis) }})</small></span>
+                </label>
             @endforeach
-        </select>
+        </div>
 
         <label>Password {{ $user->exists ? '(kosongkan jika tidak diganti)' : '' }}</label>
         <input type="password" name="password" {{ $user->exists ? '' : 'required' }} autocomplete="new-password">

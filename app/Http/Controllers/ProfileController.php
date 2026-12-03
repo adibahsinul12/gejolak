@@ -10,7 +10,7 @@ class ProfileController extends Controller
 {
     public function show()
     {
-        $user = auth()->user()->load('market');
+        $user = auth()->user()->load(['market', 'markets']);
 
         return view('profil.index', compact('user'));
     }

@@ -49,7 +49,13 @@
             </div>
             <div>
                 <dt>Pasar Ditugaskan</dt>
-                <dd>{{ $user->market?->nama ?? ($user->role === 'enumerator' ? 'Belum ditetapkan' : 'Semua pasar') }}</dd>
+                @php
+                    $pasarSaya = $user->markets->pluck('nama')->all();
+                    if (empty($pasarSaya) && $user->market) {
+                        $pasarSaya = [$user->market->nama];
+                    }
+                @endphp
+                <dd>{{ !empty($pasarSaya) ? implode(', ', $pasarSaya) : ($user->role === 'enumerator' ? 'Belum ditetapkan' : 'Semua pasar') }}</dd>
             </div>
             @if($user->market)
                 <div>

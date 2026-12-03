@@ -75,7 +75,15 @@
             <td><code>{{ $u->username }}</code></td>
             <td>{{ ucfirst($u->role) }}</td>
             <td>{{ $u->jenis_default ? ucfirst($u->jenis_default) : '-' }}</td>
-            <td>{{ $u->market?->nama ?? '-' }}</td>
+            <td>
+                @php
+                    $daftarPasarUser = $u->markets->pluck('nama')->all();
+                    if (empty($daftarPasarUser) && $u->market) {
+                        $daftarPasarUser = [$u->market->nama];
+                    }
+                @endphp
+                {{ !empty($daftarPasarUser) ? implode(', ', $daftarPasarUser) : '-' }}
+            </td>
             <td>
                 @if($u->aktif)
                     <span class="badge aktif">Aktif</span>

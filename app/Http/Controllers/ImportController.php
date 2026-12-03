@@ -37,7 +37,8 @@ class ImportController extends Controller
     public function create()
     {
         $user = auth()->user();
-        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $allowedIds = $user->role === 'enumerator' ? $user->allowedMarketIds() : null;
+        $tanpaPasar = $user->role === 'enumerator' && empty($allowedIds);
 
         if ($tanpaPasar) {
             return view('import.create', [
@@ -47,11 +48,13 @@ class ImportController extends Controller
             ]);
         }
 
-        // Enumerator dikunci pada pasar dan jenis pasarnya
+        // Enumerator dikunci pada pasar-pasar dan jenis yang ditugaskan kepadanya
         if ($user->role === 'enumerator') {
-            $pasarUser = Market::find($user->market_id);
-            $jenis = $pasarUser ? $pasarUser->jenis : session('jenis', 'konsumen');
-            $markets = $pasarUser && $pasarUser->aktif ? collect([$pasarUser]) : collect();
+            $allowedJenis = $user->allowedJenis();
+            $jenis = count($allowedJenis) === 1
+                ? $allowedJenis[0]
+                : session('jenis', $allowedJenis[0] ?? 'konsumen');
+            $markets = Market::aktif()->where('jenis', $jenis)->whereIn('id', $allowedIds)->orderBy('nama')->get();
         } else {
             $jenis = session('jenis', 'konsumen');
             $markets = Market::aktif()->where('jenis', $jenis)->orderBy('nama')->get();
@@ -70,20 +73,22 @@ class ImportController extends Controller
 
         // Validasi hak akses enumerator di sisi server sebelum memproses berkas
         if ($user->role === 'enumerator') {
-            if (! $user->market_id) {
+            $allowedIds = $user->allowedMarketIds();
+            if (empty($allowedIds)) {
                 return back()->withErrors(['market_id' => 'Akun belum memiliki pasar. Hubungi admin.']);
             }
 
-            $pasarUser = Market::findOrFail($user->market_id);
-
-            if ($request->filled('market_id') && (int) $request->input('market_id') !== (int) $pasarUser->id) {
+            $reqMarketId = $request->filled('market_id') ? (int) $request->input('market_id') : $allowedIds[0];
+            if (! in_array($reqMarketId, $allowedIds, true)) {
                 abort(403, 'Anda tidak diizinkan mengimpor data untuk pasar lain.');
             }
+
+            $pasarUser = Market::findOrFail($reqMarketId);
             if ($request->filled('jenis') && $request->input('jenis') !== $pasarUser->jenis) {
                 abort(403, 'Anda tidak diizinkan mengimpor data untuk jenis harga lain.');
             }
 
-            // Paksa market_id dan jenis mengikuti pasar milik enumerator
+            // Paksa market_id dan jenis mengikuti pasar yang diizinkan untuk enumerator
             $request->merge([
                 'market_id' => $pasarUser->id,
                 'jenis'     => $pasarUser->jenis,
@@ -207,7 +212,7 @@ class ImportController extends Controller
     {
         $user = auth()->user();
 
-        if ($user->role === 'enumerator' && ! $user->market_id) {
+        if ($user->role === 'enumerator' && empty($user->allowedMarketIds())) {
             return redirect()->route('import.create')
                 ->withErrors(['market_id' => 'Akun belum memiliki pasar. Hubungi admin.']);
         }
@@ -221,8 +226,11 @@ class ImportController extends Controller
 
         // Validasi ulang hak akses enumerator terhadap draft yang tersimpan di sesi
         if ($user->role === 'enumerator') {
-            $pasarUser = Market::findOrFail($user->market_id);
-            if ((int) $draft['market_id'] !== (int) $pasarUser->id || $draft['jenis'] !== $pasarUser->jenis) {
+            if (! $user->hasMarketAccess((int) $draft['market_id'])) {
+                abort(403, 'Anda tidak diizinkan menyimpan impor untuk pasar atau jenis harga lain.');
+            }
+            $pasarUser = Market::findOrFail($draft['market_id']);
+            if ($draft['jenis'] !== $pasarUser->jenis) {
                 abort(403, 'Anda tidak diizinkan menyimpan impor untuk pasar atau jenis harga lain.');
             }
         }

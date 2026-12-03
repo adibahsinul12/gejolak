@@ -105,9 +105,9 @@
             </nav>
 
             <div class="userbox">
-                @if($user->role === 'enumerator')
+                @if($user->role === 'enumerator' && count($user->allowedJenis()) <= 1)
                     <span class="mode-terkunci" title="Mode dikunci sesuai jenis pasar enumerator">
-                        Mode: {{ ucfirst($user->market?->jenis ?? session('jenis', 'konsumen')) }}
+                        Mode: {{ ucfirst($user->allowedJenis()[0] ?? session('jenis', 'konsumen')) }}
                     </span>
                 @else
                     <form method="POST" action="{{ route('jenis.set') }}" class="mode-form">
@@ -178,9 +178,9 @@
             </a>
 
             <div class="drawer-mode">
-                @if($user->role === 'enumerator')
+                @if($user->role === 'enumerator' && count($user->allowedJenis()) <= 1)
                     <span class="mode-terkunci" style="width: 100%; justify-content: center;">
-                        Mode: {{ ucfirst($user->market?->jenis ?? session('jenis', 'konsumen')) }}
+                        Mode: {{ ucfirst($user->allowedJenis()[0] ?? session('jenis', 'konsumen')) }}
                     </span>
                 @else
                     <form method="POST" action="{{ route('jenis.set') }}" class="mode-form" style="width: 100%;">

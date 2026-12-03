@@ -11,6 +11,7 @@ class Price extends Model
         'commodity_id',
         'jenis',
         'market_id',
+        'nama_toko',
         'harga',
         'sumber',
         'import_id',

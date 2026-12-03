@@ -12,14 +12,14 @@ class JenisController extends Controller
 
         $user = $request->user();
 
-        // Enumerator tidak boleh mengubah mode jenis di luar jenis pasarnya
+        // Enumerator tidak boleh mengubah mode jenis di luar jenis pasar yang ditugaskan kepadanya
         if ($user && $user->role === 'enumerator') {
-            $pasar = $user->market;
-            if (! $pasar) {
+            $allowedJenis = $user->allowedJenis();
+            if (empty($allowedJenis)) {
                 return back()->withErrors(['jenis' => 'Akun belum memiliki pasar. Hubungi admin.']);
             }
-            if ($request->jenis !== $pasar->jenis) {
-                session(['jenis' => $pasar->jenis]);
+            if (! in_array($request->jenis, $allowedJenis, true)) {
+                session(['jenis' => $allowedJenis[0]]);
                 abort(403, 'Enumerator tidak dapat mengubah mode harga di luar jenis pasarnya.');
             }
         }

@@ -21,7 +21,7 @@
     <form method="GET" class="filter">
         <input type="hidden" name="tampilan" value="{{ $tampilan ?? 'harian' }}">
         <select name="market_id">
-            @if(auth()->user()->role !== 'enumerator')
+            @if($markets->count() > 1 || auth()->user()->role !== 'enumerator')
                 <option value="">Semua Pasar</option>
             @endif
             @foreach($markets as $m)
@@ -137,7 +137,7 @@
         @forelse($alerts as $a)
             @php
                 $bolehIsi = auth()->user()->role === 'admin'
-                    || (auth()->user()->role === 'enumerator' && (int) auth()->user()->market_id === (int) $a->market_id);
+                    || (auth()->user()->role === 'enumerator' && auth()->user()->hasMarketAccess((int) $a->market_id));
             @endphp
             <tr>
                 <td>{{ $a->tanggal->format('d-m-Y') }}</td>

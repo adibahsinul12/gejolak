@@ -34,6 +34,21 @@
             <input type="hidden" name="market_id" value="{{ $marketId }}">
             <input type="hidden" name="tanggal" value="{{ $tanggal }}">
 
+            <div style="max-width: 420px; margin-bottom: 12px;">
+                <label for="input_nama_toko">Nama Toko / Pedagang Sumber Harga (Opsional)</label>
+                <input id="input_nama_toko" type="text" name="nama_toko" list="daftar-toko-pasar"
+                       value="{{ old('nama_toko', $existingToko ?? '') }}"
+                       maxlength="120"
+                       placeholder="Ketik atau pilih toko (mis. Toko Sumber Jaya)"
+                       style="margin: 2px 0 4px;">
+                <datalist id="daftar-toko-pasar">
+                    @foreach(($daftarToko ?? collect()) as $tk)
+                        <option value="{{ $tk }}">
+                    @endforeach
+                </datalist>
+                <span class="hint">Huruf besar/kecil dan spasi dirapikan otomatis oleh sistem.</span>
+            </div>
+
             @if(!empty($terakhir))
                 <div class="aksi" style="margin-bottom: 12px;">
                     <button type="button" class="secondary" id="btn-salin-terakhir">

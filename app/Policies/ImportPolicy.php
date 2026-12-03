@@ -16,9 +16,9 @@ class ImportPolicy
             return true;
         }
 
-        if ($user->role === 'enumerator' && $user->market_id) {
+        if ($user->role === 'enumerator') {
             return (int) $import->user_id === (int) $user->id
-                && (int) $import->market_id === (int) $user->market_id;
+                && $user->hasMarketAccess((int) $import->market_id);
         }
 
         return false;

@@ -27,7 +27,7 @@
         <input type="hidden" name="tampilan" value="{{ $tampilan ?? 'harian' }}">
 
         <select name="market_id">
-            @if(auth()->user()->role !== 'enumerator')
+            @if($markets->count() > 1 || auth()->user()->role !== 'enumerator')
                 <option value="">Semua Pasar</option>
             @endif
             @foreach($markets as $m)
@@ -50,7 +50,7 @@
 
         <input type="date" name="dari" value="{{ $dari }}">
         <input type="date" name="sampai" value="{{ $sampai }}">
-        <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari komoditas / pasar...">
+        <input type="text" name="cari" value="{{ $cari }}" placeholder="Cari komoditas / pasar / toko...">
         <button type="submit">Cari</button>
     </form>
 
@@ -112,6 +112,7 @@
                     <th>Tanggal</th>
                     <th>Komoditas</th>
                     <th>Pasar</th>
+                    <th>Toko / Pedagang</th>
                     <th>Jenis</th>
                     <th>Harga (Rp)</th>
                     <th>Sumber</th>
@@ -123,12 +124,13 @@
                     <td>{{ $p->tanggal->format('d-m-Y') }}</td>
                     <td>{{ $p->commodity?->nama ?? '-' }}</td>
                     <td>{{ $p->market?->nama ?? '-' }}</td>
+                    <td>{{ $p->nama_toko ?: '-' }}</td>
                     <td>{{ ucfirst($p->jenis) }}</td>
                     <td>Rp{{ number_format($p->harga, 0, ',', '.') }}</td>
                     <td><span class="badge info">{{ ucfirst($p->sumber) }}</span></td>
                 </tr>
             @empty
-                <tr><td colspan="6">Tidak ada data harga untuk filter ini.</td></tr>
+                <tr><td colspan="7">Tidak ada data harga untuk filter ini.</td></tr>
             @endforelse
             </tbody>
         </table>

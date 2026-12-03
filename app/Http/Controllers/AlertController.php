@@ -21,7 +21,8 @@ class AlertController extends Controller
     {
         $tampilan = $request->input('tampilan') === 'bulanan' ? 'bulanan' : 'harian';
         $user = auth()->user();
-        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $allowedMarketIds = $user->role === 'enumerator' ? $user->allowedMarketIds() : null;
+        $tanpaPasar = $user->role === 'enumerator' && empty($allowedMarketIds);
 
         if ($tanpaPasar) {
             return view('peringatan.index', [
@@ -43,22 +44,21 @@ class AlertController extends Controller
             ]);
         }
 
-        $jenis = ($user->role === 'enumerator' && $user->market)
-            ? $user->market->jenis
-            : session('jenis', 'konsumen');
+        $allowedJenis = $user->role === 'enumerator' ? $user->allowedJenis() : [];
+        $jenis = ($user->role === 'enumerator' && count($allowedJenis) === 1)
+            ? $allowedJenis[0]
+            : session('jenis', $allowedJenis[0] ?? 'konsumen');
 
         $markets = Market::aktif()->where('jenis', $jenis)
-            ->when($user->role === 'enumerator' && $user->market_id, fn ($q) => $q->where('id', $user->market_id))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('id', $allowedMarketIds))
             ->orderBy('nama')->get();
 
         $commodities = Commodity::aktif()->untukJenis($jenis)->where('dipantau', true)->orderBy('nama')->get();
 
-        // Enumerator selalu terkunci ke pasarnya sendiri
-        $marketId = $user->role === 'enumerator'
-            ? (int) $user->market_id
-            : ($request->filled('market_id') && $markets->contains('id', (int) $request->input('market_id'))
-                ? (int) $request->input('market_id')
-                : null);
+        // Enumerator dibatasi ke pasar-pasar yang ditugaskan kepadanya
+        $marketId = ($request->filled('market_id') && $markets->contains('id', (int) $request->input('market_id')))
+            ? (int) $request->input('market_id')
+            : (($user->role === 'enumerator' && $markets->count() === 1) ? (int) $markets->first()->id : null);
 
         $commodityId = $request->filled('commodity_id') && $commodities->contains('id', (int) $request->input('commodity_id'))
             ? (int) $request->input('commodity_id')
@@ -82,6 +82,7 @@ class AlertController extends Controller
         // Query dasar peringatan terfilter (muat reasons.priceAlert untuk cegah N+1 pada AlertReasonPolicy)
         $baseQuery = PriceAlert::with(['commodity', 'market', 'reasons.reasonTemplate', 'reasons.user', 'reasons.priceAlert'])
             ->where('jenis', $jenis)
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
             ->when($marketId, fn ($q) => $q->where('market_id', $marketId))
             ->when($commodityId, fn ($q) => $q->where('commodity_id', $commodityId))
             ->when($metode !== 'semua', fn ($q) => $q->where('metode', $metode))

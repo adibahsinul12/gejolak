@@ -16,8 +16,8 @@ class PriceAlertPolicy
             return true;
         }
 
-        if ($user->role === 'enumerator' && $user->market_id) {
-            return (int) $priceAlert->market_id === (int) $user->market_id;
+        if ($user->role === 'enumerator') {
+            return $user->hasMarketAccess((int) $priceAlert->market_id);
         }
 
         return false;

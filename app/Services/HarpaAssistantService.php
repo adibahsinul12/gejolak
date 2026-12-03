@@ -24,7 +24,8 @@ class HarpaAssistantService
         $teks = trim($pertanyaan);
         $low = mb_strtolower($teks);
 
-        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $allowedMarketIds = $user->role === 'enumerator' ? $user->allowedMarketIds() : null;
+        $tanpaPasar = $user->role === 'enumerator' && empty($allowedMarketIds);
         if ($tanpaPasar) {
             return [
                 'reply'       => 'Akun enumerator Anda belum ditugaskan ke pasar mana pun, sehingga belum ada data pasar yang dapat ditampilkan. Silakan hubungi Admin untuk menetapkan pasar.',
@@ -34,15 +35,15 @@ class HarpaAssistantService
         }
 
         // Tentukan cakupan mode (produsen/konsumen) dan batas pasar enumerator
-        $marketFilterId = $user->role === 'enumerator' ? (int) $user->market_id : null;
-        if ($user->role === 'enumerator' && $user->market) {
-            $jenis = $user->market->jenis;
+        $allowedJenis = $user->role === 'enumerator' ? $user->allowedJenis() : [];
+        if ($user->role === 'enumerator' && count($allowedJenis) === 1) {
+            $jenis = $allowedJenis[0];
         } elseif (str_contains($low, 'produsen') && ! str_contains($low, 'konsumen')) {
             $jenis = 'produsen';
         } elseif (str_contains($low, 'konsumen') && ! str_contains($low, 'produsen')) {
             $jenis = 'konsumen';
         } else {
-            $jenis = in_array($sessionJenis, ['produsen', 'konsumen'], true) ? $sessionJenis : 'konsumen';
+            $jenis = in_array($sessionJenis, ['produsen', 'konsumen'], true) ? $sessionJenis : ($allowedJenis[0] ?? 'konsumen');
         }
 
         $saranDefault = [
@@ -69,18 +70,18 @@ class HarpaAssistantService
 
         // 4. Cek pertanyaan tentang gejolak / peringatan / anomali
         if ($this->cocokSalahSatu($low, ['gejolak', 'peringatan', 'anomali', 'lonjakan', 'melonjak', 'waspada', 'zscore', 'z-score', 'iforest', 'isolation'])) {
-            return $this->jawabGejolak($jenis, $marketFilterId, $saranDefault);
+            return $this->jawabGejolak($jenis, $allowedMarketIds, $saranDefault);
         }
 
         // 5. Cek apakah pengguna menyebut nama/alias komoditas (atau menanyakan harga)
         $komoditasCocok = $this->cariKomoditas($low, $jenis);
         if ($komoditasCocok || $this->cocokSalahSatu($low, ['harga', 'berapa', 'het', 'hap', 'acuan', 'termahal', 'termurah'])) {
-            return $this->jawabHarga($komoditasCocok, $jenis, $marketFilterId, $saranDefault);
+            return $this->jawabHarga($komoditasCocok, $jenis, $allowedMarketIds, $saranDefault);
         }
 
         // 6. Cek pertanyaan ringkasan / statistik / sapaan
         if ($this->cocokSalahSatu($low, ['ringkas', 'ringkasan', 'statistik', 'total', 'jumlah', 'data', 'halo', 'hai', 'pagi', 'siang', 'sore', 'malam', 'apa itu harpa'])) {
-            return $this->jawabRingkasan($jenis, $marketFilterId, $saranDefault);
+            return $this->jawabRingkasan($jenis, $allowedMarketIds, $saranDefault);
         }
 
         return [
@@ -97,11 +98,11 @@ class HarpaAssistantService
         ];
     }
 
-    private function jawabGejolak(string $jenis, ?int $marketFilterId, array $saranDefault): array
+    private function jawabGejolak(string $jenis, ?array $allowedMarketIds, array $saranDefault): array
     {
         $alerts = PriceAlert::with(['commodity', 'market'])
             ->where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
             ->limit(5)
@@ -142,12 +143,12 @@ class HarpaAssistantService
         ];
     }
 
-    private function jawabHarga(?Commodity $komoditas, string $jenis, ?int $marketFilterId, array $saranDefault): array
+    private function jawabHarga(?Commodity $komoditas, string $jenis, ?array $allowedMarketIds, array $saranDefault): array
     {
         if (! $komoditas) {
             $terbaru = Price::with(['commodity', 'market'])
                 ->where('jenis', $jenis)
-                ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+                ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
                 ->orderBy('tanggal', 'desc')
                 ->orderBy('id', 'desc')
                 ->limit(5)
@@ -180,7 +181,7 @@ class HarpaAssistantService
         $hargaRows = Price::with('market')
             ->where('jenis', $jenis)
             ->where('commodity_id', $komoditas->id)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
             ->orderBy('tanggal', 'desc')
             ->orderBy('id', 'desc')
             ->get()
@@ -252,17 +253,17 @@ class HarpaAssistantService
         ];
     }
 
-    private function jawabRingkasan(string $jenis, ?int $marketFilterId, array $saranDefault): array
+    private function jawabRingkasan(string $jenis, ?array $allowedMarketIds, array $saranDefault): array
     {
         $base = Price::where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId));
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds));
 
         $totalHarga = (clone $base)->count();
         $totalKomoditas = (clone $base)->distinct('commodity_id')->count('commodity_id');
         $batas = (clone $base)->selectRaw('MIN(tanggal) as awal, MAX(tanggal) as akhir')->first();
 
         $totalAlert = PriceAlert::where('jenis', $jenis)
-            ->when($marketFilterId, fn ($q) => $q->where('market_id', $marketFilterId))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('market_id', $allowedMarketIds))
             ->count();
 
         $rentang = ($batas && $batas->awal && $batas->akhir)

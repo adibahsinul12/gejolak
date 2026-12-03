@@ -81,7 +81,8 @@ class MonthlyReportController extends Controller
     private function siapkanData(Request $request): array
     {
         $user = auth()->user();
-        $tanpaPasar = $user->role === 'enumerator' && ! $user->market_id;
+        $allowedMarketIds = $user->role === 'enumerator' ? $user->allowedMarketIds() : null;
+        $tanpaPasar = $user->role === 'enumerator' && empty($allowedMarketIds);
 
         if ($tanpaPasar) {
             return [
@@ -97,12 +98,13 @@ class MonthlyReportController extends Controller
             ];
         }
 
-        $jenis = ($user->role === 'enumerator' && $user->market)
-            ? $user->market->jenis
-            : session('jenis', 'konsumen');
+        $allowedJenis = $user->role === 'enumerator' ? $user->allowedJenis() : [];
+        $jenis = ($user->role === 'enumerator' && count($allowedJenis) === 1)
+            ? $allowedJenis[0]
+            : session('jenis', $allowedJenis[0] ?? 'konsumen');
 
         $markets = Market::aktif()->where('jenis', $jenis)
-            ->when($user->role === 'enumerator' && $user->market_id, fn ($q) => $q->where('id', $user->market_id))
+            ->when($allowedMarketIds !== null, fn ($q) => $q->whereIn('id', $allowedMarketIds))
             ->orderBy('nama')->get();
 
         $marketId = (int) $request->input('market_id');
