@@ -94,11 +94,28 @@
             </tr>
         </table>
 
-        @if($commodities->count())
-            <div class="aksi" style="margin-top: 16px;">
-                <button type="submit">Simpan Pengaturan</button>
-            </div>
-        @endif
+        <h3 style="margin-top: 22px;">3. Pengaturan Tampilan Presentasi</h3>
+        <table>
+            <tr>
+                <th style="width: 320px;">Tab Presentasi (Landing Page)</th>
+                <td>
+                    <label class="checkline" style="margin: 0;">
+                        <input type="hidden" name="tampilkan_landing_presentasi" value="0">
+                        <input type="checkbox" name="tampilkan_landing_presentasi" value="1"
+                               @checked(old('tampilkan_landing_presentasi', $tampilkanLandingPresentasi))>
+                        <span>Aktifkan tab <strong>Presentasi</strong> pada jendela Tentang HARPA</span>
+                    </label>
+                    <p class="hint" style="margin: 6px 0 0;">
+                        Berguna saat demo atau paparan untuk menjelaskan tujuan, alur kerja, dan peran pengguna HARPA.
+                        Dapat dinonaktifkan sewaktu-waktu jika sudah tidak diperlukan dalam operasional harian.
+                    </p>
+                </td>
+            </tr>
+        </table>
+
+        <div class="aksi" style="margin-top: 16px;">
+            <button type="submit">Simpan Pengaturan</button>
+        </div>
     </form>
 </div>
 @endsection

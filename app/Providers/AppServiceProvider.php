@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\AlertReason;
+use App\Models\AppSetting;
 use App\Models\Import;
 use App\Models\Market;
 use App\Models\OrgMember;
@@ -30,15 +31,20 @@ class AppServiceProvider extends ServiceProvider
         Gate::policy(Import::class, ImportPolicy::class);
         View::composer('partials.about-harpa-modal', function ($view) {
             $orgTree = collect();
+            $tampilkanLandingPresentasi = true;
             try {
                 if (Schema::hasTable('org_members')) {
                     $orgTree = OrgMember::pohon();
+                }
+                if (Schema::hasTable('app_settings')) {
+                    $tampilkanLandingPresentasi = AppSetting::getValue('tampilkan_landing_presentasi', '1') === '1';
                 }
             } catch (\Throwable $e) {
                 $orgTree = collect();
             }
 
-            $view->with('orgTree', $orgTree);
+            $view->with('orgTree', $orgTree)
+                ->with('tampilkanLandingPresentasi', $tampilkanLandingPresentasi);
         });
 
         View::composer('layouts.app', function ($view) {

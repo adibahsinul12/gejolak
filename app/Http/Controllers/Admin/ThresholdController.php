@@ -19,27 +19,30 @@ class ThresholdController extends Controller
             ->orderBy('nama')
             ->get();
 
-        $zscoreJendela        = (int) AppSetting::getValue('zscore_jendela', config('harpa.zscore_jendela', 7));
-        $iforestContamination = (float) AppSetting::getValue('iforest_contamination', 0.05);
-        $iforestMinRows       = (int) AppSetting::getValue('iforest_min_rows', 30);
+        $zscoreJendela              = (int) AppSetting::getValue('zscore_jendela', config('harpa.zscore_jendela', 7));
+        $iforestContamination       = (float) AppSetting::getValue('iforest_contamination', 0.05);
+        $iforestMinRows             = (int) AppSetting::getValue('iforest_min_rows', 30);
+        $tampilkanLandingPresentasi = AppSetting::getValue('tampilkan_landing_presentasi', '1') === '1';
 
         return view('admin.thresholds.index', compact(
             'commodities',
             'zscoreJendela',
             'iforestContamination',
-            'iforestMinRows'
+            'iforestMinRows',
+            'tampilkanLandingPresentasi'
         ));
     }
 
     public function update(Request $request)
     {
         $data = $request->validate([
-            'ambang'                => ['required', 'array'],
-            'ambang.*.persen'       => ['required', 'numeric', 'min:0.5', 'max:100'],
-            'ambang.*.aktif'        => ['nullable', 'boolean'],
-            'zscore_jendela'        => ['nullable', 'integer', 'in:7,14'],
-            'iforest_contamination' => ['nullable', 'numeric', 'min:0.01', 'max:0.20'],
-            'iforest_min_rows'      => ['nullable', 'integer', 'min:10', 'max:100'],
+            'ambang'                        => ['nullable', 'array'],
+            'ambang.*.persen'               => ['required', 'numeric', 'min:0.5', 'max:100'],
+            'ambang.*.aktif'                => ['nullable', 'boolean'],
+            'zscore_jendela'                => ['nullable', 'integer', 'in:7,14'],
+            'iforest_contamination'         => ['nullable', 'numeric', 'min:0.01', 'max:0.20'],
+            'iforest_min_rows'              => ['nullable', 'integer', 'min:10', 'max:100'],
+            'tampilkan_landing_presentasi'  => ['nullable', 'boolean'],
         ], [
             'ambang.*.persen.min' => 'Nilai ambang minimal 0,5%.',
             'ambang.*.persen.max' => 'Nilai ambang maksimal 100%.',
@@ -49,7 +52,7 @@ class ThresholdController extends Controller
         $validIds = Commodity::where('dipantau', true)->pluck('id')->all();
 
         DB::transaction(function () use ($data, $validIds) {
-            foreach ($data['ambang'] as $commodityId => $item) {
+            foreach (($data['ambang'] ?? []) as $commodityId => $item) {
                 if (! in_array((int) $commodityId, $validIds, true)) {
                     continue;
                 }
@@ -72,11 +75,14 @@ class ThresholdController extends Controller
             if (isset($data['iforest_min_rows'])) {
                 AppSetting::setValue('iforest_min_rows', (int) $data['iforest_min_rows']);
             }
+            if (array_key_exists('tampilkan_landing_presentasi', $data)) {
+                AppSetting::setValue('tampilkan_landing_presentasi', ! empty($data['tampilkan_landing_presentasi']) ? '1' : '0');
+            }
         });
 
-        ActivityLog::catat('ubah_ambang', 'Memperbarui pengaturan ambang gejolak dan parameter deteksi.');
+        ActivityLog::catat('ubah_ambang', 'Memperbarui pengaturan ambang gejolak, parameter deteksi, dan tampilan presentasi.');
 
         return redirect()->route('admin.ambang.index')
-            ->with('ok', 'Pengaturan ambang gejolak dan parameter deteksi berhasil disimpan.');
+            ->with('ok', 'Pengaturan ambang gejolak, parameter deteksi, dan tampilan berhasil disimpan.');
     }
 }

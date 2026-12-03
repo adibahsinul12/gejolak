@@ -212,7 +212,9 @@ class HarpaAbout3DController {
         this.tabButtons = modalEl.querySelectorAll('[data-harpa-tab]');
         this.panelTentang = modalEl.querySelector('#harpa-panel-tentang');
         this.panelStruktur = modalEl.querySelector('#harpa-panel-struktur');
+        this.panelPresentasi = modalEl.querySelector('#harpa-panel-presentasi');
         this.activeTab = 'tentang';
+        this.lpObserver = null;
         this.stageWrap = modalEl.querySelector('#harpa-3d-stage-wrap');
         this.canvasHost = modalEl.querySelector('#harpa-3d-canvas');
         this.fallbackEl = modalEl.querySelector('#harpa-3d-fallback');
@@ -271,11 +273,33 @@ class HarpaAbout3DController {
             el.addEventListener('click', () => this.close());
         });
 
-        // Perpindahan tab Tentang HARPA (3D) <-> Struktur (Logic Map)
+        // Perpindahan tab Tentang HARPA (3D) <-> Struktur (Logic Map) <-> Presentasi (Landing Page)
         this.tabButtons.forEach((btn) => {
             btn.addEventListener('click', () => {
                 const targetTab = btn.dataset.harpaTab || 'tentang';
                 this.switchTab(targetTab);
+            });
+        });
+
+        // Tombol lompat tab internal (mis. dari Presentasi -> Struktur)
+        this.modal.querySelectorAll('[data-harpa-goto-tab]').forEach((el) => {
+            el.addEventListener('click', () => {
+                const targetTab = el.dataset.harpaGotoTab || 'tentang';
+                this.switchTab(targetTab);
+            });
+        });
+
+        // Smooth scroll internal di dalam panel Presentasi
+        this.modal.querySelectorAll('[data-harpa-scroll-to]').forEach((el) => {
+            el.addEventListener('click', () => {
+                const selector = el.dataset.harpaScrollTo;
+                if (!selector || !this.panelPresentasi) return;
+                const target = this.panelPresentasi.querySelector(selector);
+                if (!target) return;
+                target.scrollIntoView({
+                    behavior: this.reducedMotion || this.isLiteMode() ? 'auto' : 'smooth',
+                    block: 'start',
+                });
             });
         });
 
@@ -441,9 +465,55 @@ class HarpaAbout3DController {
         this.pulseBoost = 1.0;
     }
 
+    initPresentasiReveal() {
+        if (!this.panelPresentasi) return;
+        const items = this.panelPresentasi.querySelectorAll('.lp-reveal');
+        if (!items.length) return;
+
+        if (this.reducedMotion || this.isLiteMode() || typeof IntersectionObserver === 'undefined') {
+            items.forEach((el) => el.classList.add('is-visible'));
+            return;
+        }
+
+        if (this.lpObserver) {
+            this.lpObserver.disconnect();
+        }
+
+        this.lpObserver = new IntersectionObserver(
+            (entries) => {
+                entries.forEach((entry) => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                        this.lpObserver.unobserve(entry.target);
+                    }
+                });
+            },
+            {
+                root: this.panelPresentasi,
+                threshold: 0.12,
+                rootMargin: '0px 0px -24px 0px',
+            }
+        );
+
+        items.forEach((el) => {
+            if (!el.classList.contains('is-visible')) {
+                this.lpObserver.observe(el);
+            }
+        });
+    }
+
     switchTab(tabName) {
-        this.activeTab = tabName === 'struktur' ? 'struktur' : 'tentang';
+        let validTab = 'tentang';
+        if (tabName === 'struktur' && this.panelStruktur) {
+            validTab = 'struktur';
+        } else if (tabName === 'presentasi' && this.panelPresentasi) {
+            validTab = 'presentasi';
+        }
+        this.activeTab = validTab;
+
+        const isTentang = this.activeTab === 'tentang';
         const isStruktur = this.activeTab === 'struktur';
+        const isPresentasi = this.activeTab === 'presentasi';
 
         this.tabButtons.forEach((btn) => {
             const aktif = btn.dataset.harpaTab === this.activeTab;
@@ -452,18 +522,25 @@ class HarpaAbout3DController {
         });
 
         if (this.dialogEl) {
-            this.dialogEl.classList.toggle('is-tab-struktur', isStruktur);
+            this.dialogEl.classList.toggle('is-tab-struktur', isStruktur || isPresentasi);
         }
         if (this.panelTentang) {
-            this.panelTentang.hidden = isStruktur;
+            this.panelTentang.hidden = !isTentang;
         }
         if (this.panelStruktur) {
             this.panelStruktur.hidden = !isStruktur;
         }
+        if (this.panelPresentasi) {
+            this.panelPresentasi.hidden = !isPresentasi;
+        }
 
-        if (isStruktur) {
-            // Hentikan loop 3D saat tab Struktur aktif agar hemat GPU & 3D benar-benar digantikan logic map
+        if (!isTentang) {
+            // Hentikan loop 3D saat tab non-3D aktif agar hemat GPU
             this.stopLoop();
+            if (isPresentasi && this.panelPresentasi) {
+                this.panelPresentasi.scrollTop = 0;
+                this.initPresentasiReveal();
+            }
         } else if (this.isOpen) {
             this.ensureScene().then(() => {
                 if (!this.isOpen || this.activeTab !== 'tentang') return;

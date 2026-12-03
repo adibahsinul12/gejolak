@@ -3469,6 +3469,378 @@ button.harpa-combo-opt.is-selected {
 }
 
 /* ==========================================================================
+   Tab Presentasi (Landing Page Ringkas — Anti-Slop 60-30-10)
+   ========================================================================== */
+
+.harpa-tab-presentasi {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    background: #f8faf9;
+    color: #16241d;
+    padding: 0;
+}
+
+.harpa-lp-hero {
+    padding: 32px 34px 26px;
+    background-color: #ffffff;
+    background-image: radial-gradient(rgba(21, 128, 61, 0.055) 1px, transparent 1px);
+    background-size: 18px 18px;
+    border-bottom: 1px solid #e5ece8;
+}
+
+.harpa-lp-eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #15803d;
+    background: rgba(21, 128, 61, 0.08);
+    border: 1px solid rgba(21, 128, 61, 0.16);
+    border-radius: 999px;
+    padding: 5px 12px;
+    margin-bottom: 14px;
+}
+
+.harpa-lp-title {
+    margin: 0 0 12px;
+    font-size: clamp(1.5rem, 2.7vw, 2.05rem);
+    font-weight: 700;
+    line-height: 1.18;
+    letter-spacing: -0.025em;
+    color: #16241d;
+    max-width: 24ch;
+}
+
+.harpa-lp-lead {
+    margin: 0 0 20px;
+    font-size: 0.94rem;
+    line-height: 1.65;
+    color: #4b5e54;
+    max-width: 62ch;
+}
+
+.harpa-lp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 24px;
+}
+
+.harpa-lp-actions .btn {
+    transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1), opacity 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.harpa-lp-actions .btn:hover {
+    transform: translateY(-1px);
+}
+
+.harpa-lp-actions .btn:active {
+    transform: scale(0.98) translateY(0);
+}
+
+.harpa-lp-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-top: 1px solid #e5ece8;
+    padding-top: 18px;
+    gap: 16px;
+}
+
+.harpa-lp-metric {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    padding-right: 12px;
+    border-right: 1px solid #e5ece8;
+}
+
+.harpa-lp-metric:last-child {
+    border-right: 0;
+    padding-right: 0;
+}
+
+.harpa-lp-metric-label {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64756c;
+}
+
+.harpa-lp-metric-val {
+    font-size: 0.98rem;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+    color: #16241d;
+}
+
+.harpa-lp-metric-sub {
+    font-size: 0.8rem;
+    line-height: 1.45;
+    color: #4b5e54;
+}
+
+.harpa-lp-section {
+    padding: 26px 34px;
+    border-bottom: 1px solid #e5ece8;
+}
+
+.harpa-lp-sec-head {
+    margin-bottom: 16px;
+}
+
+.harpa-lp-kicker {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #15803d;
+    margin-bottom: 4px;
+}
+
+.harpa-lp-sec-head h3 {
+    margin: 0;
+    font-size: 1.22rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: #16241d;
+}
+
+.harpa-lp-compare {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.harpa-lp-compare-col {
+    background: #ffffff;
+    border: 1px solid #e5ece8;
+    border-radius: 14px;
+    padding: 18px 20px;
+}
+
+.harpa-lp-compare-col.is-after {
+    border-color: rgba(21, 128, 61, 0.28);
+    background: #fcfefd;
+}
+
+.harpa-lp-col-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #4b5e54;
+    background: #eef2f0;
+    border-radius: 6px;
+    padding: 4px 10px;
+    margin-bottom: 12px;
+}
+
+.harpa-lp-col-tag.is-emerald {
+    color: #166534;
+    background: rgba(21, 128, 61, 0.1);
+}
+
+.harpa-lp-list {
+    margin: 0;
+    padding-left: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 0.88rem;
+    line-height: 1.6;
+    color: #3a4c42;
+}
+
+.harpa-lp-steps {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.harpa-lp-step {
+    background: #ffffff;
+    border: 1px solid #e5ece8;
+    border-radius: 14px;
+    padding: 18px 18px 20px;
+    transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.harpa-lp-step:hover {
+    transform: translateY(-2px);
+}
+
+.harpa-lp-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 34px;
+    height: 28px;
+    padding: 0 8px;
+    border-radius: 8px;
+    background: rgba(21, 128, 61, 0.1);
+    color: #15803d;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+}
+
+.harpa-lp-step h4,
+.harpa-lp-role h4 {
+    margin: 0 0 6px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: #16241d;
+}
+
+.harpa-lp-step p,
+.harpa-lp-role p {
+    margin: 0;
+    font-size: 0.85rem;
+    line-height: 1.62;
+    color: #4b5e54;
+}
+
+.harpa-lp-roles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.harpa-lp-role {
+    background: #ffffff;
+    border: 1px solid #e5ece8;
+    border-radius: 14px;
+    padding: 16px 18px;
+    transition: transform 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.harpa-lp-role:hover {
+    transform: translateY(-2px);
+}
+
+.harpa-lp-role-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    margin-bottom: 8px;
+}
+
+.harpa-lp-role-head h4 {
+    margin: 0;
+}
+
+.harpa-lp-role-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    color: #166534;
+    background: rgba(21, 128, 61, 0.09);
+    border-radius: 999px;
+    padding: 3px 9px;
+}
+
+.harpa-lp-foot {
+    padding: 20px 34px 24px;
+    background: #ffffff;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+}
+
+.harpa-lp-arch-label {
+    display: block;
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: #64756c;
+    margin-bottom: 2px;
+}
+
+.harpa-lp-arch p {
+    margin: 0;
+    font-size: 0.82rem;
+    color: #3a4c42;
+}
+
+.harpa-lp-foot-aksi {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Scroll reveal hardware-accelerated (hanya opacity & transform) */
+.harpa-tab-presentasi .lp-reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 280ms cubic-bezier(0.4, 0, 0.2, 1), transform 280ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.harpa-tab-presentasi .lp-reveal.is-visible {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+html.harpa-lite .harpa-tab-presentasi .lp-reveal,
+html.harpa-lite .harpa-lp-step,
+html.harpa-lite .harpa-lp-role {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .harpa-tab-presentasi .lp-reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+@media (max-width: 780px) {
+    .harpa-lp-hero,
+    .harpa-lp-section,
+    .harpa-lp-foot {
+        padding-left: 18px;
+        padding-right: 18px;
+    }
+
+    .harpa-lp-metrics,
+    .harpa-lp-compare,
+    .harpa-lp-steps,
+    .harpa-lp-roles {
+        grid-template-columns: 1fr;
+    }
+
+    .harpa-lp-metric {
+        border-right: 0;
+        border-bottom: 1px solid #e5ece8;
+        padding-right: 0;
+        padding-bottom: 12px;
+    }
+
+    .harpa-lp-metric:last-child {
+        border-bottom: 0;
+        padding-bottom: 0;
+    }
+}
+
+/* ==========================================================================
    Mode Cetak / Simpan PDF (Laporan Bulanan)
    ========================================================================== */
 

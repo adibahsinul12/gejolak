@@ -14,6 +14,11 @@
                 <button type="button" class="harpa-tab-btn" role="tab" aria-selected="false" data-harpa-tab="struktur">
                     Struktur
                 </button>
+                @if(!empty($tampilkanLandingPresentasi))
+                    <button type="button" class="harpa-tab-btn" role="tab" aria-selected="false" data-harpa-tab="presentasi">
+                        Presentasi
+                    </button>
+                @endif
             </div>
 
             <button type="button" class="harpa-modal-close" data-harpa-close aria-label="Tutup jendela Tentang HARPA">
@@ -169,6 +174,183 @@
                 </div>
             @endif
         </div>
+
+        @if(!empty($tampilkanLandingPresentasi))
+            {{-- TAB 3: Presentasi / Landing Page Ringkas (dapat diaktifkan/dinonaktifkan Admin) --}}
+            <div class="harpa-tab-panel harpa-tab-presentasi" id="harpa-panel-presentasi" role="tabpanel" hidden>
+                {{-- Seksi 1: Hero Editorial --}}
+                <section class="harpa-lp-hero lp-reveal is-visible">
+                    <div class="harpa-lp-eyebrow">
+                        <span class="pulse-dot" aria-hidden="true"></span>
+                        <span>Bidang Ketahanan Pangan &middot; Kota Singkawang</span>
+                    </div>
+
+                    <h2 class="harpa-lp-title">
+                        Deteksi Dini Gejolak Harga Pangan Sebelum Meluas.
+                    </h2>
+
+                    <p class="harpa-lp-lead">
+                        <strong>HARPA (Harga Pangan)</strong> menyatukan pencatatan harga harian dari pasar
+                        <strong>Produsen</strong> dan <strong>Konsumen</strong> (Pasar Beringin &amp; Pasar Alianyang),
+                        mendeteksi anomali harga secara otomatis, dan menyusunnya menjadi laporan siap ambil keputusan bagi pimpinan.
+                    </p>
+
+                    <div class="harpa-lp-actions">
+                        <button type="button" class="btn harpa-lp-btn-primary" data-harpa-scroll-to="#harpa-lp-alur">
+                            Lihat Alur Kerja &darr;
+                        </button>
+                        <button type="button" class="btn secondary harpa-lp-btn-ghost" data-harpa-goto-tab="struktur">
+                            Buka Struktur Tim &rarr;
+                        </button>
+                    </div>
+
+                    <div class="harpa-lp-metrics" aria-label="Ringkasan kapabilitas HARPA">
+                        <div class="harpa-lp-metric">
+                            <span class="harpa-lp-metric-label">Cakupan Pasar</span>
+                            <strong class="harpa-lp-metric-val">Produsen &amp; Konsumen</strong>
+                            <span class="harpa-lp-metric-sub">Multi-pasar, nama toko, &amp; stok akhir bulan</span>
+                        </div>
+                        <div class="harpa-lp-metric">
+                            <span class="harpa-lp-metric-label">Mesin Deteksi</span>
+                            <strong class="harpa-lp-metric-val">3 Metode Hibrida</strong>
+                            <span class="harpa-lp-metric-sub">Perwali 36/2024, Rolling Z-Score, Isolation Forest</span>
+                        </div>
+                        <div class="harpa-lp-metric">
+                            <span class="harpa-lp-metric-label">Keluaran &amp; Audit</span>
+                            <strong class="harpa-lp-metric-val">Laporan Excel &amp; PDF</strong>
+                            <span class="harpa-lp-metric-sub">Alasan gejolak, grafik tren, &amp; audit MySQL</span>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- Seksi 2: Mengapa HARPA Dibuat (Komparasi 2 Kolom Hairline) --}}
+                <section class="harpa-lp-section lp-reveal">
+                    <div class="harpa-lp-sec-head">
+                        <span class="harpa-lp-kicker">Latar Belakang</span>
+                        <h3>Mengapa HARPA Dibuat?</h3>
+                    </div>
+
+                    <div class="harpa-lp-compare">
+                        <div class="harpa-lp-compare-col is-before">
+                            <div class="harpa-lp-col-tag">Tantangan Sebelumnya</div>
+                            <ul class="harpa-lp-list">
+                                <li>Rekap harga harian tersebar di banyak berkas Excel terpisah antar pasar.</li>
+                                <li>Pengecekan lonjakan harga masih dilakukan manual sehingga rawan terlewat.</li>
+                                <li>Alasan penyebab kenaikan harga dari lapangan sering tidak terdokumentasi rapi.</li>
+                                <li>Penyusunan laporan bulanan dan perbandingan antar bulan memakan waktu.</li>
+                            </ul>
+                        </div>
+
+                        <div class="harpa-lp-compare-col is-after">
+                            <div class="harpa-lp-col-tag is-emerald">Pendekatan HARPA</div>
+                            <ul class="harpa-lp-list">
+                                <li>Impor Excel otomatis &amp; input harian cepat terpusat dalam satu basis data.</li>
+                                <li>Deteksi gejolak berjalan otomatis dengan 3 lapis metode statistik &amp; ML.</li>
+                                <li>Setiap peringatan dapat langsung dilengkapi alasan lapangan oleh enumerator.</li>
+                                <li>Grafik tren, selisih produsen–konsumen, dan Laporan Bulanan siap 1 klik.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </section>
+
+                {{-- Seksi 3: Cara Kerja 3 Langkah --}}
+                <section class="harpa-lp-section lp-reveal" id="harpa-lp-alur">
+                    <div class="harpa-lp-sec-head">
+                        <span class="harpa-lp-kicker">Alur Kerja Sistem</span>
+                        <h3>Tiga Langkah dari Pasar ke Keputusan</h3>
+                    </div>
+
+                    <div class="harpa-lp-steps">
+                        <article class="harpa-lp-step" style="--lp-i: 0;">
+                            <span class="harpa-lp-step-num">01</span>
+                            <h4>Kumpulkan Data Lapangan</h4>
+                            <p>
+                                Enumerator mengimpor berkas Excel harian (mendukung file gabungan 2 bulan) atau mengisi
+                                <strong>Input Harga Manual</strong> cepat dengan fitur salin harga kemarin, peringatan salah ketik nol,
+                                nama toko, hingga mode bantuan pasar darurat.
+                            </p>
+                        </article>
+
+                        <article class="harpa-lp-step" style="--lp-i: 1;">
+                            <span class="harpa-lp-step-num">02</span>
+                            <h4>Analisis &amp; Deteksi Hibrida</h4>
+                            <p>
+                                Sistem mengevaluasi setiap perubahan harga terhadap ambang komoditas, acuan
+                                <strong>HET/HAP &amp; Perwali 36/2024 (+25%)</strong>, <em>Rolling Z-Score</em> (7/14 hari),
+                                serta <em>Machine Learning Isolation Forest</em>.
+                            </p>
+                        </article>
+
+                        <article class="harpa-lp-step" style="--lp-i: 2;">
+                            <span class="harpa-lp-step-num">03</span>
+                            <h4>Tindak Lanjut &amp; Laporan</h4>
+                            <p>
+                                Peringatan gejolak dilengkapi alasan dari lapangan, dipantau bersama cuaca
+                                <strong>BMKG Singkawang</strong>, grafik tren &amp; selisih harga, Asisten Data HARPA,
+                                lalu diekspor ke <strong>Laporan Bulanan Excel &amp; PDF</strong>.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                {{-- Seksi 4: Peran Pengguna --}}
+                <section class="harpa-lp-section lp-reveal">
+                    <div class="harpa-lp-sec-head">
+                        <span class="harpa-lp-kicker">Hak Akses Terstruktur</span>
+                        <h3>Tiga Peran Utama di Dalam HARPA</h3>
+                    </div>
+
+                    <div class="harpa-lp-roles">
+                        <article class="harpa-lp-role" style="--lp-i: 0;">
+                            <div class="harpa-lp-role-head">
+                                <h4>Enumerator Lapangan</h4>
+                                <span class="harpa-lp-role-badge">Input &amp; Alasan</span>
+                            </div>
+                            <p>
+                                Input harga harian cepat, impor Excel pasar tugasnya, catat nama toko &amp; stok akhir bulan,
+                                serta melengkapi alasan penyebab gejolak harga.
+                            </p>
+                        </article>
+
+                        <article class="harpa-lp-role" style="--lp-i: 1;">
+                            <div class="harpa-lp-role-head">
+                                <h4>Admin Pengelola</h4>
+                                <span class="harpa-lp-role-badge">Kendali &amp; Audit</span>
+                            </div>
+                            <p>
+                                Mengelola master pasar, komoditas, ambang &amp; acuan HET/HAP, penugasan multi-pasar,
+                                reset sandi petugas, serta memantau log aktivitas keamanan.
+                            </p>
+                        </article>
+
+                        <article class="harpa-lp-role" style="--lp-i: 2;">
+                            <div class="harpa-lp-role-head">
+                                <h4>Pimpinan / Kepala Bidang</h4>
+                                <span class="harpa-lp-role-badge">Pantau &amp; Keputusan</span>
+                            </div>
+                            <p>
+                                Memantau status setoran pasar, informasi cuaca BMKG, grafik tren &amp; selisih produsen–konsumen,
+                                struktur tim, hingga mengunduh laporan bulanan.
+                            </p>
+                        </article>
+                    </div>
+                </section>
+
+                {{-- Seksi 5: Footer Presentasi --}}
+                <footer class="harpa-lp-foot lp-reveal">
+                    <div class="harpa-lp-arch">
+                        <span class="harpa-lp-arch-label">Fondasi Teknis</span>
+                        <p>Laravel 12 &middot; MySQL Trigger &amp; Stored Procedure &middot; Python Scikit-Learn &middot; Data Cuaca BMKG</p>
+                    </div>
+                    <div class="harpa-lp-foot-aksi">
+                        <button type="button" class="btn secondary" data-harpa-goto-tab="struktur">
+                            Lanjut ke Struktur Organisasi &rarr;
+                        </button>
+                        <button type="button" class="btn harpa-btn-close" data-harpa-close>Tutup</button>
+                    </div>
+                </footer>
+            </div>
+        @endif
     </div>
 </div>
 <script type="module" src="{{ asset('js/harpa-about-3d.js') }}?v={{ filemtime(public_path('js/harpa-about-3d.js')) }}"></script>
