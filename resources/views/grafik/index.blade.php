@@ -234,7 +234,15 @@
                         }
                     },
                     scales: {
-                        x: { grid: { display: false } },
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                autoSkip: true,
+                                maxTicksLimit: 10,
+                                maxRotation: 0,
+                                minRotation: 0
+                            }
+                        },
                         y: {
                             beginAtZero: false,
                             grid: { color: '#e5e7eb' },
