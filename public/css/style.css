@@ -1017,6 +1017,97 @@ button.secondary:hover,
     margin-bottom: 14px;
 }
 
+.chart-box-preview {
+    height: 260px;
+    padding: 10px 6px 4px;
+    margin-bottom: 10px;
+    background: #ffffff;
+    border: 1px solid #e5ece8;
+    border-radius: 12px;
+}
+
+.import-preview-chart-card {
+    margin: 20px 0 22px;
+    padding: 18px 20px;
+    background: #f8faf9;
+    border: 1px solid #e5ece8;
+    border-radius: 14px;
+}
+
+.import-preview-chart-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 14px;
+}
+
+.import-preview-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+
+.import-preview-controls select {
+    width: auto;
+    min-width: 190px;
+    margin: 0;
+    padding: 7px 11px;
+    font-size: 13px;
+}
+
+.import-preview-tabs {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+    padding: 3px;
+    background: #ffffff;
+    border: 1px solid #e5ece8;
+    border-radius: 999px;
+}
+
+button.import-preview-tab {
+    padding: 6px 12px;
+    min-height: 30px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--warna-teks-sekunder);
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: none;
+    transition: background-color 160ms cubic-bezier(0.4, 0, 0.2, 1), color 160ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+button.import-preview-tab:hover {
+    background: rgba(21, 128, 61, 0.08);
+    color: var(--warna-utama);
+    transform: none;
+    box-shadow: none;
+}
+
+button.import-preview-tab.is-active {
+    background: var(--warna-utama);
+    color: var(--warna-teks-terang);
+    font-weight: 600;
+}
+
+.import-preview-summary {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 18px;
+    padding: 10px 14px;
+    background: #ffffff;
+    border: 1px solid #e5ece8;
+    border-radius: 10px;
+    font-size: 12.75px;
+    color: var(--warna-teks-sekunder);
+}
+
 .legend-strip {
     display: flex;
     flex-wrap: wrap;

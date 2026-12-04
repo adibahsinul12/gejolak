@@ -7,6 +7,7 @@ use App\Models\Commodity;
 use App\Models\Import;
 use App\Models\Market;
 use App\Models\Price;
+use App\Models\Threshold;
 use App\Models\User;
 use App\Services\GejolakService;
 use App\Services\PriceSheetReader;
@@ -186,25 +187,113 @@ class ImportController extends Controller
 
         // Kumpulkan semua baris dari lembar valid agar pilihan bulan juga mencakup berkas 2 bulan dalam 1/beberapa sheet
         $semuaBarisValid = [];
+        $previewExcelPerKomoditas = [];
         foreach ($hasil['lembar'] as $l) {
             if ($l['valid'] && ! empty($l['baris_harga'])) {
                 foreach ($l['baris_harga'] as $r) {
                     $semuaBarisValid[] = $r;
+                    $cid = (int) $r['commodity_id'];
+                    $previewExcelPerKomoditas[$cid][] = [
+                        't' => (string) $r['tanggal'],
+                        'h' => round((float) $r['harga']),
+                        's' => (string) $l['nama_lembar'],
+                    ];
                 }
             }
         }
         $ringkasBulan = $reader->ringkasBulanan($semuaBarisValid);
 
+        $komoditasMap = Commodity::pluck('nama', 'id');
+        $previewKomoditasIds = array_keys($previewExcelPerKomoditas);
+        usort($previewKomoditasIds, fn ($a, $b) => strcmp((string) ($komoditasMap[$a] ?? $a), (string) ($komoditasMap[$b] ?? $b)));
+
+        // Query ringan historis pasar untuk tab Banding Mingguan, Bulanan, dan Tahunan (tanpa Python)
+        $previewHistoris = [];
+        $previewAmbang = [];
+        if (! empty($previewKomoditasIds)) {
+            $thresholds = Threshold::whereIn('commodity_id', $previewKomoditasIds)
+                ->where('aktif', true)
+                ->pluck('persen', 'commodity_id');
+
+            foreach ($previewKomoditasIds as $cid) {
+                $namaKom = (string) ($komoditasMap[$cid] ?? '');
+                $previewAmbang[$cid] = $thresholds->has($cid)
+                    ? (float) $thresholds[$cid]
+                    : (float) config('harpa.ambang.'.$namaKom, config('harpa.ambang_default', 10));
+            }
+
+            $histPrices = Price::where('jenis', $data['jenis'])
+                ->where('market_id', $pasar->id)
+                ->whereIn('commodity_id', $previewKomoditasIds)
+                ->orderBy('tanggal')
+                ->get(['commodity_id', 'tanggal', 'harga']);
+
+            $accBulan = [];
+            $accTahun = [];
+            $accMinggu = [];
+
+            foreach ($histPrices as $hp) {
+                $cid = (int) $hp->commodity_id;
+                $harga = (float) $hp->harga;
+                $ym = $hp->tanggal->format('Y-m');
+                $th = $hp->tanggal->format('Y');
+                $mgg = (int) ceil($hp->tanggal->day / 7);
+
+                $accBulan[$cid][$ym]['s'] = ($accBulan[$cid][$ym]['s'] ?? 0.0) + $harga;
+                $accBulan[$cid][$ym]['n'] = ($accBulan[$cid][$ym]['n'] ?? 0) + 1;
+
+                $accTahun[$cid][$th]['s'] = ($accTahun[$cid][$th]['s'] ?? 0.0) + $harga;
+                $accTahun[$cid][$th]['n'] = ($accTahun[$cid][$th]['n'] ?? 0) + 1;
+
+                $accMinggu[$cid][$ym][$mgg]['s'] = ($accMinggu[$cid][$ym][$mgg]['s'] ?? 0.0) + $harga;
+                $accMinggu[$cid][$ym][$mgg]['n'] = ($accMinggu[$cid][$ym][$mgg]['n'] ?? 0) + 1;
+            }
+
+            foreach ($previewKomoditasIds as $cid) {
+                $bulanan = [];
+                foreach (($accBulan[$cid] ?? []) as $ym => $v) {
+                    $bulanan[$ym] = round($v['s'] / max(1, $v['n']));
+                }
+                $tahunan = [];
+                foreach (($accTahun[$cid] ?? []) as $th => $v) {
+                    $tahunan[$th] = round($v['s'] / max(1, $v['n']));
+                }
+                $mingguan = [];
+                foreach (($accMinggu[$cid] ?? []) as $ym => $perMgg) {
+                    foreach ($perMgg as $mgg => $v) {
+                        $mingguan[$ym][$mgg] = round($v['s'] / max(1, $v['n']));
+                    }
+                }
+
+                $previewHistoris[$cid] = [
+                    'bulanan'  => $bulanan,
+                    'tahunan'  => $tahunan,
+                    'mingguan' => $mingguan,
+                ];
+            }
+        }
+
+        $previewChartPayload = [
+            'komoditas' => collect($previewKomoditasIds)->map(fn ($id) => [
+                'id'     => $id,
+                'nama'   => (string) ($komoditasMap[$id] ?? ('Komoditas #'.$id)),
+                'ambang' => $previewAmbang[$id] ?? 10.0,
+            ])->values()->all(),
+            'excel'     => $previewExcelPerKomoditas,
+            'historis'  => $previewHistoris,
+        ];
+
         return view('import.preview', [
-            'hasil'           => $hasil,
-            'ringkasBulan'    => $ringkasBulan,
-            'pasar'           => $pasar,
-            'jenis'           => $data['jenis'],
-            'namaFile'        => $berkas->getClientOriginalName(),
-            'sudahAda'        => $sudahAda,
-            'peringatanPasar' => $peringatanPasar,
-            'contoh'          => array_slice($hasil['rows'], 0, 10),
-            'komoditas'       => Commodity::pluck('nama', 'id'),
+            'hasil'               => $hasil,
+            'ringkasBulan'        => $ringkasBulan,
+            'pasar'               => $pasar,
+            'jenis'               => $data['jenis'],
+            'namaFile'            => $berkas->getClientOriginalName(),
+            'sudahAda'            => $sudahAda,
+            'peringatanPasar'     => $peringatanPasar,
+            'contoh'              => array_slice($hasil['rows'], 0, 10),
+            'komoditas'           => $komoditasMap,
+            'previewChartPayload' => $previewChartPayload,
         ]);
     }
 
