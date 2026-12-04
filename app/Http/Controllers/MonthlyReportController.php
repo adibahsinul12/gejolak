@@ -61,6 +61,21 @@ class MonthlyReportController extends Controller
             $rowNum++;
         }
 
+        // Gabungkan judul & subjudul agar tidak melebarkan kolom A secara berlebihan saat auto-size
+        $sheet->mergeCells('A1:H1');
+        $sheet->mergeCells('A2:H2');
+        $sheet->getStyle('A1')->getFont()->setBold(true)->setSize(12);
+        $sheet->getStyle('A4:H4')->getFont()->setBold(true);
+
+        if ($rowNum > 5) {
+            $lastRow = $rowNum - 1;
+            $sheet->getStyle("D5:F{$lastRow}")->getNumberFormat()->setFormatCode('#,##0');
+        }
+
+        foreach (range('A', 'H') as $col) {
+            $sheet->getColumnDimension($col)->setAutoSize(true);
+        }
+
         $namaFile = 'laporan_harpa_'.$data['jenis'].'_'.$data['bulan'].'.xlsx';
 
         return response()->streamDownload(function () use ($spreadsheet) {
