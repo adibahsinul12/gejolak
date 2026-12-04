@@ -20,7 +20,15 @@
     Membatalkan impor hanya menghapus data pada kolom <strong>Harga dimiliki</strong>.
 </p>
 
-<table>
+@php
+    $bulanSingkat = [
+        1 => 'Jan', 2 => 'Feb', 3 => 'Mar', 4 => 'Apr', 5 => 'Mei', 6 => 'Jun',
+        7 => 'Jul', 8 => 'Agu', 9 => 'Sep', 10 => 'Okt', 11 => 'Nov', 12 => 'Des',
+    ];
+@endphp
+
+<div class="table-wrap">
+<table class="table-import-riwayat">
     <thead>
         <tr>
             <th>Waktu</th>
@@ -28,8 +36,8 @@
             <th>Jenis</th>
             <th>Pasar</th>
             <th>Periode</th>
-            <th>Harga Diimpor</th>
-            <th>Harga Dimiliki</th>
+            <th title="Jumlah harga yang diimpor">Diimpor</th>
+            <th title="Jumlah harga yang masih dimiliki impor ini">Dimiliki</th>
             <th>Oleh</th>
             <th>Status</th>
             <th>Aksi</th>
@@ -37,14 +45,27 @@
     </thead>
     <tbody>
     @forelse($imports as $i)
+        @php
+            $mulai = $i->periode_mulai;
+            $akhir = $i->periode_akhir;
+            if ($mulai && $akhir) {
+                $mTeks = $mulai->format('d').' '.$bulanSingkat[$mulai->month].($mulai->year !== $akhir->year ? ' '.$mulai->year : '');
+                $aTeks = $akhir->format('d').' '.$bulanSingkat[$akhir->month].' '.$akhir->year;
+                $periodeTeks = $mTeks.' – '.$aTeks;
+            } elseif ($mulai) {
+                $periodeTeks = $mulai->format('d').' '.$bulanSingkat[$mulai->month].' '.$mulai->year;
+            } else {
+                $periodeTeks = '-';
+            }
+        @endphp
         <tr>
-            <td>{{ $i->created_at->format('d-m-Y H:i') }}</td>
-            <td>{{ $i->nama_file }}</td>
+            <td class="col-nowrap">{{ $i->created_at->format('d-m-Y H:i') }}</td>
+            <td class="col-berkas" title="{{ $i->nama_file }}">{{ $i->nama_file }}</td>
             <td>{{ ucfirst($i->jenis) }}</td>
             <td>{{ $i->market->nama }}</td>
-            <td>{{ $i->periode_mulai?->format('d-m-Y') }} s.d. {{ $i->periode_akhir?->format('d-m-Y') }}</td>
-            <td>{{ $i->jumlah_baris }}</td>
-            <td>{{ $i->prices_count }}</td>
+            <td class="col-nowrap">{{ $periodeTeks }}</td>
+            <td>{{ number_format($i->jumlah_baris, 0, ',', '.') }}</td>
+            <td>{{ number_format($i->prices_count, 0, ',', '.') }}</td>
             <td>{{ $i->user->name }}</td>
             <td>
                 @if($i->status === 'selesai')
@@ -53,7 +74,7 @@
                     <span class="badge nonaktif">Dibatalkan</span>
                 @endif
             </td>
-            <td class="aksi">
+            <td class="aksi col-nowrap">
                 @if($i->status === 'selesai' && in_array(auth()->user()->role, ['admin','enumerator']))
                     <form method="POST" action="{{ route('import.undo', $i) }}"
                           data-confirm-title="Batalkan Impor?"
@@ -70,6 +91,7 @@
     @endforelse
     </tbody>
 </table>
+</div>
 
 @if($imports->hasPages())
     <div class="pager">

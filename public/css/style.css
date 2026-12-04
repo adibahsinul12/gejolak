@@ -1070,6 +1070,22 @@ button.secondary:hover,
     line-height: 1.45;
 }
 
+.table-import-riwayat th,
+.table-import-riwayat td {
+    padding: 9px 10px;
+    font-size: 12.75px;
+}
+
+.table-import-riwayat .col-nowrap {
+    white-space: nowrap;
+}
+
+.table-import-riwayat .col-berkas {
+    max-width: 190px;
+    word-break: break-word;
+    line-height: 1.4;
+}
+
 .checkline input[type="checkbox"],
 .chk-inline {
     width: 16px;
