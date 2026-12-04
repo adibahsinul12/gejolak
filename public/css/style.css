@@ -1048,6 +1048,28 @@ button.secondary:hover,
     cursor: pointer;
 }
 
+.check-stack {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 6px;
+    margin: 4px 0 14px;
+}
+
+.check-stack .checkline {
+    margin-bottom: 0;
+}
+
+.alias-stack {
+    margin: 0;
+    padding-left: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 12.75px;
+    line-height: 1.45;
+}
+
 .checkline input[type="checkbox"],
 .chk-inline {
     width: 16px;

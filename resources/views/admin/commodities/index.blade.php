@@ -43,7 +43,17 @@
                 @if($c->untuk_konsumen)<span class="badge info">Konsumen</span>@endif
             </td>
             <td>{{ $c->dipantau ? 'Ya' : '-' }}</td>
-            <td>{{ $c->aliases->pluck('alias')->implode(', ') ?: '-' }}</td>
+            <td>
+                @if($c->aliases->isNotEmpty())
+                    <ul class="alias-stack">
+                        @foreach($c->aliases as $al)
+                            <li>{{ $al->alias }}</li>
+                        @endforeach
+                    </ul>
+                @else
+                    -
+                @endif
+            </td>
             <td>
                 @if($c->aktif)
                     <span class="badge aktif">Aktif</span>
