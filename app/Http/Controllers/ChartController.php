@@ -134,7 +134,7 @@ class ChartController extends Controller
                     $nilaiArr[] = $item ? $item['rata'] : null;
                     $tandaTitik = $item['tanda'] ?? null;
                     $warnaTitik[] = $tandaTitik === 'naik' ? '#dc2626' : ($tandaTitik === 'turun' ? '#ea580c' : $warnaGaris);
-                    $radiusTitik[] = $tandaTitik ? 6 : 3;
+                    $radiusTitik[] = $tandaTitik ? 4.5 : 2.5;
                 }
 
                 $datasetsBanding[] = [

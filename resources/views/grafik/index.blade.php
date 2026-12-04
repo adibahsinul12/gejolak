@@ -101,6 +101,8 @@
                     pointBackgroundColor: s.pointColors,
                     pointBorderColor: s.pointColors,
                     pointRadius: s.pointRadius,
+                    pointHoverRadius: 5.5,
+                    clip: false,
                     spanGaps: true,
                     tension: 0.2
                 }));
@@ -134,6 +136,7 @@
                             },
                             y: {
                                 beginAtZero: false,
+                                grace: '8%',
                                 ticks: {
                                     callback: (v) => 'Rp' + Number(v).toLocaleString('id-ID')
                                 }
@@ -222,9 +225,10 @@
                 borderWidth: 2.2,
                 pointBackgroundColor: warna,
                 pointBorderColor: '#fdfdfe',
-                pointBorderWidth: tanda.map(t => t ? 2 : 1.5),
-                pointRadius: tanda.map(t => t ? 6.5 : 3.2),
-                pointHoverRadius: 7,
+                pointBorderWidth: tanda.map(t => t ? 1.8 : 1.2),
+                pointRadius: tanda.map(t => t ? 5 : 2.6),
+                pointHoverRadius: 6,
+                clip: false,
                 tension: 0.25
             }];
 
@@ -272,6 +276,7 @@
                         },
                         y: {
                             beginAtZero: false,
+                            grace: '8%',
                             grid: { color: '#e5e7eb' },
                             ticks: { callback: (v) => 'Rp' + Number(v).toLocaleString('id-ID') }
                         }
