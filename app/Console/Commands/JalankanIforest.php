@@ -46,7 +46,7 @@ class JalankanIforest extends Command
 
         $minRowsRaw = $this->option('min-rows') !== null && $this->option('min-rows') !== ''
             ? $this->option('min-rows')
-            : AppSetting::getValue('iforest_min_rows', '30');
+            : AppSetting::getValue('iforest_min_rows', '15');
 
         if (! is_numeric($contaminationRaw) || (float) $contaminationRaw <= 0 || (float) $contaminationRaw > 0.5) {
             $this->error('Parameter --contamination harus berupa angka di antara 0.001 hingga 0.5.');

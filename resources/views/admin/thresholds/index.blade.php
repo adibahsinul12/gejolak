@@ -89,7 +89,7 @@
                            name="iforest_min_rows"
                            value="{{ old('iforest_min_rows', $iforestMinRows) }}"
                            style="max-width: 220px; margin: 0;">
-                    <span class="hint">Kelompok dengan baris fitur kurang dari nilai ini dilewati (bawaan 30).</span>
+                    <span class="hint">Kelompok dengan baris fitur kurang dari nilai ini dilewati (bawaan 15 agar seri 1 bulan tetap terproses).</span>
                 </td>
             </tr>
         </table>

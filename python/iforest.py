@@ -21,7 +21,7 @@ def main() -> int:
     parser.add_argument("--input", required=True, help="Path berkas CSV fitur masukan")
     parser.add_argument("--output", required=True, help="Path berkas CSV hasil keluaran")
     parser.add_argument("--contamination", type=float, default=0.05, help="Proporsi anomali (default 0.05)")
-    parser.add_argument("--min-rows", type=int, default=30, help="Minimal jumlah baris per kelompok (default 30)")
+    parser.add_argument("--min-rows", type=int, default=15, help="Minimal jumlah baris per kelompok (default 15)")
     args = parser.parse_args()
 
     if not (0.0 < args.contamination <= 0.5):

@@ -21,7 +21,7 @@ class ThresholdController extends Controller
 
         $zscoreJendela              = (int) AppSetting::getValue('zscore_jendela', config('harpa.zscore_jendela', 7));
         $iforestContamination       = (float) AppSetting::getValue('iforest_contamination', 0.05);
-        $iforestMinRows             = (int) AppSetting::getValue('iforest_min_rows', 30);
+        $iforestMinRows             = (int) AppSetting::getValue('iforest_min_rows', 15);
         $tampilkanLandingPresentasi = AppSetting::getValue('tampilkan_landing_presentasi', '1') === '1';
 
         return view('admin.thresholds.index', compact(
