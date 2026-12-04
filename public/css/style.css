@@ -1012,7 +1012,8 @@ button.secondary:hover,
 
 .chart-box {
     position: relative;
-    height: 400px;
+    height: 310px;
+    padding: 14px 16px;
     margin-bottom: 14px;
 }
 
@@ -1390,7 +1391,7 @@ button.password-toggle.is-visible .icon-eye-off {
     }
 
     .chart-box {
-        height: 360px;
+        height: 280px;
     }
 }
 
@@ -1531,7 +1532,7 @@ button.password-toggle.is-visible .icon-eye-off {
     }
 
     .chart-box {
-        height: 290px;
+        height: 250px;
     }
 
     .login {
