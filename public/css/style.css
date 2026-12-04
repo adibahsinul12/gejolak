@@ -1275,8 +1275,21 @@ button.password-toggle:focus-visible {
     box-shadow: 0 0 0 3px var(--warna-ring);
 }
 
-button.password-toggle svg[hidden] {
-    display: none !important;
+button.password-toggle .icon-eye-off {
+    display: none;
+}
+
+button.password-toggle.is-visible {
+    background: rgba(21, 128, 61, 0.13);
+    color: var(--warna-utama);
+}
+
+button.password-toggle.is-visible .icon-eye {
+    display: none;
+}
+
+button.password-toggle.is-visible .icon-eye-off {
+    display: block;
 }
 
 .login-links {
