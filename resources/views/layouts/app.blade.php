@@ -645,9 +645,32 @@
         var chatInput = document.getElementById('harpa-chat-input');
         var chatSend = document.getElementById('harpa-chat-send');
         var sedangKirim = false;
+        var chatIdleTimer = null;
+        var chatPointerInside = false;
+
+        function batalkanTutupOtomatis() {
+            if (chatIdleTimer) {
+                clearTimeout(chatIdleTimer);
+                chatIdleTimer = null;
+            }
+        }
+
+        function jadwalkanTutupOtomatis() {
+            batalkanTutupOtomatis();
+            if (chatBox.hidden || sedangKirim || chatPointerInside || document.activeElement === chatInput) {
+                return;
+            }
+            chatIdleTimer = setTimeout(function () {
+                if (!chatBox.hidden && !sedangKirim && !chatPointerInside && document.activeElement !== chatInput) {
+                    aturChatTerbuka(false);
+                }
+            }, 5000);
+        }
 
         function aturChatTerbuka(buka) {
+            batalkanTutupOtomatis();
             chatBox.hidden = !buka;
+            chatFab.classList.toggle('is-compact', !buka);
             chatFab.setAttribute('aria-expanded', buka ? 'true' : 'false');
             if (buka) {
                 setTimeout(function () { chatInput.focus(); }, 40);
@@ -743,6 +766,29 @@
         });
         chatClose.addEventListener('click', function () {
             aturChatTerbuka(false);
+        });
+        chatWrap.addEventListener('pointerenter', function () {
+            chatPointerInside = true;
+            batalkanTutupOtomatis();
+        });
+        chatWrap.addEventListener('pointerleave', function () {
+            chatPointerInside = false;
+            jadwalkanTutupOtomatis();
+        });
+        chatInput.addEventListener('focus', batalkanTutupOtomatis);
+        chatInput.addEventListener('input', batalkanTutupOtomatis);
+        chatInput.addEventListener('blur', function () {
+            jadwalkanTutupOtomatis();
+        });
+        document.addEventListener('click', function (e) {
+            if (!chatBox.hidden && !chatWrap.contains(e.target)) {
+                aturChatTerbuka(false);
+            }
+        });
+        document.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape' && !chatBox.hidden) {
+                aturChatTerbuka(false);
+            }
         });
         chatChips.querySelectorAll('[data-chat-prompt]').forEach(function (btn) {
             btn.addEventListener('click', function () {
